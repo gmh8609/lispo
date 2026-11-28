@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LiSpo - Online Sports Management System</title>
+    <style>
+        body { font-family: sans-serif; margin: 0; background: #f0f4f8; color: #333; }
+        .banner { background: linear-gradient(135deg, #1b5e20, #2e7d32); color: white; text-align: center; padding: 30px 15px; }
+        .banner h1 { margin: 0; font-size: 36px; letter-spacing: 1px; }
+        .banner p { margin: 5px 0 0; font-size: 18px; opacity: 0.9; }
+        .container { max-width: 1100px; margin: 20px auto; padding: 0 15px; }
+        .login-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin-bottom: 30px; }
+        .card { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+        .card h3 { margin-top: 0; border-bottom: 2px solid #e0e0e0; padding-bottom: 10px; color: #1b5e20; }
+        input { width: 100%; padding: 10px; margin: 8px 0; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box; font-family: inherit; }
+        .btn { width: 100%; padding: 10px; background: #2e7d32; color: white; border: none; border-radius: 5px; font-size: 16px; cursor: pointer; font-weight: bold; margin-top: 5px; font-family: inherit; }
+        .btn:hover { background: #1b5e20; }
+        .btn-google { background: #db4437; margin-top: 10px; }
+        .btn-google:hover { background: #c23321; }
+        .tabs { display: flex; gap: 10px; margin-bottom: 15px; }
+        .tab-btn { flex: 1; padding: 8px; background: #e0e0e0; border: none; cursor: pointer; font-weight: bold; border-radius: 4px; }
+        .tab-btn.active { background: #2e7d32; color: white; }
+        .event-section { margin-top: 20px; }
+        .event-category { margin-bottom: 25px; }
+        .event-item { background: #fff; border-left: 5px solid #2e7d32; padding: 12px 15px; margin-bottom: 10px; border-radius: 4px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+        .event-item:hover { background: #f1f8e9; }
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); justify-content: center; align-items: center; z-index: 1000; }
+        .modal-content { background: white; padding: 25px; border-radius: 8px; width: 90%; max-width: 600px; max-height: 85vh; overflow-y: auto; position: relative; }
+        .close-btn { position: absolute; top: 10px; right: 15px; font-size: 24px; cursor: pointer; color: #666; }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        th { background: #f4f4f4; }
+        .rank-1 { background: #fff9c4; font-weight: bold; color: #b78103; }
+        .rank-2 { background: #f5f5f5; font-weight: bold; color: #616161; }
+        .rank-3 { background: #ffe0b2; font-weight: bold; color: #e65100; }
+        .clickable-name { color: #1565c0; text-decoration: underline; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+<div class="banner">
+    <h1>LiSpo</h1>
+    <p>Online Sports Management System</p>
+</div>
+
+<div class="container">
+    <div class="login-grid">
+        <div class="card">
+            <h3>Admin Login</h3>
+            <input type="text" id="adminId" placeholder="Admin Sports ID / Mobile No">
+            <input type="password" id="adminPass" placeholder="Password">
+            <button class="btn" onclick="adminLogin()">Admin Login</button>
+        </div>
+
+        <div class="card">
+            <h3>User Login & Registration</h3>
+            <div class="tabs">
+                <button class="tab-btn active" id="loginTabBtn" onclick="switchAuthTab('login')">Login</button>
+                <button class="tab-btn" id="regTabBtn" onclick="switchAuthTab('register')">Register</button>
+            </div>
+
+            <div id="userLoginForm">
+                <input type="number" id="loginMobile" placeholder="Mobile No">
+                <input type="password" id="loginPass" placeholder="Password">
+                <button class="btn" onclick="userLogin()">Sign In</button>
+                <button class="btn btn-google" onclick="googleAuth()">Sign In With Google</button>
+            </div>
+
+            <div id="userRegForm" style="display:none;">
+                <input type="text" id="regName" placeholder="Full Name">
+                <input type="number" id="regMobile" placeholder="Mobile No">
+                <input type="email" id="regEmail" placeholder="Email Address">
+                <input type="password" id="regPass" placeholder="Password">
+                <button class="btn" onclick="userRegister()">Register</button>
+                <button class="btn btn-google" onclick="googleAuth()">Sign Up With Google</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="card event-section">
+        <h3>Live Events</h3>
+        <div class="event-category">
+            <h4 style="color:#d32f2f;">Ongoing Events</h4>
+            <div id="ongoingList">লোড হচ্ছে...</div>
+        </div>
+        <div class="event-category">
+            <h4 style="color:#1565c0;">Recent Events</h4>
+            <div id="recentList">লোড হচ্ছে...</div>
+        </div>
+        <div class="event-category">
+            <h4 style="color:#2e7d32;">Upcoming Events</h4>
+            <div id="upcomingList">লোড হচ্ছে...</div>
+        </div>
+    </div>
+</div>
+
+<div id="eventModal" class="modal">
+    <div class="modal-content">
+        <span class="close-btn" onclick="closeModal('eventModal')">&times;</span>
+        <h3 id="modalEventName">Event Name</h3>
+        <p><strong>বিভাগ (Section):</strong> <span id="modalSection"></span></p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Rank</th>
+                    <th>প্রতিযোগীর নাম (ক্লিক করুন)</th>
+                    <th>বিদ্যালয়/ক্লাব</th>
+                </tr>
+            </thead>
+            <tbody id="modalCompetitorsBody"></tbody>
+        </table>
+    </div>
+</div>
+
+<div id="candidateModal" class="modal">
+    <div class="modal-content" style="max-width:400px;">
+        <span class="close-btn" onclick="closeModal('candidateModal')">&times;</span>
+        <h3>প্রতিযোগীর বিস্তারিত তথ্য</h3>
+        <p><strong>নাম:</strong> <span id="candName"></span></p>
+        <p><strong>অভিভাবকের নাম:</strong> <span id="candGuardian"></span></p>
+        <p><strong>বিদ্যালয়/সংস্থা:</strong> <span id="candSchool"></span></p>
+        <p><strong>বয়স / জন্ম-তারিখ:</strong> <span id="candAge"></span></p>
+        <p><strong>পূর্ববর্তী রেকর্ড (Past Records):</strong> <span id="candRecords"></span></p>
+    </div>
+</div>
+
+<script type="module">
+    import { auth, googleProvider, db } from './firebase-config.js';
+    import { signInWithPopup } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+    import { ref, set, get, child, onValue } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+    window.switchAuthTab = (tab) => {
+        document.getElementById('userLoginForm').style.display = tab === 'login' ? 'block' : 'none';
+        document.getElementById('userRegForm').style.display = tab === 'register' ? 'block' : 'none';
+        document.getElementById('loginTabBtn').classList.toggle('active', tab === 'login');
+        document.getElementById('regTabBtn').classList.toggle('active', tab === 'register');
+    };
+
+    window.userRegister = async () => {
+        const name = document.getElementById('regName').value;
+        const mobile = document.getElementById('regMobile').value;
+        const email = document.getElementById('regEmail').value;
+        const pass = document.getElementById('regPass').value;
+
+        if(!name || !mobile || !pass) return alert("সব তথ্য পূরণ করুন!");
+        await set(ref(db, 'users/' + mobile), { name, mobile, email, pass });
+        localStorage.setItem('lispoUser', JSON.stringify({ name, mobile, email }));
+        window.location.href = 'mainpage.html';
+    };
+
+    window.userLogin = async () => {
+        const mobile = document.getElementById('loginMobile').value;
+        const pass = document.getElementById('loginPass').value;
+        const snapshot = await get(child(ref(db), `users/${mobile}`));
+        if (snapshot.exists() && snapshot.val().pass === pass) {
+            localStorage.setItem('lispoUser', JSON.stringify(snapshot.val()));
+            window.location.href = 'mainpage.html';
+        } else {
+            alert("ভুল মোবাইল নম্বর বা পাসওয়ার্ড!");
+        }
+    };
+
+    window.googleAuth = async () => {
+        try {
+            const result = await signInWithPopup(auth, googleProvider);
+            const user = result.user;
+            localStorage.setItem('lispoUser', JSON.stringify({ name: user.displayName, email: user.email, mobile: user.uid }));
+            window.location.href = 'mainpage.html';
+        } catch (error) {
+            alert("Google Sign-In ব্যর্থ হয়েছে: " + error.message);
+        }
+    };
+
+    window.adminLogin = async () => {
+        const id = document.getElementById('adminId').value;
+        const pass = document.getElementById('adminPass').value;
+        const snapshot = await get(child(ref(db), `sports_requests/${id}`));
+        if (snapshot.exists() && snapshot.val().adminPass === pass && snapshot.val().status === 'Approved') {
+            localStorage.setItem('lispoAdmin', JSON.stringify({ sportsId: id, ...snapshot.val() }));
+            window.location.href = 'admin.html';
+        } else {
+            alert("ভুল Admin ID বা পাসওয়ার্ড, অথবা অ্যাকাউন্টটি এখনো Approved হয়নি!");
+        }
+    };
+
+    onValue(ref(db, 'events'), (snapshot) => {
+        const ongoing = document.getElementById('ongoingList');
+        const recent = document.getElementById('recentList');
+        const upcoming = document.getElementById('upcomingList');
+        ongoing.innerHTML = ''; recent.innerHTML = ''; upcoming.innerHTML = '';
+
+        if (!snapshot.exists()) {
+            ongoing.innerHTML = '<p>কোনো ইভেন্ট পাওয়া যায়নি।</p>';
+            return;
+        }
+
+        snapshot.forEach((childSnap) => {
+            const ev = childSnap.val();
+            const div = document.createElement('div');
+            div.className = 'event-item';
+            div.innerHTML = `<div><strong>${ev.sportsName}</strong> (ID: ${ev.sportsId}) - ${ev.eventName} [${ev.section}]</div><span>বিস্তারিত দেখুন &rarr;</span>`;
+            div.onclick = () => openEventDetails(ev);
+
+            if (ev.type === 'ongoing') ongoing.appendChild(div);
+            else if (ev.type === 'recent') recent.appendChild(div);
+            else upcoming.appendChild(div);
+        });
+    });
+
+    window.openEventDetails = (ev) => {
+        document.getElementById('modalEventName').innerText = `${ev.sportsName} - ${ev.eventName}`;
+        document.getElementById('modalSection').innerText = ev.section;
+        const tbody = document.getElementById('modalCompetitorsBody');
+        tbody.innerHTML = '';
+
+        const comps = ev.competitors ? Object.values(ev.competitors) : [];
+        comps.sort((a, b) => (a.rank || 99) - (b.rank || 99));
+
+        comps.forEach(c => {
+            let rankBadge = '-';
+            let rowClass = '';
+            if (ev.type !== 'upcoming') {
+                if (c.rank == 1) { rankBadge = '👑 1st'; rowClass = 'rank-1'; }
+                else if (c.rank == 2) { rankBadge = '👑 2nd'; rowClass = 'rank-2'; }
+                else if (c.rank == 3) { rankBadge = '👑 3rd'; rowClass = 'rank-3'; }
+            }
+
+            const tr = document.createElement('tr');
+            tr.className = rowClass;
+            tr.innerHTML = `<td>${rankBadge}</td><td class="clickable-name">${c.name}</td><td>${c.school}</td>`;
+            tr.querySelector('.clickable-name').onclick = () => showCandidateInfo(c);
+            tbody.appendChild(tr);
+        });
+
+        document.getElementById('eventModal').style.display = 'flex';
+    };
+
+    window.showCandidateInfo = (c) => {
+        document.getElementById('candName').innerText = c.name;
+        document.getElementById('candGuardian').innerText = c.fatherName || 'N/A';
+        document.getElementById('candSchool').innerText = c.school || 'N/A';
+        document.getElementById('candAge').innerText = c.dob || 'N/A';
+        document.getElementById('candRecords').innerText = c.pastRecords || 'কোনো রেকর্ড নেই';
+        document.getElementById('candidateModal').style.display = 'flex';
+    };
+
+    window.closeModal = (id) => document.getElementById(id).style.display = 'none';
+</script>
+</body>
+</html>

@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Online Sports Entry Form - LiSpo</title>
+    <style>
+        body { font-family: sans-serif; background: #f4f7f6; padding: 20px; }
+        .container { max-width: 900px; margin: auto; background: #fff; padding: 25px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .header { text-align: center; border-bottom: 2px solid #1b5e20; padding-bottom: 10px; margin-bottom: 20px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 15px; }
+        input, select { width: 100%; padding: 9px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; font-family: inherit; }
+        .btn { background: #2e7d32; color: white; border: none; padding: 12px 20px; font-size: 16px; font-weight: bold; border-radius: 5px; cursor: pointer; width: 100%; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h2 id="sportTitle">বার্ষিক ক্রীড়া প্রতিযোগিতা - এন্ট্রি ফর্ম</h2>
+        <p>Sports ID: <strong id="dispSportsId"></strong></p>
+    </div>
+
+    <div class="grid">
+        <div>
+            <label>বিদ্যালয়/ক্লাব/সংস্থার নাম:</label>
+            <input type="text" id="schoolName" placeholder="বিদ্যালয়ের নাম লিখুন">
+        </div>
+        <div>
+            <label>প্রধান শিক্ষকের নাম:</label>
+            <input type="text" id="hmName" placeholder="প্রধান শিক্ষকের নাম">
+        </div>
+        <div>
+            <label>যোগাযোগ নম্বর:</label>
+            <input type="number" id="hmPhone" placeholder="মোবাইল নম্বর">
+        </div>
+    </div>
+
+    <hr>
+
+    <div class="grid">
+        <div>
+            <label>বিভাগ:</label>
+            <select id="sectionSelect" onchange="updateEvents()">
+                <option value="">-- নির্বাচন করুন --</option>
+                <option value="বালক 'ক'">বালক 'ক' (০১/০১/১৯ বা তার পর)</option>
+                <option value="বালক 'খ'">বালক 'খ' (০১/০১/১৭ - ৩১/১২/১৮)</option>
+                <option value="বালক 'গ'">বালক 'গ' (০১/০১/১৫ - ৩১/১২/১৬)</option>
+                <option value="বালিকা 'ক'">বালিকা 'ক' (০১/০১/১৯ বা তার পর)</option>
+                <option value="বালিকা 'খ'">বালিকা 'খ' (০১/০১/১৭ - ৩১/১২/১৮)</option>
+                <option value="বালিকা 'গ'">বালিকা 'গ' (০১/০১/১৫ - ৩১/১২/১৬)</option>
+            </select>
+        </div>
+        <div>
+            <label>প্রতিযোগিতার নাম:</label>
+            <select id="eventSelect">
+                <option value="">-- আগে বিভাগ দিন --</option>
+            </select>
+        </div>
+        <div>
+            <label>শিক্ষার্থীর নাম:</label>
+            <input type="text" id="studentName" placeholder="শিক্ষার্থীর নাম">
+        </div>
+    </div>
+
+    <div class="grid">
+        <div>
+            <label>পিতার নাম:</label>
+            <input type="text" id="fatherName" placeholder="পিতার নাম">
+        </div>
+        <div>
+            <label>জন্ম-তারিখ:</label>
+            <input type="date" id="dob">
+        </div>
+        <div>
+            <label>Student ID:</label>
+            <input type="text" id="studentId" placeholder="Student ID">
+        </div>
+    </div>
+
+    <button class="btn" onclick="submitEntry()">তথ্য জমা দিন (Submit Entry)</button>
+</div>
+
+<script type="module">
+    import { db } from './firebase-config.js';
+    import { ref, push, get, child } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const sportsId = urlParams.get('sportsId');
+    document.getElementById('dispSportsId').innerText = sportsId || 'Invalid Link';
+
+    if(sportsId) {
+        get(child(ref(db), `sports_requests/${sportsId}`)).then(snap => {
+            if(snap.exists()) document.getElementById('sportTitle').innerText = snap.val().title;
+        });
+    }
+
+    const eventsMap = {
+        "ক": ['৭৫ মিটার দৌড়', 'দীর্ঘ লম্ফন', 'আলু দৌড়', 'যোগা'],
+        "খ": ['১০০ মিটার দৌড়', '২০০ মিটার দৌড়', 'উচ্চ লম্ফন', 'দীর্ঘ লম্ফন', 'যোগা', 'জিমন্যাস্টিক'],
+        "গ": ['১০০ মিটার দৌড়', '২০০ মিটার দৌড়', 'উচ্চ লম্ফন', 'দীর্ঘ লম্ফন', 'যোগা', 'জিমন্যাস্টিক']
+    };
+
+    window.updateEvents = () => {
+        const sec = document.getElementById('sectionSelect').value;
+        const evSelect = document.getElementById('eventSelect');
+        evSelect.innerHTML = '<option value="">-- খেলা নির্বাচন করুন --</option>';
+        let key = sec.includes("'ক'") ? "ক" : sec.includes("'খ'") ? "খ" : sec.includes("'গ'") ? "গ" : "";
+        if(key) eventsMap[key].forEach(e => evSelect.innerHTML += `<option value="${e}">${e}</option>`);
+    };
+
+    window.submitEntry = async () => {
+        if(!sportsId) return alert("সঠিক শেয়ার লিংক ব্যবহার করুন!");
+        const data = {
+            school: document.getElementById('schoolName').value.trim(),
+            hmName: document.getElementById('hmName').value.trim(),
+            hmPhone: document.getElementById('hmPhone').value.trim(),
+            section: document.getElementById('sectionSelect').value,
+            eventName: document.getElementById('eventSelect').value,
+            name: document.getElementById('studentName').value.trim(),
+            fatherName: document.getElementById('fatherName').value.trim(),
+            dob: document.getElementById('dob').value,
+            studentId: document.getElementById('studentId').value.trim()
+        };
+
+        if(!data.school || !data.section || !data.eventName || !data.name) return alert("সব তথ্য সঠিকভাবে পূরণ করুন!");
+        await push(ref(db, `entries/${sportsId}`), data);
+        alert("শিক্ষার্থীর নাম সফলভাবে জমা হয়েছে!");
+        document.getElementById('studentName').value = '';
+        document.getElementById('fatherName').value = '';
+        document.getElementById('studentId').value = '';
+    };
+</script>
+</body>
+</html>
