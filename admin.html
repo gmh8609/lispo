@@ -41,6 +41,13 @@
         .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); justify-content: center; align-items: center; z-index: 1000; }
         .modal-content { background: white; padding: 20px; border-radius: 8px; width: 90%; max-width: 400px; position: relative; }
         .close-btn { position: absolute; top: 10px; right: 15px; font-size: 22px; cursor: pointer; }
+
+                .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 15px; margin-top: 15px; }
+        .stat-card { background: #f8fafc; padding: 20px; border-radius: 8px; border-left: 5px solid #2e7d32; box-shadow: 0 2px 5px rgba(0,0,0,0.06); }
+        .stat-card h2 { margin: 8px 0 0; font-size: 28px; color: #1b5e20; }
+        .quick-actions { margin-top: 25px; display: flex; gap: 10px; flex-wrap: wrap; }
+        .btn-action { background: #1565c0; color: white; border: none; padding: 10px 16px; border-radius: 5px; cursor: pointer; font-weight: bold; font-family: inherit; }
+
     </style>
 </head>
 <body>
@@ -64,18 +71,32 @@
 
 <div class="container">
     <!-- Dashboard Tab -->
+        <!-- Dashboard Tab -->
     <div id="dashboardTab" class="section active">
-        <h3>স্বাগতম, <span id="dashUserName"></span>!</h3>
-        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:15px; margin-top:15px;">
-            <div style="background:#e8f5e9; padding:15px; border-radius:6px; border-left:4px solid #2e7d32;">
-                <p style="margin:0; color:#555;">মোট অংশগ্রহণকারী দল</p>
-                <h2 style="margin:5px 0 0; color:#1b5e20;" id="dashTeamCount">0</h2>
+        <h3 style="margin-top:0; color:#1b5e20;">স্বাগতম, <span id="dashUserName"></span>!</h3>
+        <p style="color:#555;">আপনার টুর্নামেন্টের বর্তমান পরিসংখ্যান নিচে দেওয়া হলো:</p>
+        
+        <div class="stat-grid">
+            <div class="stat-card">
+                <p style="margin:0; color:#666; font-weight:bold;">মোট অংশগ্রহণকারী বিদ্যালয়/ক্লাব</p>
+                <h2 id="dashTeamCount">0</h2>
             </div>
-            <div style="background:#e3f2fd; padding:15px; border-radius:6px; border-left:4px solid #1565c0;">
-                <p style="margin:0; color:#555;">মোট প্রতিযোগীর সংখ্যা</p>
-                <h2 style="margin:5px 0 0; color:#0d47a1;" id="dashCompCount">0</h2>
+            <div class="stat-card" style="border-left-color: #1565c0;">
+                <p style="margin:0; color:#666; font-weight:bold;">মোট নিবন্ধিত প্রতিযোগী</p>
+                <h2 id="dashCompCount" style="color: #0d47a1;">0</h2>
+            </div>
+            <div class="stat-card" style="border-left-color: #e65100;">
+                <p style="margin:0; color:#666; font-weight:bold;">আপনার Sports ID</p>
+                <h2 id="dashSportsIdCard" style="color: #e65100;">---</h2>
             </div>
         </div>
+
+        <div class="quick-actions">
+            <button class="btn-action" onclick="document.querySelectorAll('.nav-btn')[1].click()">+ নতুন ফর্ম পূরণ / শেয়ার করুন</button>
+            <button class="btn-action" style="background:#2e7d32;" onclick="document.querySelectorAll('.nav-btn')[5].click()">🏆 খেলা শুরু ও র‍্যাংক দিন</button>
+        </div>
+    </div>
+
     </div>
 
     <!-- 1. Create Events (হুবহু ছবির ফর্মের মতো ও অনলাইন ফিল-আপসহ) -->
@@ -84,7 +105,12 @@
             <div class="form-top-input">
                 বিদ্যালয়/ক্লাব/সংস্থার নাম :- <input type="text" id="adminSchoolName" placeholder="এখানে নাম লিখুন...">
             </div>
+             
+          
+                    <div style="overflow-x:auto;">
 
+            
+            
             <table class="official-table">
                 <thead>
                     <tr>
@@ -221,6 +247,8 @@
     document.getElementById('dispUser').innerText = adminData.name || 'Admin';
     document.getElementById('dashUserName').innerText = adminData.name || 'Admin';
     document.getElementById('dispId').innerText = adminData.sportsId;
+    document.getElementById('dashSportsIdCard').innerText = adminData.sportsId;
+
     document.getElementById('dispTitle').innerText = adminData.title;
     document.getElementById('dispVenue').innerText = adminData.venue;
     document.getElementById('dispDate').innerText = adminData.date;
