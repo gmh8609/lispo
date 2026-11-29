@@ -181,32 +181,36 @@ document.getElementById('subBtn').addEventListener('click', async function() {
 
   this.disabled = true;
   let count = 0;
+  let lastError = "";
 
   for (let i = 0; i < list.length; i++) {
     this.innerText = "জমা হচ্ছে (" + (i + 1) + "/" + list.length + ")...";
     try {
-      await fetch(DB_URL + "/entries/" + sportsId + ".json", {
+      const res = await fetch(DB_URL + "/entries/" + sportsId + ".json", {
         method: 'POST',
         body: JSON.stringify(list.at(i))
       });
+      if (!res.ok) {
+        lastError = "Server Error: " + res.status;
+        break;
+      }
       count++;
     } catch (e) {
-      // নেটওয়ার্ক সামান্য ড্রপ করলে একবার রিট্রাই করবে
-      try {
-        await fetch(DB_URL + "/entries/" + sportsId + ".json", {
-          method: 'POST',
-          body: JSON.stringify(list.at(i))
-        });
-        count++;
-      } catch (err2) {}
+      lastError = e.message;
     }
   }
 
-  alert("ধন্যবাদ! সফলভাবে " + count + " জনের তথ্য জমা হয়েছে!");
-  document.querySelectorAll('.cell-input').forEach(i => i.value = '');
+  if (count > 0) {
+    alert("ধন্যবাদ! সফলভাবে " + count + " জনের তথ্য জমা হয়েছে!");
+    document.querySelectorAll('.cell-input').forEach(i => i.value = '');
+  } else {
+    alert("জমা হয়নি! কারণ: " + lastError);
+  }
+
   this.innerText = "Submit Form Data";
   this.disabled = false;
 });
+
 </script>
 </body>
 </html>
