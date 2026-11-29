@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Admin Dashboard - LiSpo</title>
+  <script src="https://jsdelivr.net"></script>
 <style>
 body{font-family:sans-serif;margin:0;background:#f0f4f8;color:#222}
 .top-header{background:#1b5e20;color:#fff;padding:15px 20px;display:flex;justify-content:space-between;flex-wrap:wrap;align-items:center;gap:10px}
@@ -64,6 +65,14 @@ select,.std-input{padding:8px;border:1px solid #ccc;border-radius:4px}
 </div>
 <div id="createEvents" class="section">
 <div class="official-form">
+  <div style="background:#e3f2fd; border:1.5px dashed #1565c0; padding:12px; margin-bottom:15px; border-radius:6px;">
+  <strong style="color:#0d47a1; display:block; margin-bottom:8px;">📊 Bulk Upload (এক্সেল ফাইলের মাধ্যমে একসাথে সব তথ্য দিন):</strong>
+  <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+    <button type="button" id="downloadExcelBtn" style="background:#1565c0; color:#fff; border:none; padding:8px 14px; border-radius:4px; cursor:pointer; font-weight:bold;">📥 Download Excel Template</button>
+    <input type="file" id="uploadExcelInput" accept=".xlsx, .xls, .csv" style="font-size:13px;">
+    <button type="button" id="uploadExcelBtn" style="background:#2e7d32; color:#fff; border:none; padding:8px 14px; border-radius:4px; cursor:pointer; font-weight:bold;">📤 Upload Filled Excel</button>
+  </div>
+  </div>
 <div class="form-top-input">বিদ্যালয়/ক্লাব/সংস্থার নাম :- <input type="text" id="adminSchoolName" placeholder="এখানে নাম লিখুন..."></div>
 <table class="official-table">
 <thead><tr><th>বিভাগ</th><th>প্রতিযোগিতার নাম</th><th>শিক্ষার্থীর নাম</th><th>পিতার নাম</th><th>জন্ম-তারিখ</th><th>Student ID</th></tr></thead>
@@ -242,6 +251,88 @@ tbody.appendChild(tr);
 });
 });
 fetchAllEntries();
+});
+
+  // 1. Bulk Excel Template ডাউনলোড করা
+document.getElementById('downloadExcelBtn').addEventListener('click', function() {
+  const rows = [
+    ["বিভাগ", "প্রতিযোগিতার নাম", "শিক্ষার্থীর নাম", "পিতার নাম", "জন্ম-তারিখ (YYYY-MM-DD)", "Student ID"]
+  ];
+  sections.forEach(sec => {
+    sec.events.forEach(ev => {
+      rows.push([sec.name, ev, "", "", "", ""]);
+    });
+  });
+  const ws = XLSX.utils.aoa_to_sheet(rows);
+  ws['!cols'] = [{wch:15}, {wch:22}, {wch:25}, {wch:25}, {wch:20}, {wch:15}];
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, "Entries");
+  XLSX.writeFile(wb, `LiSpo_Bulk_Form_${sportsId || 'Template'}.xlsx`);
+});
+
+// 2. পূরণ করা Excel আপলোড করে ডাটাবেসে পাঠানো
+document.getElementById('uploadExcelBtn').addEventListener('click', async function() {
+  if (!sportsId) return alert("সঠিক শেয়ার লিংক ব্যবহার করুন!");
+  const school = document.getElementById('schoolName').value.trim();
+  if (!school) return alert("আগে উপরে বিদ্যালয়/ক্লাব/সংস্থার নাম লিখুন!");
+
+  const fileInput = document.getElementById('uploadExcelInput');
+  if (!fileInput.files.length) return alert("আগে পূরণ করা Excel ফাইলটি সিলেক্ট করুন!");
+
+  const hmName = document.getElementById('hmName').value.trim();
+  const hmPhone = document.getElementById('hmPhone').value.trim();
+
+  this.innerText = "আপলোড হচ্ছে...";
+  this.disabled = true;
+
+  const reader = new FileReader();
+  reader.onload = async function(e) {
+    try {
+      const data = new Uint8Array(e.target.result);
+      const workbook = XLSX.read(data, { type: 'array' });
+      const sheet = workbook.Sheets[workbook.SheetNames[0]];
+      const jsonRows = XLSX.utils.sheet_to_json(sheet);
+
+      let batchData = {};
+      let count = 0;
+
+      jsonRows.forEach((row, idx) => {
+        const studentName = (row["শিক্ষার্থীর নাম"] || "").toString().trim();
+        if (studentName !== "") {
+          const uniqueKey = 'comp_' + Date.now() + '_' + idx;
+          batchData[uniqueKey] = {
+            school, hmName, hmPhone,
+            section: (row["বিভাগ"] || "").toString().trim(),
+            eventName: (row["প্রতিযোগিতার নাম"] || "").toString().trim(),
+            name: studentName,
+            fatherName: (row["পিতার নাম"] || "").toString().trim(),
+            dob: (row["জন্ম-তারিখ (YYYY-MM-DD)"] || "").toString().trim(),
+            studentId: (row["Student ID"] || "").toString().trim()
+          };
+          count++;
+        }
+      });
+
+      if (count === 0) {
+        alert("এক্সেল ফাইলে কোনো শিক্ষার্থীর নাম পাওয়া যায়নি!");
+      } else {
+        const res = await fetch(`${DB_URL}/entries/${sportsId}.json`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(batchData)
+        });
+        if (!res.ok) throw new Error("সার্ভার এরর: " + res.status);
+        alert(`সফলভাবে এক্সেল থেকে ${count} জন প্রতিযোগীর তথ্য জমা হয়েছে!`);
+        fileInput.value = "";
+      }
+    } catch (err) {
+      alert("সমস্যা হয়েছে: " + err.message);
+    } finally {
+      document.getElementById('uploadExcelBtn').innerText = "Upload Filled Excel";
+      document.getElementById('uploadExcelBtn').disabled = false;
+    }
+  };
+  reader.readAsArrayBuffer(fileInput.files[0]);
 });
 </script>
 </body>
