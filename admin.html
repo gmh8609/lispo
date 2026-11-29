@@ -36,6 +36,23 @@ select,.std-input{padding:8px;border:1px solid #ccc;border-radius:4px}
 .modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.6);justify-content:center;align-items:center;z-index:1000}
 .modal-content{background:#fff;padding:20px;border-radius:8px;width:90%;max-width:400px;position:relative}
 .close-btn{position:absolute;top:10px;right:15px;font-size:22px;cursor:pointer}
+  .cert-modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.75);justify-content:center;align-items:center;z-index:2000;overflow:auto;padding:15px}
+.cert-box-wrap{background:#fff;padding:15px;border-radius:8px;max-width:850px;width:100%;text-align:center}
+.certificate-paper{border:10px double #1b5e20;outline:3px solid #d4af37;outline-offset:-16px;padding:35px 40px;background:radial-gradient(circle,#ffffff 60%,#f1f8e9 100%);color:#1a1a1a;position:relative;text-align:center;box-sizing:border-box}
+.cert-title{font-size:28px;font-weight:bold;color:#1b5e20;margin:0;text-transform:uppercase;letter-spacing:1px}
+.cert-org{font-size:18px;font-weight:bold;color:#b8860b;margin:6px 0 15px}
+.cert-badge{display:inline-block;background:#1b5e20;color:#fff;padding:5px 22px;border-radius:20px;font-size:15px;font-weight:bold;letter-spacing:1.5px;margin-bottom:18px}
+.cert-body{font-size:16px;line-height:1.9;color:#222;margin:10px 0 25px}
+.cert-highlight{font-weight:bold;color:#0d47a1;border-bottom:1.5px dotted #333;padding:0 8px;font-size:18px}
+.cert-footer{display:flex;justify-content:space-between;align-items:flex-end;margin-top:35px;padding:0 25px}
+.sig-block{text-align:center;width:200px}
+.sig-line{border-top:1.5px solid #222;padding-top:5px;font-weight:bold;font-size:15px}
+@media print{
+  body *{visibility:hidden}
+  #printableCertificate,#printableCertificate *{visibility:visible}
+  #printableCertificate{position:fixed;left:0;top:0;width:100%;height:auto;margin:0;box-shadow:none}
+  .no-print{display:none!important}
+}
 </style>
 </head>
 <body>
@@ -120,7 +137,48 @@ select,.std-input{padding:8px;border:1px solid #ccc;border-radius:4px}
 </div>
 </div>
 <div id="compDetailModal" class="modal"><div class="modal-content"><span class="close-btn" id="closeModalBtn">&times;</span><h3>প্রতিযোগীর বিস্তারিত তথ্য</h3><div id="compDetailContent" style="line-height:1.8"></div></div></div>
-<script>
+ <div id="certificateModal" class="cert-modal">
+  <div class="cert-box-wrap">
+    <div id="printableCertificate" class="certificate-paper">
+      <div style="font-size:34px;margin-bottom:5px;">🏆</div>
+      <h1 class="cert-title">Club Level Annual Sports Meet 2026</h1>
+      <div class="cert-org">Organised By - Nandina Sathi Sangha</div>
+      <div class="cert-badge">CERTIFICATE OF MERIT</div>
+      <p class="cert-body">
+        This is to certify that <span id="cName" class="cert-highlight"></span>,<br>
+        Son / Daughter of <span id="cFather" class="cert-highlight"></span>,<br>
+        representing <span id="cSchool" class="cert-highlight"></span>,<br>
+        has secured <span id="cRank" class="cert-highlight" style="color:#d32f2f;"></span> Position in 
+        <span id="cEvent" class="cert-highlight"></span> (<span id="cSection" style="font-weight:bold;"></span>)<br>
+        held at <span id="cVenue" style="font-weight:bold;">Nandina</span> on <span id="cDate" style="font-weight:bold;">2026-12-29</span>.
+      </p>
+      <div class="cert-footer">
+        <div class="sig-block">
+          <svg width="140" height="45" viewBox="0 0 140 45">
+            <path d="M10,35 Q30,5 45,30 T80,20 T125,28" fill="none" stroke="#0d47a1" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M25,38 Q65,33 115,36" fill="none" stroke="#0d47a1" stroke-width="1.2"/>
+          </svg>
+          <div class="sig-line">সভাপতি<br><small style="font-weight:normal;">Nandina Sathi Sangha</small></div>
+        </div>
+        <div style="font-size:12px;color:#666;">Sports ID: <span id="cSportsId"></span></div>
+        <div class="sig-block">
+          <svg width="140" height="45" viewBox="0 0 140 45">
+            <path d="M15,30 C25,5 40,40 55,15 C65,5 75,35 95,18 C105,10 115,30 130,22" fill="none" stroke="#1b5e20" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+          <div class="sig-line">কোঅর্ডিনেটর<br><small style="font-weight:normal;">Sports Committee</small></div>
+        </div>
+      </div>
+    </div>
+    <div class="no-print" style="margin-top:15px;display:flex;justify-content:center;gap:12px;">
+      <button onclick="window.print()" class="btn-primary" style="background:#1565c0;font-size:15px;">📥 Download / Save as PDF</button>
+      <button onclick="document.getElementById('certificateModal').style.display='none'" style="background:#d32f2f;color:#fff;border:none;padding:10px 18px;border-radius:4px;cursor:pointer;font-weight:bold;">Close</button>
+    </div>
+  </div>
+</div>
+
+  
+  
+  <script>
 document.addEventListener("DOMContentLoaded",function(){
 const DB_URL="https://lispo-us-default-rtdb.firebaseio.com";
 let adminData=null;
@@ -233,26 +291,82 @@ const sec=this.value;const evSelect=document.getElementById('startEventSelect');
 evSelect.innerHTML='<option value="">-- প্রতিযোগিতা নির্বাচন করুন --</option>';
 const found=sections.find(s=>s.name===sec);if(found)found.events.forEach(e=>evSelect.innerHTML+=`<option value="${e}">${e}</option>`);
 });
-document.getElementById('startEventSelect').addEventListener('change',async function(){
-await fetchAllEntries();const sec=document.getElementById('startSectionSelect').value;const evName=this.value;
-const tbody=document.getElementById('rankingTableBody');tbody.innerHTML='';
-const list=allEntries.filter(e=>e.section===sec&&e.eventName===evName);
-if(list.length===0){tbody.innerHTML='<tr><td colspan="4" style="text-align:center">কোনো প্রতিযোগী পাওয়া যায়নি।</td></tr>';return}
-list.forEach(c=>{
-const tr=document.createElement('tr');
-tr.innerHTML=`<td>${c.name}</td><td>${c.fatherName||'-'}</td><td>${c.school}</td><td><select class="rank-dropdown"><option value="">-- Select Rank --</option><option value="1" ${c.rank==1?'selected':''}>1st</option><option value="2" ${c.rank==2?'selected':''}>2nd</option><option value="3" ${c.rank==3?'selected':''}>3rd</option></select></td>`;
-tr.querySelector('.rank-dropdown').addEventListener('change',async function(){
-const rankVal=this.value;
-await fetch(`${DB_URL}/entries/${adminData.sportsId}/${c.key}.json`,{method:'PATCH',body:JSON.stringify({rank:rankVal})});
-await fetchAllEntries();
-const matchingComps=allEntries.filter(e=>e.section===sec&&e.eventName===evName);
-const eventId=`${adminData.sportsId}_${sec}_${evName}`.replace(/[^a-zA-Z0-9_]/g,'');
-await fetch(`${DB_URL}/events/${eventId}.json`,{method:'PUT',body:JSON.stringify({sportsId:adminData.sportsId,sportsName:adminData.title,eventName:evName,section:sec,type:'recent',competitors:matchingComps})});
-alert("Rank আপডেট হয়েছে!");
+window.openCertificate = function(name, father, school, section, evName, rankVal) {
+  const rankText = rankVal == 1 ? '1st' : rankVal == 2 ? '2nd' : '3rd';
+  document.getElementById('cName').innerText = name;
+  document.getElementById('cFather').innerText = father || '---';
+  document.getElementById('cSchool').innerText = school;
+  document.getElementById('cRank').innerText = rankText;
+  document.getElementById('cEvent').innerText = evName;
+  document.getElementById('cSection').innerText = section;
+  document.getElementById('cVenue').innerText = adminData.venue || 'Nandina';
+  document.getElementById('cDate').innerText = adminData.date || '2026-12-29';
+  document.getElementById('cSportsId').innerText = adminData.sportsId;
+  document.getElementById('certificateModal').style.display = 'flex';
+};
+
+document.getElementById('startEventSelect').addEventListener('change', async function() {
+  await fetchAllEntries();
+  const sec = document.getElementById('startSectionSelect').value;
+  const evName = this.value;
+  const tbody = document.getElementById('rankingTableBody');
+  tbody.innerHTML = '';
+  const list = allEntries.filter(e => e.section === sec && e.eventName === evName);
+  if (list.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="4" style="text-align:center">কোনো প্রতিযোগী পাওয়া যায়নি।</td></tr>';
+    return;
+  }
+  list.forEach(c => {
+    const tr = document.createElement('tr');
+    const hasRank = (c.rank == 1 || c.rank == 2 || c.rank == 3);
+    tr.innerHTML = `<td>${c.name}</td><td>${c.fatherName || '-'}</td><td>${c.school}</td>
+      <td>
+        <select class="rank-dropdown">
+          <option value="">-- Select Rank --</option>
+          <option value="1" ${c.rank == 1 ? 'selected' : ''}>1st</option>
+          <option value="2" ${c.rank == 2 ? 'selected' : ''}>2nd</option>
+          <option value="3" ${c.rank == 3 ? 'selected' : ''}>3rd</option>
+        </select>
+        <button class="cert-btn" style="display:${hasRank ? 'inline-block' : 'none'};margin-left:6px;background:#1565c0;color:#fff;border:none;padding:5px 9px;border-radius:4px;cursor:pointer;font-size:12px;font-weight:bold;">📜 Certificate</button>
+      </td>`;
+
+    const certBtn = tr.querySelector('.cert-btn');
+    certBtn.addEventListener('click', () => {
+      openCertificate(c.name, c.fatherName, c.school, sec, evName, c.rank);
+    });
+
+    tr.querySelector('.rank-dropdown').addEventListener('change', async function() {
+      const rankVal = this.value;
+      c.rank = rankVal;
+      await fetch(DB_URL + "/entries/" + adminData.sportsId + "/" + c.key + ".json", {
+        method: 'PATCH',
+        body: JSON.stringify({ rank: rankVal })
+      });
+      await fetchAllEntries();
+      const matchingComps = allEntries.filter(e => e.section === sec && e.eventName === evName);
+      const eventId = (adminData.sportsId + "_" + sec + "_" + evName).replace(/[^a-zA-Z0-9_]/g, '');
+      await fetch(DB_URL + "/events/" + eventId + ".json", {
+        method: 'PUT',
+        body: JSON.stringify({
+          sportsId: adminData.sportsId,
+          sportsName: adminData.title,
+          eventName: evName,
+          section: sec,
+          type: 'recent',
+          competitors: matchingComps
+        })
+      });
+      if (rankVal == 1 || rankVal == 2 || rankVal == 3) {
+        certBtn.style.display = 'inline-block';
+        openCertificate(c.name, c.fatherName, c.school, sec, evName, rankVal);
+      } else {
+        certBtn.style.display = 'none';
+      }
+    });
+    tbody.appendChild(tr);
+  });
 });
-tbody.appendChild(tr);
-});
-});
+
 async function loadPendingApprovals() {
   const box = document.getElementById('pendingApprovalBox');
   const container = document.getElementById('pendingListContainer');
@@ -414,5 +528,6 @@ document.getElementById('uploadExcelBtn').addEventListener('click', async functi
   reader.readAsArrayBuffer(fileInput.files[0]);
 });
 </script>
+ 
 </body>
 </html>
