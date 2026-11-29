@@ -10,7 +10,6 @@ body{font-family:sans-serif;background:#f0f4f8;padding:12px;margin:0;color:#222}
 .header{text-align:center;background:#1b5e20;color:#fff;padding:14px;border-radius:6px;margin-bottom:15px}
 .header h2{margin:0;font-size:20px}
 .header p{margin:5px 0 0;font-size:13px}
-.bulk-box{background:#e3f2fd;border:1.5px dashed #1565c0;padding:12px;margin-bottom:15px;border-radius:6px}
 .official-form{border:2px solid #000;padding:12px;background:#fff;overflow-x:auto}
 .form-top-input{margin-bottom:10px;font-weight:bold;font-size:14px}
 .form-top-input input{width:65%;border:none;border-bottom:1.5px dotted #000;padding:4px;outline:none}
@@ -23,7 +22,6 @@ body{font-family:sans-serif;background:#f0f4f8;padding:12px;margin:0;color:#222}
 .footer-inputs{margin-top:15px;display:grid;gap:8px;font-size:13px;font-weight:bold}
 .footer-inputs input{border:none;border-bottom:1px dotted #000;width:200px;padding:3px;outline:none}
 .btn-primary{background:#2e7d32;color:#fff;border:none;padding:11px 18px;border-radius:4px;cursor:pointer;font-weight:bold;font-size:15px;margin-top:15px;width:100%}
-.btn-blue{background:#1565c0;color:#fff;border:none;padding:8px 14px;border-radius:4px;cursor:pointer;font-weight:bold}
 </style>
 </head>
 <body>
@@ -32,16 +30,6 @@ body{font-family:sans-serif;background:#f0f4f8;padding:12px;margin:0;color:#222}
 <h2 id="sportTitle">বার্ষিক ক্রীড়া প্রতিযোগিতা - এন্ট্রি ফর্ম</h2>
 <p id="sportDetails">Sports ID: <strong id="dispSportsId"></strong></p>
 </div>
-
-<div class="bulk-box">
-<strong style="color:#0d47a1;display:block;margin-bottom:8px;">📊 Bulk Upload (Excel / CSV ফাইল ডাউনলোড ও আপলোড):</strong>
-<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
-<button type="button" id="downloadExcelBtn" class="btn-blue">📥 Download Excel Template</button>
-<input type="file" id="uploadExcelInput" accept=".csv,.txt" style="font-size:13px;">
-<button type="button" id="uploadExcelBtn" class="btn-blue" style="background:#2e7d32;">📤 Load File into Form</button>
-</div>
-</div>
-
 <div class="official-form">
 <div class="form-top-input">বিদ্যালয়/ক্লাব/সংস্থার নাম :- <input type="text" id="schoolName" placeholder="এখানে নাম লিখুন..."></div>
 <table class="official-table">
@@ -63,92 +51,39 @@ const sportsId = new URLSearchParams(window.location.search).get('sportsId');
 document.getElementById('dispSportsId').innerText = sportsId || 'Invalid Link';
 
 if (sportsId) {
-  fetch(`${DB_URL}/sports_requests/${sportsId}.json`)
+  fetch(DB_URL + "/sports_requests/" + sportsId + ".json")
     .then(r => r.json())
     .then(d => {
       if (d) {
         document.getElementById('sportTitle').innerText = d.title;
-        document.getElementById('sportDetails').innerHTML = `Venue: <strong>${d.venue}</strong> | Date: <strong>${d.date}</strong> | ID: <strong>${sportsId}</strong>`;
+        document.getElementById('sportDetails').innerHTML = "Venue: <strong>" + d.venue + "</strong> | Date: <strong>" + d.date + "</strong> | ID: <strong>" + sportsId + "</strong>";
       }
     }).catch(() => {});
 }
 
-const sections = [
-  {name: "বালক 'ক'", date: "(০১/০১/১৯ বা তার পর)", events: ['৭৫ মিটার দৌড়', 'দীর্ঘ লম্ফন', 'আলু দৌড়', 'যোগা']},
-  {name: "বালক 'খ'", date: "(০১/০১/১৭ থেকে ৩১/১২/১৮ পর্যন্ত)", events: ['১০০ মিটার দৌড়', '২০০ মিটার দৌড়', 'উচ্চ লম্ফন', 'দীর্ঘ লম্ফন', 'যোগা', 'জিমন্যাস্টিক']},
-  {name: "বালক 'গ'", date: "(০১/০১/১৫ থেকে ৩১/১২/১৬ পর্যন্ত)", events: ['১০০ মিটার দৌড়', '২০০ মিটার দৌড়', 'উচ্চ লম্ফন', 'দীর্ঘ লম্ফন', 'যোগা', 'জিমন্যাস্টিক']},
-  {name: "বালিকা 'ক'", date: "(০১/০১/১৯ বা তার পর)", events: ['৭৫ মিটার দৌড়', 'দীর্ঘ লম্ফন', 'আলু দৌড়', 'যোগা']},
-  {name: "বালিকা 'খ'", date: "(০১/০১/১৭ থেকে ৩১/১২/১৮ পর্যন্ত)", events: ['১০০ মিটার দৌড়', '২০০ মিটার দৌড়', 'উচ্চ লম্ফন', 'দীর্ঘ লম্ফন', 'যোগা', 'জিমন্যাস্টিক']},
-  {name: "বালিকা 'গ'", date: "(০১/০১/১৫ থেকে ৩১/১২/১৬ পর্যন্ত)", events: ['১০০ মিটার দৌড়', '২০০ মিটার দৌড়', 'উচ্চ লম্ফন', 'দীর্ঘ লম্ফন', 'যোগা', 'জিমন্যাস্টিক']}
-];
+const sections = new Array(
+  {name: "বালক 'ক'", date: "(০১/০১/১৯ বা তার পর)", events: new Array('৭৫ মিটার দৌড়', 'দীর্ঘ লম্ফন', 'আলু দৌড়', 'যোগা')},
+  {name: "বালক 'খ'", date: "(০১/০১/১৭ থেকে ৩১/১২/১৮ পর্যন্ত)", events: new Array('১০০ মিটার দৌড়', '২০০ মিটার দৌড়', 'উচ্চ লম্ফন', 'দীর্ঘ লম্ফন', 'যোগা', 'জিমন্যাস্টিক')},
+  {name: "বালক 'গ'", date: "(০১/০১/১৫ থেকে ৩১/১২/১৬ পর্যন্ত)", events: new Array('১০০ মিটার দৌড়', '২০০ মিটার দৌড়', 'উচ্চ লম্ফন', 'দীর্ঘ লম্ফন', 'যোগা', 'জিমন্যাস্টিক')},
+  {name: "বালিকা 'ক'", date: "(০১/০১/১৯ বা তার পর)", events: new Array('৭৫ মিটার দৌড়', 'দীর্ঘ লম্ফন', 'আলু দৌড়', 'যোগা')},
+  {name: "বালিকা 'খ'", date: "(০১/০১/১৭ থেকে ৩১/১২/১৮ পর্যন্ত)", events: new Array('১০০ মিটার দৌড়', '২০০ মিটার দৌড়', 'উচ্চ লম্ফন', 'দীর্ঘ লম্ফন', 'যোগা', 'জিমন্যাস্টিক')},
+  {name: "বালিকা 'গ'", date: "(০১/০১/১৫ থেকে ৩১/১২/১৬ পর্যন্ত)", events: new Array('১০০ মিটার দৌড়', '২০০ মিটার দৌড়', 'উচ্চ লম্ফন', 'দীর্ঘ লম্ফন', 'যোগা', 'জিমন্যাস্টিক')}
+);
 
 const tbody = document.getElementById('publicFormBody');
 sections.forEach(sec => {
   sec.events.forEach((ev, idx) => {
     const tr = document.createElement('tr');
     if (idx === 0) {
-      tr.innerHTML += `<td rowspan="${sec.events.length}" class="cat-cell">${sec.name}<br><small style="font-weight:normal;">${sec.date}</small></td>`;
+      tr.innerHTML += '<td rowspan="' + sec.events.length + '" class="cat-cell">' + sec.name + '<br><small style="font-weight:normal;">' + sec.date + '</small></td>';
     }
-    tr.innerHTML += `<td>${ev}</td>
-      <td><input type="text" class="cell-input" data-sec="${sec.name}" data-ev="${ev}" data-field="name" placeholder="নাম"></td>
-      <td><input type="text" class="cell-input" data-field="fatherName" placeholder="পিতার নাম"></td>
-      <td><input type="date" class="cell-input" data-field="dob"></td>
-      <td><input type="text" class="cell-input" data-field="studentId" placeholder="ID"></td>`;
+    tr.innerHTML += '<td>' + ev + '</td>' +
+      '<td><input type="text" class="cell-input" data-sec="' + sec.name + '" data-ev="' + ev + '" data-field="name" placeholder="নাম"></td>' +
+      '<td><input type="text" class="cell-input" data-field="fatherName" placeholder="পিতার নাম"></td>' +
+      '<td><input type="date" class="cell-input" data-field="dob"></td>' +
+      '<td><input type="text" class="cell-input" data-field="studentId" placeholder="ID"></td>';
     tbody.appendChild(tr);
   });
-});
-
-document.getElementById('downloadExcelBtn').addEventListener('click', function() {
-  let csv = "\uFEFFবিভাগ,প্রতিযোগিতার নাম,শিক্ষার্থীর নাম,পিতার নাম,জন্ম-তারিখ (YYYY-MM-DD),Student ID\n";
-  sections.forEach(sec => {
-    sec.events.forEach(ev => {
-      csv += `"${sec.name}","${ev}","","","",""\n`;
-    });
-  });
-  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = "LiSpo_Template.csv";
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-});
-
-document.getElementById('uploadExcelBtn').addEventListener('click', function() {
-  const fileInput = document.getElementById('uploadExcelInput');
-  if (!fileInput.files || fileInput.files.length === 0) {
-    return alert("আগে পূরণ করা ফাইলটি সিলেক্ট করুন!");
-  }
-  const reader = new FileReader();
-  reader.onload = function(e) {
-    const lines = e.target.result.split(/\r?\n/);
-    const tableRows = document.querySelectorAll('#publicFormBody tr');
-    let filled = 0;
-
-    for (let i = 1; i < lines.length; i++) {
-      if (!lines[i].trim()) continue;
-      const cols = lines[i].split(',').map(item => item.replace(/^"|"$/g, '').trim());
-      const secName = cols[0];
-      const evName = cols[1];
-      const stName = cols[2];
-
-      if (stName) {
-        tableRows.forEach(tr => {
-          const nameIn = tr.querySelector('input[data-field="name"]');
-          if (nameIn && nameIn.dataset.sec === secName && nameIn.dataset.ev === evName) {
-            nameIn.value = stName;
-            tr.querySelector('input[data-field="fatherName"]').value = cols[3] || '';
-            tr.querySelector('input[data-field="dob"]').value = cols[4] || '';
-            tr.querySelector('input[data-field="studentId"]').value = cols[5] || '';
-            filled++;
-          }
-        });
-      }
-    }
-    alert(`ফাইল থেকে ${filled} জন শিক্ষার্থীর তথ্য ফর্মে বসে গেছে! এবার নিচে বিদ্যালয়ের নাম লিখে Submit বাটনে চাপুন।`);
-  };
-  reader.readAsText(fileInput.files[0]);
 });
 
 document.getElementById('subBtn').addEventListener('click', async function() {
@@ -159,13 +94,13 @@ document.getElementById('subBtn').addEventListener('click', async function() {
   const hmName = document.getElementById('hmName').value.trim();
   const hmPhone = document.getElementById('hmPhone').value.trim();
   const rows = document.querySelectorAll('#publicFormBody tr');
-  let list = [];
+  let list = new Array();
 
   rows.forEach(tr => {
     const nameIn = tr.querySelector('input[data-field="name"]');
     if (nameIn && nameIn.value.trim() !== '') {
       list.push({
-        school, hmName, hmPhone,
+        school: school, hmName: hmName, hmPhone: hmPhone,
         section: nameIn.dataset.sec,
         eventName: nameIn.dataset.ev,
         name: nameIn.value.trim(),
@@ -183,15 +118,15 @@ document.getElementById('subBtn').addEventListener('click', async function() {
 
   try {
     for (let item of list) {
-      await fetch(`${DB_URL}/entries/${sportsId}.json`, {
+      await fetch(DB_URL + "/entries/" + sportsId + ".json", {
         method: 'POST',
         body: JSON.stringify(item)
       });
     }
-    alert(`ধন্যবাদ! সফলভাবে ${list.length} জনের তথ্য জমা হয়েছে!`);
+    alert("ধন্যবাদ! সফলভাবে " + list.length + " জনের তথ্য জমা হয়েছে!");
     document.querySelectorAll('.cell-input').forEach(i => i.value = '');
   } catch (err) {
-    alert("নেটওয়ার্ক এরর: দয়া করে ইন্টারনেট কানেকশন চেক করে আবার চেষ্টা করুন।");
+    alert("নেটওয়ার্ক এরর: ইন্টারনেট কানেকশন চেক করে আবার চেষ্টা করুন।");
   } finally {
     this.innerText = "Submit Form Data";
     this.disabled = false;
