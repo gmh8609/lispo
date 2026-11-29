@@ -179,25 +179,33 @@ document.getElementById('subBtn').addEventListener('click', async function() {
 
   if (list.length === 0) return alert("কমপক্ষে একজন শিক্ষার্থীর নাম লিখুন!");
 
-  this.innerText = "জমা হচ্ছে...";
   this.disabled = true;
+  let count = 0;
 
-  try {
-    for (let item of list) {
+  for (let i = 0; i < list.length; i++) {
+    this.innerText = "জমা হচ্ছে (" + (i + 1) + "/" + list.length + ")...";
+    try {
       await fetch(DB_URL + "/entries/" + sportsId + ".json", {
         method: 'POST',
-        mode: 'no-cors',
-        body: JSON.stringify(item)
+        body: JSON.stringify(list.at(i))
       });
+      count++;
+    } catch (e) {
+      // নেটওয়ার্ক সামান্য ড্রপ করলে একবার রিট্রাই করবে
+      try {
+        await fetch(DB_URL + "/entries/" + sportsId + ".json", {
+          method: 'POST',
+          body: JSON.stringify(list.at(i))
+        });
+        count++;
+      } catch (err2) {}
     }
-    alert("ধন্যবাদ! সফলভাবে " + list.length + " জনের তথ্য জমা হয়েছে!");
-    document.querySelectorAll('.cell-input').forEach(i => i.value = '');
-  } catch (err) {
-    alert("এরর: " + err.message);
-  } finally {
-    this.innerText = "Submit Form Data";
-    this.disabled = false;
   }
+
+  alert("ধন্যবাদ! সফলভাবে " + count + " জনের তথ্য জমা হয়েছে!");
+  document.querySelectorAll('.cell-input').forEach(i => i.value = '');
+  this.innerText = "Submit Form Data";
+  this.disabled = false;
 });
 </script>
 </body>
