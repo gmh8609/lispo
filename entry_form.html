@@ -183,10 +183,8 @@ document.getElementById('subBtn').addEventListener('click', async function() {
   this.disabled = true;
 
   try {
-    // সবগুলো ডেটা একসাথে একটি মাত্র রিকোয়েস্টে পাঠানো হচ্ছে (কোনো custom header ছাড়া)
-    const batchKey = "batch_" + Date.now();
-    await fetch(DB_URL + "/entries/" + sportsId + "/" + batchKey + ".json", {
-      method: 'PUT',
+    await fetch(DB_URL + "/entries/" + sportsId + ".json", {
+      method: 'POST',
       body: JSON.stringify(list)
     });
     alert("ধন্যবাদ! সফলভাবে " + list.length + " জনের তথ্য এক ক্লিকে জমা হয়েছে!");
