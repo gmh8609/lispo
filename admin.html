@@ -4,26 +4,43 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin Dashboard - LiSpo</title>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
     <style>
-        body { font-family: sans-serif; margin: 0; background: #f0f2f5; color: #222; }
-        .top-header { background: #1b5e20; color: white; padding: 20px; display: flex; justify-content: space-between; flex-wrap: wrap; align-items: center; }
-        .top-header h2 { margin: 0; }
-        .nav-bar { background: #2e7d32; padding: 10px 20px; display: flex; gap: 10px; flex-wrap: wrap; }
-        .nav-btn { background: rgba(255,255,255,0.15); color: white; border: none; padding: 10px 16px; border-radius: 5px; cursor: pointer; font-weight: bold; font-family: inherit; font-size: 15px; }
+        body { font-family: 'Hind Siliguri', sans-serif; margin: 0; background: #f0f2f5; color: #222; }
+        .top-header { background: #1b5e20; color: white; padding: 18px 20px; display: flex; justify-content: space-between; flex-wrap: wrap; align-items: center; }
+        .top-header h2 { margin: 0; font-size: 22px; }
+        .top-header p { margin: 4px 0 0; font-size: 14px; opacity: 0.95; }
+        .nav-bar { background: #2e7d32; padding: 10px 15px; display: flex; gap: 8px; flex-wrap: wrap; }
+        .nav-btn { background: rgba(255,255,255,0.15); color: white; border: none; padding: 9px 14px; border-radius: 5px; cursor: pointer; font-weight: bold; font-family: inherit; font-size: 14px; }
         .nav-btn:hover, .nav-btn.active { background: #fff; color: #1b5e20; }
-        .container { max-width: 1050px; margin: 20px auto; padding: 0 15px; }
-        .section { display: none; background: white; padding: 25px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+        .container { max-width: 1050px; margin: 20px auto; padding: 0 12px; }
+        .section { display: none; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
         .section.active { display: block; }
-        .official-form { border: 2px solid #000; padding: 20px; background: #fff; overflow-x: auto; }
-        .form-title-block { text-align: center; margin-bottom: 15px; }
-        .form-title-block p, .form-title-block h3, .form-title-block h2 { margin: 3px 0; }
-        .official-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
-        .official-table th, .official-table td { border: 1px solid #000; padding: 6px 8px; font-size: 14px; }
-        .official-table th { background: #f2f2f2; text-align: center; }
-        .cat-cell { text-align: center; font-weight: bold; width: 140px; }
-        .share-box { background: #e8f5e9; border: 1px dashed #2e7d32; padding: 15px; margin-top: 20px; border-radius: 6px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
-        input, select { padding: 8px; border: 1px solid #ccc; border-radius: 4px; font-family: inherit; }
-        .btn-primary { background: #2e7d32; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; font-weight: bold; }
+        
+        /* হুবহু ছবির ফর্মের ডিজাইন */
+        .official-form { border: 2px solid #000; padding: 15px; background: #fff; overflow-x: auto; }
+        .form-top-input { margin-bottom: 12px; font-weight: bold; font-size: 15px; }
+        .form-top-input input { width: 65%; border: none; border-bottom: 1.5px dotted #000; padding: 4px 6px; font-family: inherit; font-size: 15px; outline: none; }
+        .official-table { width: 100%; border-collapse: collapse; min-width: 750px; }
+        .official-table th, .official-table td { border: 1px solid #000; padding: 5px 6px; font-size: 13.5px; }
+        .official-table th { background: #e8e8e8; text-align: center; font-weight: bold; }
+        .cat-cell { text-align: center; font-weight: bold; width: 145px; background: #fafafa; }
+        .cell-input { width: 100%; border: none; padding: 4px; font-family: inherit; font-size: 13.5px; box-sizing: border-box; background: transparent; outline: none; }
+        .cell-input:focus { background: #fffde7; }
+        .footer-inputs { margin-top: 18px; display: grid; gap: 8px; font-size: 14px; font-weight: bold; }
+        .footer-inputs input { border: none; border-bottom: 1px dotted #000; width: 220px; padding: 3px 5px; font-family: inherit; outline: none; }
+
+        /* শেয়ার বক্স */
+        .share-box { background: #e8f5e9; border: 1.5px dashed #2e7d32; padding: 15px; margin-top: 20px; border-radius: 6px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+        .share-input { width: 100%; max-width: 380px; padding: 8px; border: 1px solid #ccc; border-radius: 4px; font-size: 13px; background: #fff; }
+        .btn-primary { background: #2e7d32; color: white; border: none; padding: 10px 18px; border-radius: 5px; cursor: pointer; font-weight: bold; font-family: inherit; font-size: 14px; }
+        .btn-wa { background: #25D366; color: white; border: none; padding: 10px 18px; border-radius: 5px; cursor: pointer; font-weight: bold; font-family: inherit; font-size: 14px; }
+        select, .std-input { padding: 8px 10px; border: 1px solid #ccc; border-radius: 4px; font-family: inherit; font-size: 14px; }
+
+        /* Modal */
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); justify-content: center; align-items: center; z-index: 1000; }
+        .modal-content { background: white; padding: 20px; border-radius: 8px; width: 90%; max-width: 400px; position: relative; }
+        .close-btn { position: absolute; top: 10px; right: 15px; font-size: 22px; cursor: pointer; }
     </style>
 </head>
 <body>
@@ -31,13 +48,14 @@
 <div class="top-header">
     <div>
         <h2 id="dispTitle">Sports Title</h2>
-        <p style="margin:5px 0 0;">Admin: <strong id="dispUser"></strong> | Sports ID: <strong id="dispId"></strong> | Venue: <span id="dispVenue"></span> | Date: <span id="dispDate"></span></p>
+        <p>User: <strong id="dispUser"></strong> | Sports ID: <strong id="dispId"></strong> | Venue: <span id="dispVenue"></span> | Date: <span id="dispDate"></span></p>
     </div>
-    <button onclick="logout()" style="background:#d32f2f; color:white; border:none; padding:8px 15px; border-radius:4px; cursor:pointer;">Logout</button>
+    <button onclick="logout()" style="background:#d32f2f; color:white; border:none; padding:8px 14px; border-radius:4px; cursor:pointer; font-weight:bold;">Logout</button>
 </div>
 
 <div class="nav-bar">
-    <button class="nav-btn active" onclick="showTab('createEvents', this)">Create Events</button>
+    <button class="nav-btn active" onclick="showTab('dashboardTab', this)">Dashboard</button>
+    <button class="nav-btn" onclick="showTab('createEvents', this)">Create Events</button>
     <button class="nav-btn" onclick="showTab('editEvents', this)">Edit Events</button>
     <button class="nav-btn" onclick="showTab('showTeams', this)">Show Teams</button>
     <button class="nav-btn" onclick="showTab('showCompetitors', this)">Show Competitors</button>
@@ -45,10 +63,27 @@
 </div>
 
 <div class="container">
-    <div id="createEvents" class="section active">
+    <!-- Dashboard Tab -->
+    <div id="dashboardTab" class="section active">
+        <h3>স্বাগতম, <span id="dashUserName"></span>!</h3>
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:15px; margin-top:15px;">
+            <div style="background:#e8f5e9; padding:15px; border-radius:6px; border-left:4px solid #2e7d32;">
+                <p style="margin:0; color:#555;">মোট অংশগ্রহণকারী দল</p>
+                <h2 style="margin:5px 0 0; color:#1b5e20;" id="dashTeamCount">0</h2>
+            </div>
+            <div style="background:#e3f2fd; padding:15px; border-radius:6px; border-left:4px solid #1565c0;">
+                <p style="margin:0; color:#555;">মোট প্রতিযোগীর সংখ্যা</p>
+                <h2 style="margin:5px 0 0; color:#0d47a1;" id="dashCompCount">0</h2>
+            </div>
+        </div>
+    </div>
+
+    <!-- 1. Create Events (হুবহু ছবির ফর্মের মতো ও অনলাইন ফিল-আপসহ) -->
+    <div id="createEvents" class="section">
         <div class="official-form">
-         
-            <p><strong>বিদ্যালয়/ক্লাব/সংস্থার নাম :-</strong> ........................................................................</p>
+            <div class="form-top-input">
+                বিদ্যালয়/ক্লাব/সংস্থার নাম :- <input type="text" id="adminSchoolName" placeholder="এখানে নাম লিখুন...">
+            </div>
 
             <table class="official-table">
                 <thead>
@@ -64,63 +99,77 @@
                 <tbody id="exactFormBody"></tbody>
             </table>
 
-            <div style="margin-top:25px; display:flex; justify-content:space-between; flex-wrap:wrap;">
-                
+            <div class="footer-inputs">
+                <div>প্রধান শিক্ষকের নাম :- <input type="text" id="adminHmName"></div>
+                <div>যোগাযোগ নম্বর :- <input type="number" id="adminHmPhone"></div>
+                <div>মোট অংশগ্রহণকারী শিক্ষার্থীর সংখ্যা :- <input type="number" id="adminTotalStudents"></div>
+                <div>বিদ্যালয়ের মোট শিক্ষক-শিক্ষিকার সংখ্যা :- <input type="number" id="adminTotalTeachers"></div>
+            </div>
+
+            <div style="margin-top:15px;">
+                <button class="btn-primary" onclick="submitAdminDirectForm()">Submit Form Data</button>
             </div>
         </div>
 
+        <!-- ফর্ম শেয়ার করার আইকন ও লিংক -->
         <div class="share-box">
-            <div>
-                <strong>ফর্ম শেয়ার লিংক (যেকোনো স্কুল/ক্লাব এই লিংকে গিয়ে ফর্ম ফিলাপ করতে পারবে):</strong><br>
-                <input type="text" id="shareLinkInput" readonly style="width:100%; max-width:350px; margin-top:5px;">
+            <div style="flex:1; min-width:250px;">
+                <strong>🔗 ফর্ম শেয়ার লিংক (এই লিংকের মাধ্যমে যেকোনো স্কুল/ক্লাব ফর্মটি পূরণ করতে পারবে):</strong><br>
+                <input type="text" id="shareLinkInput" class="share-input" readonly style="margin-top:6px;">
             </div>
-            <div>
-                <button class="btn-primary" onclick="copyShareLink()">Copy Link</button>
-                <button class="btn-primary" style="background:#25D366;" onclick="shareWhatsApp()">Share on WhatsApp</button>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button class="btn-primary" onclick="copyShareLink()">📋 Copy Link</button>
+                <button class="btn-wa" onclick="shareWhatsApp()">📲 WhatsApp Share</button>
             </div>
         </div>
     </div>
 
+    <!-- 2. Edit Events -->
     <div id="editEvents" class="section">
-        <h3>Edit Sports Details</h3>
-        <div style="display:grid; gap:10px; max-width:500px;">
-            <label>Sports Title:</label>
-            <input type="text" id="editTitle">
+        <h3>Edit Events Details</h3>
+        <div style="display:grid; gap:10px; max-width:480px;">
+            <label>Sports Name / Title:</label>
+            <input type="text" id="editTitle" class="std-input">
             <label>Organiser:</label>
-            <input type="text" id="editOrganiser">
+            <input type="text" id="editOrganiser" class="std-input">
             <label>Venue:</label>
-            <input type="text" id="editVenue">
+            <input type="text" id="editVenue" class="std-input">
             <label>Date:</label>
-            <input type="date" id="editDate">
+            <input type="date" id="editDate" class="std-input">
             <button class="btn-primary" onclick="saveEditedDetails()">Submit</button>
         </div>
     </div>
 
+    <!-- 3. Show Teams -->
     <div id="showTeams" class="section">
-        <h3>অংশগ্রহণকারী বিদ্যালয় / ক্লাব / সংস্থার তালিকা</h3>
-        <ul id="teamsList" style="font-size:18px; line-height:1.8;"></ul>
+        <h3>সকল বিদ্যালয় / ক্লাব / সংস্থার নাম</h3>
+        <ul id="teamsList" style="font-size:16px; line-height:2;"></ul>
     </div>
 
+    <!-- 4. Show Competitors -->
     <div id="showCompetitors" class="section">
-        <h3>বিদ্যালয়/ক্লাব অনুযায়ী প্রতিযোগীদের তালিকা</h3>
-        <select id="teamFilterSelect" onchange="filterCompetitorsByTeam()" style="width:300px; margin-bottom:15px;">
-            <option value="">-- বিদ্যালয়/ক্লাব নির্বাচন করুন --</option>
+        <h3>প্রতিযোগীদের তালিকা (Rank অনুযায়ী)</h3>
+        <select id="teamFilterSelect" onchange="filterCompetitorsByTeam()" style="width:100%; max-width:350px; margin-bottom:15px;">
+            <option value="">-- বিদ্যালয়/ক্লাব/সংস্থা নির্বাচন করুন --</option>
         </select>
-        <table class="official-table">
-            <thead>
-                <tr><th>Rank</th><th>নাম (ক্লিক করুন)</th><th>বিভাগ</th><th>প্রতিযোগিতার নাম</th></tr>
-            </thead>
-            <tbody id="teamCompetitorsBody"></tbody>
-        </table>
+        <div style="overflow-x:auto;">
+            <table class="official-table" style="min-width:500px;">
+                <thead>
+                    <tr><th>Rank</th><th>প্রতিযোগীর নাম (ক্লিক করুন)</th><th>বিভাগ</th><th>প্রতিযোগিতার নাম</th></tr>
+                </thead>
+                <tbody id="teamCompetitorsBody"></tbody>
+            </table>
+        </div>
     </div>
 
+    <!-- 5. Start Events -->
     <div id="startEvents" class="section">
-        <h3>Start Events & Assign Rank (1st, 2nd, 3rd)</h3>
+        <h3>Start Events & Assign Rank</h3>
         <div style="display:flex; gap:15px; margin-bottom:20px; flex-wrap:wrap;">
             <div>
-                <label><strong>বিভাগ নির্বাচন করুন:</strong></label><br>
+                <label><strong>বিভাগ:</strong></label><br>
                 <select id="startSectionSelect" onchange="loadEventsForSection()">
-                    <option value="">-- বিভাগ --</option>
+                    <option value="">-- বিভাগ নির্বাচন করুন --</option>
                     <option value="বালক 'ক'">বালক 'ক'</option>
                     <option value="বালক 'খ'">বালক 'খ'</option>
                     <option value="বালক 'গ'">বালক 'গ'</option>
@@ -130,66 +179,84 @@
                 </select>
             </div>
             <div>
-                <label><strong>প্রতিযোগিতার নাম নির্বাচন করুন:</strong></label><br>
+                <label><strong>প্রতিযোগিতার নাম:</strong></label><br>
                 <select id="startEventSelect" onchange="loadCompetitorsForRanking()">
                     <option value="">-- আগে বিভাগ দিন --</option>
                 </select>
             </div>
         </div>
 
-        <table class="official-table">
-            <thead>
-                <tr>
-                    <th>Name</th>
-                    <th>Father Name</th>
-                    <th>School Name</th>
-                    <th>Select Rank</th>
-                </tr>
-            </thead>
-            <tbody id="rankingTableBody"></tbody>
-        </table>
+        <div style="overflow-x:auto;">
+            <table class="official-table" style="min-width:550px;">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Father Name</th>
+                        <th>School Name</th>
+                        <th>Rank (1st, 2nd, 3rd)</th>
+                    </tr>
+                </thead>
+                <tbody id="rankingTableBody"></tbody>
+            </table>
+        </div>
     </div>
 </div>
 
-<script type="module">
-    import { db } from './firebase-config.js';
-    import { ref, update, onValue } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+<div id="compDetailModal" class="modal">
+    <div class="modal-content">
+        <span class="close-btn" onclick="document.getElementById('compDetailModal').style.display='none'">&times;</span>
+        <h3>প্রতিযোগীর বিস্তারিত তথ্য</h3>
+        <div id="compDetailContent" style="line-height:1.8;"></div>
+    </div>
+</div>
 
-    const adminData = JSON.parse(localStorage.getItem('lispoAdmin'));
-    if (!adminData) window.location.href = 'index.html';
+<script>
+    const DB_URL = "https://lispo-7a036-default-rtdb.asia-southeast1.firebasedatabase.app";
+    let adminData = JSON.parse(localStorage.getItem('lispoAdmin'));
+    if (!adminData) {
+        window.location.href = 'index.html';
+    }
 
-    document.getElementById('dispUser').innerText = adminData.name;
+    // Header & Dashboard Info
+    document.getElementById('dispUser').innerText = adminData.name || 'Admin';
+    document.getElementById('dashUserName').innerText = adminData.name || 'Admin';
     document.getElementById('dispId').innerText = adminData.sportsId;
     document.getElementById('dispTitle').innerText = adminData.title;
     document.getElementById('dispVenue').innerText = adminData.venue;
     document.getElementById('dispDate').innerText = adminData.date;
-    document.getElementById('formHeadingTitle').innerText = adminData.title;
 
-    document.getElementById('editTitle').value = adminData.title;
-    document.getElementById('editOrganiser').value = adminData.organiser;
-    document.getElementById('editVenue').value = adminData.venue;
-    document.getElementById('editDate').value = adminData.date;
+    // Pre-fill Edit Form
+    document.getElementById('editTitle').value = adminData.title || '';
+    document.getElementById('editOrganiser').value = adminData.organiser || '';
+    document.getElementById('editVenue').value = adminData.venue || '';
+    document.getElementById('editDate').value = adminData.date || '';
 
-    const shareUrl = `${window.location.origin}${window.location.pathname.replace('admin.html', 'entry_form.html')}?sportsId=${adminData.sportsId}`;
+    // Share Link
+    const baseUrl = window.location.href.substring(0, window.location.href.lastIndexOf('/'));
+    const shareUrl = `${baseUrl}/entry_form.html?sportsId=${adminData.sportsId}`;
     document.getElementById('shareLinkInput').value = shareUrl;
 
-    window.copyShareLink = () => {
+    function copyShareLink() {
         navigator.clipboard.writeText(shareUrl);
-        alert("লিংক কপি হয়েছে!");
-    };
-    window.shareWhatsApp = () => {
-        window.open(`https://wa.me/?text=${encodeURIComponent('অনলাইনে ক্রীড়া প্রতিযোগিতার ফর্ম পূরণ করতে নিচের লিংকে ক্লিক করুন:
+        alert("ফর্মের লিংক কপি হয়েছে!");
+    }
+    function shareWhatsApp() {
+        window.open(`https://wa.me/?text=${encodeURIComponent(adminData.title + ' - অনলাইনে ফর্ম পূরণ করতে নিচের লিংকে ক্লিক করুন:
 ' + shareUrl)}`);
-    };
-
-    window.logout = () => { localStorage.removeItem('lispoAdmin'); window.location.href = 'index.html'; };
-    window.showTab = (tabId, btn) => {
+    }
+    function logout() {
+        localStorage.removeItem('lispoAdmin');
+        window.location.href = 'index.html';
+    }
+    function showTab(tabId, btn) {
         document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
         document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
         document.getElementById(tabId).classList.add('active');
         btn.classList.add('active');
-    };
+        if(tabId === 'showTeams' || tabId === 'showCompetitors' || tabId === 'dashboardTab') fetchAllEntries();
+    }
 
+    // হুবহু ছবির ফর্মের ডাটা স্ট্রাকচার
     const sections = [
         { name: "বালক 'ক'", date: "(০১/০১/১৯ বা তার পর)", events: ['৭৫ মিটার দৌড়', 'দীর্ঘ লম্ফন', 'আলু দৌড়', 'যোগা'] },
         { name: "বালক 'খ'", date: "(০১/০১/১৭ থেকে ৩১/১২/১৮ পর্যন্ত)", events: ['১০০ মিটার দৌড়', '২০০ মিটার দৌড়', 'উচ্চ লম্ফন', 'দীর্ঘ লম্ফন', 'যোগা', 'জিমন্যাস্টিক'] },
@@ -200,53 +267,109 @@
     ];
 
     const tbody = document.getElementById('exactFormBody');
-    sections.forEach(sec => {
-        sec.events.forEach((ev, idx) => {
+    sections.forEach((sec, sIdx) => {
+        sec.events.forEach((ev, eIdx) => {
             const tr = document.createElement('tr');
-            if(idx === 0) {
-                tr.innerHTML += `<td rowspan="${sec.events.length}" class="cat-cell">${sec.name}<br><small>${sec.date}</small></td>`;
+            if(eIdx === 0) {
+                tr.innerHTML += `<td rowspan="${sec.events.length}" class="cat-cell">${sec.name}<br><small style="font-weight:normal;">${sec.date}</small></td>`;
             }
-            tr.innerHTML += `<td>${ev}</td><td></td><td></td><td></td><td></td>`;
+            tr.innerHTML += `
+                <td>${ev}</td>
+                <td><input type="text" class="cell-input" data-sec="${sec.name}" data-ev="${ev}" data-field="name" placeholder="নাম লিখুন"></td>
+                <td><input type="text" class="cell-input" data-sec="${sec.name}" data-ev="${ev}" data-field="fatherName" placeholder="পিতার নাম"></td>
+                <td><input type="date" class="cell-input" data-sec="${sec.name}" data-ev="${ev}" data-field="dob"></td>
+                <td><input type="text" class="cell-input" data-sec="${sec.name}" data-ev="${ev}" data-field="studentId" placeholder="ID"></td>
+            `;
             tbody.appendChild(tr);
         });
     });
 
-    window.saveEditedDetails = async () => {
+    // Admin সরাসরি ফর্ম সাবমিট করলে
+    async function submitAdminDirectForm() {
+        const school = document.getElementById('adminSchoolName').value.trim();
+        if(!school) return alert("বিদ্যালয়/ক্লাব/সংস্থার নাম লিখুন!");
+
+        const hmName = document.getElementById('adminHmName').value.trim();
+        const hmPhone = document.getElementById('adminHmPhone').value.trim();
+        const rows = document.querySelectorAll('#exactFormBody tr');
+        let count = 0;
+
+        for (let tr of rows) {
+            const nameInput = tr.querySelector('input[data-field="name"]');
+            if (nameInput && nameInput.value.trim() !== '') {
+                const entry = {
+                    school,
+                    hmName,
+                    hmPhone,
+                    section: nameInput.dataset.sec,
+                    eventName: nameInput.dataset.ev,
+                    name: nameInput.value.trim(),
+                    fatherName: tr.querySelector('input[data-field="fatherName"]').value.trim(),
+                    dob: tr.querySelector('input[data-field="dob"]').value,
+                    studentId: tr.querySelector('input[data-field="studentId"]').value.trim()
+                };
+                await fetch(`${DB_URL}/entries/${adminData.sportsId}.json`, {
+                    method: 'POST',
+                    body: JSON.stringify(entry)
+                });
+                count++;
+            }
+        }
+        if(count === 0) return alert("কমপক্ষে একজন শিক্ষার্থীর নাম লিখুন!");
+        alert(`সফলভাবে ${count} জন প্রতিযোগীর তথ্য জমা হয়েছে!`);
+        document.querySelectorAll('.cell-input').forEach(i => i.value = '');
+        fetchAllEntries();
+    }
+
+    // Edit Events Save
+    async function saveEditedDetails() {
         const updated = {
             title: document.getElementById('editTitle').value,
             organiser: document.getElementById('editOrganiser').value,
             venue: document.getElementById('editVenue').value,
             date: document.getElementById('editDate').value
         };
-        await update(ref(db, 'sports_requests/' + adminData.sportsId), updated);
+        await fetch(`${DB_URL}/sports_requests/${adminData.sportsId}.json`, {
+            method: 'PATCH',
+            body: JSON.stringify(updated)
+        });
         Object.assign(adminData, updated);
         localStorage.setItem('lispoAdmin', JSON.stringify(adminData));
         alert("Data Submitted Successfully!");
         location.reload();
-    };
+    }
 
+    // Fetch All Entries
     let allEntries = [];
-    onValue(ref(db, `entries/${adminData.sportsId}`), (snapshot) => {
+    async function fetchAllEntries() {
+        const res = await fetch(`${DB_URL}/entries/${adminData.sportsId}.json`);
+        const data = await res.json();
         allEntries = [];
         const teams = new Set();
-        snapshot.forEach(s => {
-            const item = { key: s.key, ...s.val() };
-            allEntries.push(item);
-            if(item.school) teams.add(item.school);
-        });
+
+        if (data) {
+            Object.keys(data).forEach(key => {
+                const item = { key, ...data[key] };
+                allEntries.push(item);
+                if (item.school) teams.add(item.school);
+            });
+        }
+
+        document.getElementById('dashTeamCount').innerText = teams.size;
+        document.getElementById('dashCompCount').innerText = allEntries.length;
 
         const teamsList = document.getElementById('teamsList');
         const teamSelect = document.getElementById('teamFilterSelect');
         teamsList.innerHTML = '';
-        teamSelect.innerHTML = '<option value="">-- বিদ্যালয়/ক্লাব নির্বাচন করুন --</option>';
+        teamSelect.innerHTML = '<option value="">-- বিদ্যালয়/ক্লাব/সংস্থা নির্বাচন করুন --</option>';
 
         teams.forEach(t => {
-            teamsList.innerHTML += `<li>${t}</li>`;
+            teamsList.innerHTML += `<li>🏫 <strong>${t}</strong></li>`;
             teamSelect.innerHTML += `<option value="${t}">${t}</option>`;
         });
-    });
+    }
 
-    window.filterCompetitorsByTeam = () => {
+    function filterCompetitorsByTeam() {
         const selectedTeam = document.getElementById('teamFilterSelect').value;
         const tbody = document.getElementById('teamCompetitorsBody');
         tbody.innerHTML = '';
@@ -254,17 +377,28 @@
         filtered.sort((a, b) => (a.rank || 99) - (b.rank || 99));
 
         filtered.forEach(c => {
-            const rankText = c.rank ? `👑 ${c.rank}` : '-';
-            tbody.innerHTML += `<tr>
-                <td>${rankText}</td>
-                <td><a href="#" onclick="alert('নাম: ${c.name}\nপিতা: ${c.fatherName}\nজন্ম-তারিখ: ${c.dob}\nStudent ID: ${c.studentId}')">${c.name}</a></td>
-                <td>${c.section}</td>
-                <td>${c.eventName}</td>
-            </tr>`;
+            const rankBadge = c.rank == 1 ? '👑 1st' : c.rank == 2 ? '👑 2nd' : c.rank == 3 ? '👑 3rd' : '-';
+            const tr = document.createElement('tr');
+            tr.innerHTML = `<td><strong>${rankBadge}</strong></td><td><a href="javascript:void(0)" style="color:#1565c0; font-weight:bold;">${c.name}</a></td><td>${c.section}</td><td>${c.eventName}</td>`;
+            tr.querySelector('a').onclick = () => {
+                document.getElementById('compDetailContent').innerHTML = `
+                    <p><strong>নাম:</strong> ${c.name}</p>
+                    <p><strong>পিতার নাম:</strong> ${c.fatherName || 'N/A'}</p>
+                    <p><strong>বিদ্যালয়/সংস্থা:</strong> ${c.school}</p>
+                    <p><strong>বিভাগ:</strong> ${c.section}</p>
+                    <p><strong>ইভেন্ট:</strong> ${c.eventName}</p>
+                    <p><strong>জন্ম-তারিখ:</strong> ${c.dob || 'N/A'}</p>
+                    <p><strong>Student ID:</strong> ${c.studentId || 'N/A'}</p>
+                    <p><strong>অর্জিত স্থান (Rank):</strong> ${rankBadge}</p>
+                `;
+                document.getElementById('compDetailModal').style.display = 'flex';
+            };
+            tbody.appendChild(tr);
         });
-    };
+    }
 
-    window.loadEventsForSection = () => {
+    // Start Events Logic
+    function loadEventsForSection() {
         const sec = document.getElementById('startSectionSelect').value;
         const evSelect = document.getElementById('startEventSelect');
         evSelect.innerHTML = '<option value="">-- প্রতিযোগিতা নির্বাচন করুন --</option>';
@@ -272,15 +406,21 @@
         if(found) {
             found.events.forEach(e => evSelect.innerHTML += `<option value="${e}">${e}</option>`);
         }
-    };
+    }
 
-    window.loadCompetitorsForRanking = () => {
+    async function loadCompetitorsForRanking() {
+        await fetchAllEntries();
         const sec = document.getElementById('startSectionSelect').value;
         const evName = document.getElementById('startEventSelect').value;
         const tbody = document.getElementById('rankingTableBody');
         tbody.innerHTML = '';
 
         const list = allEntries.filter(e => e.section === sec && e.eventName === evName);
+        if(list.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;">এই বিভাগে কোনো প্রতিযোগী পাওয়া যায়নি।</td></tr>';
+            return;
+        }
+
         list.forEach(c => {
             tbody.innerHTML += `<tr>
                 <td>${c.name}</td>
@@ -288,7 +428,7 @@
                 <td>${c.school}</td>
                 <td>
                     <select onchange="assignRank('${c.key}', '${sec}', '${evName}', this.value)">
-                        <option value="">-- Rank --</option>
+                        <option value="">-- Select Rank --</option>
                         <option value="1" ${c.rank == 1 ? 'selected' : ''}>1st</option>
                         <option value="2" ${c.rank == 2 ? 'selected' : ''}>2nd</option>
                         <option value="3" ${c.rank == 3 ? 'selected' : ''}>3rd</option>
@@ -296,24 +436,33 @@
                 </td>
             </tr>`;
         });
-    };
+    }
 
-    window.assignRank = async (entryKey, section, eventName, rankVal) => {
-        await update(ref(db, `entries/${adminData.sportsId}/${entryKey}`), { rank: rankVal });
-        const eventId = `${adminData.sportsId}_${section}_${eventName}`.replace(/[^a-zA-Z0-9_]/g, '');
-        const matchingComps = allEntries.filter(e => e.section === section && e.eventName === eventName);
-        matchingComps.forEach(m => { if(m.key === entryKey) m.rank = rankVal; });
-
-        await update(ref(db, `events/${eventId}`), {
-            sportsId: adminData.sportsId,
-            sportsName: adminData.title,
-            eventName,
-            section,
-            type: 'recent',
-            competitors: matchingComps
+    async function assignRank(entryKey, section, eventName, rankVal) {
+        await fetch(`${DB_URL}/entries/${adminData.sportsId}/${entryKey}.json`, {
+            method: 'PATCH',
+            body: JSON.stringify({ rank: rankVal })
         });
-        alert("Rank আপডেট হয়েছে!");
-    };
+
+        await fetchAllEntries();
+        const matchingComps = allEntries.filter(e => e.section === section && e.eventName === eventName);
+        const eventId = `${adminData.sportsId}_${section}_${eventName}`.replace(/[^a-zA-Z0-9_]/g, '');
+
+        await fetch(`${DB_URL}/events/${eventId}.json`, {
+            method: 'PUT',
+            body: JSON.stringify({
+                sportsId: adminData.sportsId,
+                sportsName: adminData.title,
+                eventName,
+                section,
+                type: 'recent',
+                competitors: matchingComps
+            })
+        });
+        alert("Rank সফলভাবে আপডেট হয়েছে এবং লাইভ রেজাল্টে যুক্ত হয়েছে!");
+    }
+
+    fetchAllEntries();
 </script>
 </body>
 </html>
