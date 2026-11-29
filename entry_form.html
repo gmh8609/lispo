@@ -57,174 +57,152 @@ body{font-family:sans-serif;background:#f0f4f8;padding:12px;margin:0;color:#222}
 <button class="btn-primary" id="subBtn">Submit Form Data</button>
 </div>
 </div>
-<script>
-const DB_URL = "https://firebasedatabase.app";
-const sportsId = new URLSearchParams(window.location.search).get('sportsId');
-document.getElementById('dispSportsId').innerText = sportsId || 'Invalid Link';
+  
+<script type="module">
+  import { initializeApp } from "https://gstatic.com";
+  import { getDatabase, ref, get, push, set } from "https://gstatic.com";
 
-if (sportsId) {
-  fetch(DB_URL + "/sports_requests/" + sportsId + ".json")
-    .then(r => r.json())
-    .then(d => {
-      if (d) {
+  const firebaseConfig = {
+    databaseURL: "https://firebasedatabase.app"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getDatabase(app);
+
+  const sportsId = new URLSearchParams(window.location.search).get('sportsId');
+  document.getElementById('dispSportsId').innerText = sportsId || 'Invalid Link';
+
+  if (sportsId) {
+    get(ref(db, 'sports_requests/' + sportsId)).then(snap => {
+      if (snap.exists()) {
+        const d = snap.val();
         document.getElementById('sportTitle').innerText = d.title;
         document.getElementById('sportDetails').innerHTML = "Venue: <strong>" + d.venue + "</strong> | Date: <strong>" + d.date + "</strong> | ID: <strong>" + sportsId + "</strong>";
       }
     }).catch(() => {});
-}
+  }
 
-const sections = new Array(
-  {name: "বালক 'ক'", date: "(০১/০১/১৯ বা তার পর)", events: new Array('৭৫ মিটার দৌড়', 'দীর্ঘ লম্ফন', 'আলু দৌড়', 'যোগা')},
-  {name: "বালক 'খ'", date: "(০১/০১/১৭ থেকে ৩১/১২/১৮ পর্যন্ত)", events: new Array('১০০ মিটার দৌড়', '২০০ মিটার দৌড়', 'উচ্চ লম্ফন', 'দীর্ঘ লম্ফন', 'যোগা', 'জিমন্যাস্টিক')},
-  {name: "বালক 'গ'", date: "(০১/০১/১৫ থেকে ৩১/১২/১৬ পর্যন্ত)", events: new Array('১০০ মিটার দৌড়', '২০০ মিটার দৌড়', 'উচ্চ লম্ফন', 'দীর্ঘ লম্ফন', 'যোগা', 'জিমন্যাস্টিক')},
-  {name: "বালিকা 'ক'", date: "(০১/০১/১৯ বা তার পর)", events: new Array('৭৫ মিটার দৌড়', 'দীর্ঘ লম্ফন', 'আলু দৌড়', 'যোগা')},
-  {name: "বালিকা 'খ'", date: "(০১/০১/১৭ থেকে ৩১/১২/১৮ পর্যন্ত)", events: new Array('১০০ মিটার দৌড়', '২০০ মিটার দৌড়', 'উচ্চ লম্ফন', 'দীর্ঘ লম্ফন', 'যোগা', 'জিমন্যাস্টিক')},
-  {name: "বালিকা 'গ'", date: "(০১/০১/১৫ থেকে ৩১/১২/১৬ পর্যন্ত)", events: new Array('১০০ মিটার দৌড়', '২০০ মিটার দৌড়', 'উচ্চ লম্ফন', 'দীর্ঘ লম্ফন', 'যোগা', 'জিমন্যাস্টিক')}
-);
+  const sections = new Array(
+    {name: "বালক 'ক'", date: "(০১/০১/১৯ বা তার পর)", events: new Array('৭৫ মিটার দৌড়', 'দীর্ঘ লম্ফন', 'আলু দৌড়', 'যোগা')},
+    {name: "বালক 'খ'", date: "(০১/০১/১৭ থেকে ৩১/১২/১৮ পর্যন্ত)", events: new Array('১০০ মিটার দৌড়', '২০০ মিটার দৌড়', 'উচ্চ লম্ফন', 'দীর্ঘ লম্ফন', 'যোগা', 'জিমন্যাস্টিক')},
+    {name: "বালক 'গ'", date: "(০১/০১/১৫ থেকে ৩১/১২/১৬ পর্যন্ত)", events: new Array('১০০ মিটার দৌড়', '২০০ মিটার দৌড়', 'উচ্চ লম্ফন', 'দীর্ঘ লম্ফন', 'যোগা', 'জিমন্যাস্টিক')},
+    {name: "বালিকা 'ক'", date: "(০১/০১/১৯ বা তার পর)", events: new Array('৭৫ মিটার দৌড়', 'দীর্ঘ লম্ফন', 'আলু দৌড়', 'যোগা')},
+    {name: "বালিকা 'খ'", date: "(০১/০১/১৭ থেকে ৩১/১২/১৮ পর্যন্ত)", events: new Array('১০০ মিটার দৌড়', '২০০ মিটার দৌড়', 'উচ্চ লম্ফন', 'দীর্ঘ লম্ফন', 'যোগা', 'জিমন্যাস্টিক')},
+    {name: "বালিকা 'গ'", date: "(০১/০১/১৫ থেকে ৩১/১২/১৬ পর্যন্ত)", events: new Array('১০০ মিটার দৌড়', '২০০ মিটার দৌড়', 'উচ্চ লম্ফন', 'দীর্ঘ লম্ফন', 'যোগা', 'জিমন্যাস্টিক')}
+  );
 
-const tbody = document.getElementById('publicFormBody');
-sections.forEach(sec => {
-  sec.events.forEach((ev, idx) => {
-    const tr = document.createElement('tr');
-    if (idx === 0) {
-      tr.innerHTML += '<td rowspan="' + sec.events.length + '" class="cat-cell">' + sec.name + '<br><small style="font-weight:normal;">' + sec.date + '</small></td>';
-    }
-    tr.innerHTML += '<td>' + ev + '</td>' +
-      '<td><input type="text" class="cell-input" data-sec="' + sec.name + '" data-ev="' + ev + '" data-field="name" placeholder="নাম"></td>' +
-      '<td><input type="text" class="cell-input" data-field="fatherName" placeholder="পিতার নাম"></td>' +
-      '<td><input type="date" class="cell-input" data-field="dob"></td>' +
-      '<td><input type="text" class="cell-input" data-field="studentId" placeholder="ID"></td>';
-    tbody.appendChild(tr);
-  });
-});
-
-document.getElementById('downloadExcelBtn').addEventListener('click', function() {
-  let csv = "\uFEFFবিভাগ,প্রতিযোগিতার নাম,শিক্ষার্থীর নাম,পিতার নাম,জন্ম-তারিখ (YYYY-MM-DD),Student ID\n";
+  const tbody = document.getElementById('publicFormBody');
   sections.forEach(sec => {
-    sec.events.forEach(ev => {
-      csv += '"' + sec.name + '","' + ev + '","","","",""\n';
+    sec.events.forEach((ev, idx) => {
+      const tr = document.createElement('tr');
+      if (idx === 0) {
+        tr.innerHTML += '<td rowspan="' + sec.events.length + '" class="cat-cell">' + sec.name + '<br><small style="font-weight:normal;">' + sec.date + '</small></td>';
+      }
+      tr.innerHTML += '<td>' + ev + '</td>' +
+        '<td><input type="text" class="cell-input" data-sec="' + sec.name + '" data-ev="' + ev + '" data-field="name" placeholder="নাম"></td>' +
+        '<td><input type="text" class="cell-input" data-field="fatherName" placeholder="পিতার নাম"></td>' +
+        '<td><input type="date" class="cell-input" data-field="dob"></td>' +
+        '<td><input type="text" class="cell-input" data-field="studentId" placeholder="ID"></td>';
+      tbody.appendChild(tr);
     });
   });
-  const blob = new Blob(new Array(csv), { type: 'text/csv;charset=utf-8;' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = "LiSpo_Template.csv";
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-});
 
-document.getElementById('uploadExcelBtn').addEventListener('click', function() {
-  const fileInput = document.getElementById('uploadExcelInput');
-  const selectedFile = fileInput.files.item(0);
-  if (!selectedFile) return alert("আগে পূরণ করা ফাইলটি সিলেক্ট করুন!");
+  document.getElementById('downloadExcelBtn').addEventListener('click', function() {
+    let csv = "\uFEFFবিভাগ,প্রতিযোগিতার নাম,শিক্ষার্থীর নাম,পিতার নাম,জন্ম-তারিখ (YYYY-MM-DD),Student ID\n";
+    sections.forEach(sec => {
+      sec.events.forEach(ev => {
+        csv += '"' + sec.name + '","' + ev + '","","","",""\n';
+      });
+    });
+    const blob = new Blob(new Array(csv), { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "LiSpo_Template.csv";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  });
 
-  const reader = new FileReader();
-  reader.onload = function(e) {
-    const lines = e.target.result.split(/\r?\n/);
-    const tableRows = document.querySelectorAll('#publicFormBody tr');
-    let filled = 0;
+  document.getElementById('uploadExcelBtn').addEventListener('click', function() {
+    const fileInput = document.getElementById('uploadExcelInput');
+    const selectedFile = fileInput.files.item(0);
+    if (!selectedFile) return alert("আগে পূরণ করা ফাইলটি সিলেক্ট করুন!");
 
-    for (let i = 1; i < lines.length; i++) {
-      const lineText = lines.at(i);
-      if (!lineText || !lineText.trim()) continue;
-      const cols = lineText.split(',').map(item => item.replace(/^"|"$/g, '').trim());
-      const secName = cols.at(0);
-      const evName = cols.at(1);
-      const stName = cols.at(2);
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      const lines = e.target.result.split(/\r?\n/);
+      const tableRows = document.querySelectorAll('#publicFormBody tr');
+      let filled = 0;
 
-      if (stName) {
-        tableRows.forEach(tr => {
-          const nameIn = tr.querySelector('input[data-field="name"]');
-          if (nameIn && nameIn.dataset.sec === secName && nameIn.dataset.ev === evName) {
-            nameIn.value = stName;
-            tr.querySelector('input[data-field="fatherName"]').value = cols.at(3) || '';
-            tr.querySelector('input[data-field="dob"]').value = cols.at(4) || '';
-            tr.querySelector('input[data-field="studentId"]').value = cols.at(5) || '';
-            filled++;
-          }
+      for (let i = 1; i < lines.length; i++) {
+        const lineText = lines.at(i);
+        if (!lineText || !lineText.trim()) continue;
+        const cols = lineText.split(',').map(item => item.replace(/^"|"$/g, '').trim());
+        const secName = cols.at(0);
+        const evName = cols.at(1);
+        const stName = cols.at(2);
+
+        if (stName) {
+          tableRows.forEach(tr => {
+            const nameIn = tr.querySelector('input[data-field="name"]');
+            if (nameIn && nameIn.dataset.sec === secName && nameIn.dataset.ev === evName) {
+              nameIn.value = stName;
+              tr.querySelector('input[data-field="fatherName"]').value = cols.at(3) || '';
+              tr.querySelector('input[data-field="dob"]').value = cols.at(4) || '';
+              tr.querySelector('input[data-field="studentId"]').value = cols.at(5) || '';
+              filled++;
+            }
+          });
+        }
+      }
+      alert("ফাইল থেকে " + filled + " জন শিক্ষার্থীর তথ্য ফর্মে বসে গেছে! এবার নিচে বিদ্যালয়ের নাম লিখে Submit বাটনে চাপুন।");
+    };
+    reader.readAsText(selectedFile);
+  });
+
+  document.getElementById('subBtn').addEventListener('click', async function() {
+    if (!sportsId) return alert("সঠিক শেয়ার লিংক ব্যবহার করুন!");
+    const school = document.getElementById('schoolName').value.trim();
+    if (!school) return alert("বিদ্যালয়/ক্লাবের নাম লিখুন!");
+
+    const hmName = document.getElementById('hmName').value.trim();
+    const hmPhone = document.getElementById('hmPhone').value.trim();
+    const rows = document.querySelectorAll('#publicFormBody tr');
+    let list = new Array();
+
+    rows.forEach(tr => {
+      const nameIn = tr.querySelector('input[data-field="name"]');
+      if (nameIn && nameIn.value.trim() !== '') {
+        list.push({
+          school: school, hmName: hmName, hmPhone: hmPhone,
+          section: nameIn.dataset.sec,
+          eventName: nameIn.dataset.ev,
+          name: nameIn.value.trim(),
+          fatherName: tr.querySelector('input[data-field="fatherName"]').value.trim(),
+          dob: tr.querySelector('input[data-field="dob"]').value,
+          studentId: tr.querySelector('input[data-field="studentId"]').value.trim()
         });
       }
-    }
-    alert("ফাইল থেকে " + filled + " জন শিক্ষার্থীর তথ্য ফর্মে বসে গেছে! এবার নিচে বিদ্যালয়ের নাম লিখে Submit বাটনে চাপুন।");
-  };
-  reader.readAsText(selectedFile);
-});
+    });
 
-function sendToFirebase(url, payload) {
-  return new Promise((resolve, reject) => {
-    const xhr = new XMLHttpRequest();
-    xhr.open("POST", url, true);
-    xhr.timeout = 15000;
-    xhr.onload = function() {
-      if (xhr.status >= 200 && xhr.status < 300) resolve(xhr.responseText);
-      else reject(new Error("Status " + xhr.status));
-    };
-    xhr.onerror = function() { reject(new Error("Network Drop")); };
-    xhr.ontimeout = function() { reject(new Error("Timeout")); };
-    xhr.send(JSON.stringify(payload));
-  });
-}
+    if (list.length === 0) return alert("কমপক্ষে একজন শিক্ষার্থীর নাম লিখুন!");
 
-document.getElementById('subBtn').addEventListener('click', async function() {
-  if (!sportsId) return alert("সঠিক শেয়ার লিংক ব্যবহার করুন!");
-  const school = document.getElementById('schoolName').value.trim();
-  if (!school) return alert("বিদ্যালয়/ক্লাবের নাম লিখুন!");
+    this.innerText = "জমা হচ্ছে...";
+    this.disabled = true;
 
-  const hmName = document.getElementById('hmName').value.trim();
-  const hmPhone = document.getElementById('hmPhone').value.trim();
-  const rows = document.querySelectorAll('#publicFormBody tr');
-  let list = new Array();
-
-  rows.forEach(tr => {
-    const nameIn = tr.querySelector('input[data-field="name"]');
-    if (nameIn && nameIn.value.trim() !== '') {
-      list.push({
-        school: school, hmName: hmName, hmPhone: hmPhone,
-        section: nameIn.dataset.sec,
-        eventName: nameIn.dataset.ev,
-        name: nameIn.value.trim(),
-        fatherName: tr.querySelector('input[data-field="fatherName"]').value.trim(),
-        dob: tr.querySelector('input[data-field="dob"]').value,
-        studentId: tr.querySelector('input[data-field="studentId"]').value.trim()
-      });
+    try {
+      const promises = list.map(item => set(push(ref(db, 'entries/' + sportsId)), item));
+      await Promise.all(promises);
+      alert("ধন্যবাদ! সফলভাবে " + list.length + " জনের তথ্য এক ক্লিকে জমা হয়েছে!");
+      document.querySelectorAll('.cell-input').forEach(i => i.value = '');
+    } catch (err) {
+      alert("এরর: " + err.message);
+    } finally {
+      this.innerText = "Submit Form Data";
+      this.disabled = false;
     }
   });
-
-  if (list.length === 0) return alert("কমপক্ষে একজন শিক্ষার্থীর নাম লিখুন!");
-
-  this.disabled = true;
-  let successCount = 0;
-
-  for (let i = 0; i < list.length; i++) {
-    this.innerText = "জমা হচ্ছে (" + (i + 1) + "/" + list.length + ")...";
-    let sent = false;
-    for (let attempt = 1; attempt <= 3; attempt++) {
-      try {
-        await sendToFirebase(DB_URL + "/entries/" + sportsId + ".json", list.at(i));
-        sent = true;
-        successCount++;
-        break;
-      } catch (e) {
-        await new Promise(r => setTimeout(r, 800));
-      }
-    }
-  }
-
-  if (successCount > 0) {
-    alert("ধন্যবাদ! সফলভাবে " + successCount + " জনের তথ্য জমা হয়েছে!");
-    document.querySelectorAll('.cell-input').forEach(i => i.value = '');
-  } else {
-    alert("নেটওয়ার্ক সংযোগ পাওয়া যাচ্ছে না। দয়া করে একবার Flight Mode On/Off করে আবার চেষ্টা করুন।");
-  }
-
-  this.innerText = "Submit Form Data";
-  this.disabled = false;
-});
 </script>
-</body>
-</html>
-
 </body>
 </html>
