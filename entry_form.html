@@ -1,135 +1,136 @@
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Online Sports Entry Form - LiSpo</title>
-    <style>
-        body { font-family: sans-serif; background: #f4f7f6; padding: 20px; }
-        .container { max-width: 900px; margin: auto; background: #fff; padding: 25px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
-        .header { text-align: center; border-bottom: 2px solid #1b5e20; padding-bottom: 10px; margin-bottom: 20px; }
-        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 15px; }
-        input, select { width: 100%; padding: 9px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; font-family: inherit; }
-        .btn { background: #2e7d32; color: white; border: none; padding: 12px 20px; font-size: 16px; font-weight: bold; border-radius: 5px; cursor: pointer; width: 100%; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>অনলাইন ক্রীড়া প্রতিযোগিতা এন্ট্রি ফর্ম - LiSpo</title>
+<style>
+body{font-family:sans-serif;background:#f0f4f8;padding:12px;margin:0;color:#222}
+.container{max-width:1000px;margin:auto;background:#fff;padding:18px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,0.08)}
+.header{text-align:center;background:#1b5e20;color:#fff;padding:14px;border-radius:6px;margin-bottom:15px}
+.header h2{margin:0;font-size:20px}
+.header p{margin:5px 0 0;font-size:13px}
+.official-form{border:2px solid #000;padding:12px;background:#fff;overflow-x:auto}
+.form-top-input{margin-bottom:10px;font-weight:bold;font-size:14px}
+.form-top-input input{width:65%;border:none;border-bottom:1.5px dotted #000;padding:4px;outline:none}
+.official-table{width:100%;border-collapse:collapse;min-width:680px}
+.official-table th,.official-table td{border:1px solid #000;padding:5px;font-size:13px}
+.official-table th{background:#e8e8e8;text-align:center}
+.cat-cell{text-align:center;font-weight:bold;width:95px;max-width:95px;font-size:12px;background:#fafafa}
+.cell-input{width:100%;border:none;padding:4px;box-sizing:border-box;outline:none}
+.cell-input:focus{background:#fffde7}
+.footer-inputs{margin-top:15px;display:grid;gap:8px;font-size:13px;font-weight:bold}
+.footer-inputs input{border:none;border-bottom:1px dotted #000;width:200px;padding:3px;outline:none}
+.btn-primary{background:#2e7d32;color:#fff;border:none;padding:11px 18px;border-radius:4px;cursor:pointer;font-weight:bold;font-size:15px;margin-top:15px;width:100%}
+</style>
 </head>
 <body>
-
 <div class="container">
-    <div class="header">
-        <h2 id="sportTitle">বার্ষিক ক্রীড়া প্রতিযোগিতা - এন্ট্রি ফর্ম</h2>
-        <p>Sports ID: <strong id="dispSportsId"></strong></p>
-    </div>
-
-    <div class="grid">
-        <div>
-            <label>বিদ্যালয়/ক্লাব/সংস্থার নাম:</label>
-            <input type="text" id="schoolName" placeholder="বিদ্যালয়ের নাম লিখুন">
-        </div>
-        <div>
-            <label>প্রধান শিক্ষকের নাম:</label>
-            <input type="text" id="hmName" placeholder="প্রধান শিক্ষকের নাম">
-        </div>
-        <div>
-            <label>যোগাযোগ নম্বর:</label>
-            <input type="number" id="hmPhone" placeholder="মোবাইল নম্বর">
-        </div>
-    </div>
-
-    <hr>
-
-    <div class="grid">
-        <div>
-            <label>বিভাগ:</label>
-            <select id="sectionSelect" onchange="updateEvents()">
-                <option value="">-- নির্বাচন করুন --</option>
-                <option value="বালক 'ক'">বালক 'ক' (০১/০১/১৯ বা তার পর)</option>
-                <option value="বালক 'খ'">বালক 'খ' (০১/০১/১৭ - ৩১/১২/১৮)</option>
-                <option value="বালক 'গ'">বালক 'গ' (০১/০১/১৫ - ৩১/১২/১৬)</option>
-                <option value="বালিকা 'ক'">বালিকা 'ক' (০১/০১/১৯ বা তার পর)</option>
-                <option value="বালিকা 'খ'">বালিকা 'খ' (০১/০১/১৭ - ৩১/১২/১৮)</option>
-                <option value="বালিকা 'গ'">বালিকা 'গ' (০১/০১/১৫ - ৩১/১২/১৬)</option>
-            </select>
-        </div>
-        <div>
-            <label>প্রতিযোগিতার নাম:</label>
-            <select id="eventSelect">
-                <option value="">-- আগে বিভাগ দিন --</option>
-            </select>
-        </div>
-        <div>
-            <label>শিক্ষার্থীর নাম:</label>
-            <input type="text" id="studentName" placeholder="শিক্ষার্থীর নাম">
-        </div>
-    </div>
-
-    <div class="grid">
-        <div>
-            <label>পিতার নাম:</label>
-            <input type="text" id="fatherName" placeholder="পিতার নাম">
-        </div>
-        <div>
-            <label>জন্ম-তারিখ:</label>
-            <input type="date" id="dob">
-        </div>
-        <div>
-            <label>Student ID:</label>
-            <input type="text" id="studentId" placeholder="Student ID">
-        </div>
-    </div>
-
-    <button class="btn" onclick="submitEntry()">তথ্য জমা দিন (Submit Entry)</button>
+<div class="header">
+<h2 id="sportTitle">বার্ষিক ক্রীড়া প্রতিযোগিতা - এন্ট্রি ফর্ম</h2>
+<p id="sportDetails">Sports ID: <strong id="dispSportsId"></strong></p>
 </div>
+<div class="official-form">
+<div class="form-top-input">বিদ্যালয়/ক্লাব/সংস্থার নাম :- <input type="text" id="schoolName" placeholder="এখানে নাম লিখুন..."></div>
+<table class="official-table">
+<thead><tr><th style="width:95px;">বিভাগ</th><th>প্রতিযোগিতার নাম</th><th>শিক্ষার্থীর নাম</th><th>পিতার নাম</th><th>জন্ম-তারিখ</th><th>Student ID</th></tr></thead>
+<tbody id="publicFormBody"></tbody>
+</table>
+<div class="footer-inputs">
+<div>প্রধান শিক্ষকের নাম :- <input type="text" id="hmName"></div>
+<div>যোগাযোগ নম্বর :- <input type="number" id="hmPhone"></div>
+<div>মোট অংশগ্রহণকারী শিক্ষার্থীর সংখ্যা :- <input type="number" id="totalStudents"></div>
+<div>বিদ্যালয়ের মোট শিক্ষক-শিক্ষিকার সংখ্যা :- <input type="number" id="totalTeachers"></div>
+</div>
+<button class="btn-primary" id="subBtn">Submit Form Data</button>
+</div>
+</div>
+<script>
+const DB_URL = "https://firebasedatabase.app";
+const sportsId = new URLSearchParams(window.location.search).get('sportsId');
+document.getElementById('dispSportsId').innerText = sportsId || 'Invalid Link';
 
-<script type="module">
-    import { db } from './firebase-config.js';
-    import { ref, push, get, child } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+if (sportsId) {
+  fetch(`${DB_URL}/sports_requests/${sportsId}.json`)
+    .then(r => r.json())
+    .then(d => {
+      if (d) {
+        document.getElementById('sportTitle').innerText = d.title;
+        document.getElementById('sportDetails').innerHTML = `Venue: <strong>${d.venue}</strong> | Date: <strong>${d.date}</strong> | ID: <strong>${sportsId}</strong>`;
+      }
+    });
+}
 
-    const urlParams = new URLSearchParams(window.location.search);
-    const sportsId = urlParams.get('sportsId');
-    document.getElementById('dispSportsId').innerText = sportsId || 'Invalid Link';
+const sections = [
+  {name: "বালক 'ক'", date: "(০১/০১/১৯ বা তার পর)", events: ['৭৫ মিটার দৌড়', 'দীর্ঘ লম্ফন', 'আলু দৌড়', 'যোগা']},
+  {name: "বালক 'খ'", date: "(০১/০১/১৭ থেকে ৩১/১২/১৮ পর্যন্ত)", events: ['১০০ মিটার দৌড়', '২০০ মিটার দৌড়', 'উচ্চ লম্ফন', 'দীর্ঘ লম্ফন', 'যোগা', 'জিমন্যাস্টিক']},
+  {name: "বালক 'গ'", date: "(০১/০১/১৫ থেকে ৩১/১২/১৬ পর্যন্ত)", events: ['১০০ মিটার দৌড়', '২০০ মিটার দৌড়', 'উচ্চ লম্ফন', 'দীর্ঘ লম্ফন', 'যোগা', 'জিমন্যাস্টিক']},
+  {name: "বালিকা 'ক'", date: "(০১/০১/১৯ বা তার পর)", events: ['৭৫ মিটার দৌড়', 'দীর্ঘ লম্ফন', 'আলু দৌড়', 'যোগা']},
+  {name: "বালিকা 'খ'", date: "(০১/০১/১৭ থেকে ৩১/১২/১৮ পর্যন্ত)", events: ['১০০ মিটার দৌড়', '২০০ মিটার দৌড়', 'উচ্চ লম্ফন', 'দীর্ঘ লম্ফন', 'যোগা', 'জিমন্যাস্টিক']},
+  {name: "বালিকা 'গ'", date: "(০১/০১/১৫ থেকে ৩১/১২/১৬ পর্যন্ত)", events: ['১০০ মিটার দৌড়', '২০০ মিটার দৌড়', 'উচ্চ লম্ফন', 'দীর্ঘ লম্ফন', 'যোগা', 'জিমন্যাস্টিক']}
+];
 
-    if(sportsId) {
-        get(child(ref(db), `sports_requests/${sportsId}`)).then(snap => {
-            if(snap.exists()) document.getElementById('sportTitle').innerText = snap.val().title;
-        });
+const tbody = document.getElementById('publicFormBody');
+sections.forEach(sec => {
+  sec.events.forEach((ev, idx) => {
+    const tr = document.createElement('tr');
+    if (idx === 0) {
+      tr.innerHTML += `<td rowspan="${sec.events.length}" class="cat-cell">${sec.name}<br><small style="font-weight:normal;">${sec.date}</small></td>`;
     }
+    tr.innerHTML += `<td>${ev}</td>
+      <td><input type="text" class="cell-input" data-sec="${sec.name}" data-ev="${ev}" data-field="name" placeholder="নাম"></td>
+      <td><input type="text" class="cell-input" data-field="fatherName" placeholder="পিতার নাম"></td>
+      <td><input type="date" class="cell-input" data-field="dob"></td>
+      <td><input type="text" class="cell-input" data-field="studentId" placeholder="ID"></td>`;
+    tbody.appendChild(tr);
+  });
+});
 
-    const eventsMap = {
-        "ক": ['৭৫ মিটার দৌড়', 'দীর্ঘ লম্ফন', 'আলু দৌড়', 'যোগা'],
-        "খ": ['১০০ মিটার দৌড়', '২০০ মিটার দৌড়', 'উচ্চ লম্ফন', 'দীর্ঘ লম্ফন', 'যোগা', 'জিমন্যাস্টিক'],
-        "গ": ['১০০ মিটার দৌড়', '২০০ মিটার দৌড়', 'উচ্চ লম্ফন', 'দীর্ঘ লম্ফন', 'যোগা', 'জিমন্যাস্টিক']
-    };
+document.getElementById('subBtn').addEventListener('click', async function() {
+  if (!sportsId) return alert("সঠিক শেয়ার লিংক ব্যবহার করুন!");
+  const school = document.getElementById('schoolName').value.trim();
+  if (!school) return alert("বিদ্যালয়/ক্লাবের নাম লিখুন!");
 
-    window.updateEvents = () => {
-        const sec = document.getElementById('sectionSelect').value;
-        const evSelect = document.getElementById('eventSelect');
-        evSelect.innerHTML = '<option value="">-- খেলা নির্বাচন করুন --</option>';
-        let key = sec.includes("'ক'") ? "ক" : sec.includes("'খ'") ? "খ" : sec.includes("'গ'") ? "গ" : "";
-        if(key) eventsMap[key].forEach(e => evSelect.innerHTML += `<option value="${e}">${e}</option>`);
-    };
+  this.innerText = "জমা হচ্ছে...";
+  this.disabled = true;
 
-    window.submitEntry = async () => {
-        if(!sportsId) return alert("সঠিক শেয়ার লিংক ব্যবহার করুন!");
-        const data = {
-            school: document.getElementById('schoolName').value.trim(),
-            hmName: document.getElementById('hmName').value.trim(),
-            hmPhone: document.getElementById('hmPhone').value.trim(),
-            section: document.getElementById('sectionSelect').value,
-            eventName: document.getElementById('eventSelect').value,
-            name: document.getElementById('studentName').value.trim(),
-            fatherName: document.getElementById('fatherName').value.trim(),
-            dob: document.getElementById('dob').value,
-            studentId: document.getElementById('studentId').value.trim()
+  const hmName = document.getElementById('hmName').value.trim();
+  const hmPhone = document.getElementById('hmPhone').value.trim();
+  const rows = document.querySelectorAll('#publicFormBody tr');
+  let count = 0;
+
+  try {
+    for (let tr of rows) {
+      const nameInput = tr.querySelector('input[data-field="name"]');
+      if (nameInput && nameInput.value.trim() !== '') {
+        const entry = {
+          school, hmName, hmPhone,
+          section: nameInput.dataset.sec,
+          eventName: nameInput.dataset.ev,
+          name: nameInput.value.trim(),
+          fatherName: tr.querySelector('input[data-field="fatherName"]').value.trim(),
+          dob: tr.querySelector('input[data-field="dob"]').value,
+          studentId: tr.querySelector('input[data-field="studentId"]').value.trim()
         };
-
-        if(!data.school || !data.section || !data.eventName || !data.name) return alert("সব তথ্য সঠিকভাবে পূরণ করুন!");
-        await push(ref(db, `entries/${sportsId}`), data);
-        alert("শিক্ষার্থীর নাম সফলভাবে জমা হয়েছে!");
-        document.getElementById('studentName').value = '';
-        document.getElementById('fatherName').value = '';
-        document.getElementById('studentId').value = '';
-    };
+        await fetch(`${DB_URL}/entries/${sportsId}.json`, {
+          method: 'POST',
+          body: JSON.stringify(entry)
+        });
+        count++;
+      }
+    }
+    if (count === 0) alert("কমপক্ষে একজন শিক্ষার্থীর নাম লিখুন!");
+    else {
+      alert(`সফলভাবে ${count} জনের তথ্য জমা হয়েছে!`);
+      document.querySelectorAll('.cell-input').forEach(i => i.value = '');
+    }
+  } catch (e) {
+    alert("Error: " + e.message);
+  } finally {
+    this.innerText = "Submit Form Data";
+    this.disabled = false;
+  }
+});
 </script>
 </body>
 </html>
