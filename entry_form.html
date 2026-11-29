@@ -4,13 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>অনলাইন ক্রীড়া প্রতিযোগিতা এন্ট্রি ফর্ম - LiSpo</title>
- 
 <style>
 body{font-family:sans-serif;background:#f0f4f8;padding:12px;margin:0;color:#222}
 .container{max-width:1000px;margin:auto;background:#fff;padding:18px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,0.08)}
 .header{text-align:center;background:#1b5e20;color:#fff;padding:14px;border-radius:6px;margin-bottom:15px}
 .header h2{margin:0;font-size:20px}
 .header p{margin:5px 0 0;font-size:13px}
+.bulk-box{background:#e3f2fd;border:1.5px dashed #1565c0;padding:12px;margin-bottom:15px;border-radius:6px}
 .official-form{border:2px solid #000;padding:12px;background:#fff;overflow-x:auto}
 .form-top-input{margin-bottom:10px;font-weight:bold;font-size:14px}
 .form-top-input input{width:65%;border:none;border-bottom:1.5px dotted #000;padding:4px;outline:none}
@@ -23,6 +23,7 @@ body{font-family:sans-serif;background:#f0f4f8;padding:12px;margin:0;color:#222}
 .footer-inputs{margin-top:15px;display:grid;gap:8px;font-size:13px;font-weight:bold}
 .footer-inputs input{border:none;border-bottom:1px dotted #000;width:200px;padding:3px;outline:none}
 .btn-primary{background:#2e7d32;color:#fff;border:none;padding:11px 18px;border-radius:4px;cursor:pointer;font-weight:bold;font-size:15px;margin-top:15px;width:100%}
+.btn-blue{background:#1565c0;color:#fff;border:none;padding:8px 14px;border-radius:4px;cursor:pointer;font-weight:bold}
 </style>
 </head>
 <body>
@@ -31,18 +32,17 @@ body{font-family:sans-serif;background:#f0f4f8;padding:12px;margin:0;color:#222}
 <h2 id="sportTitle">বার্ষিক ক্রীড়া প্রতিযোগিতা - এন্ট্রি ফর্ম</h2>
 <p id="sportDetails">Sports ID: <strong id="dispSportsId"></strong></p>
 </div>
-<div class="official-form">
 
-
-  <div style="background:#e3f2fd; border:1.5px dashed #1565c0; padding:12px; margin-bottom:15px; border-radius:6px;">
-  <strong style="color:#0d47a1; display:block; margin-bottom:8px;">📊 Bulk Upload (Excel / CSV ফাইলের মাধ্যমে একসাথে সব তথ্য দিন):</strong>
-  <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
-    <button type="button" id="downloadExcelBtn" style="background:#1565c0; color:#fff; border:none; padding:8px 14px; border-radius:4px; cursor:pointer; font-weight:bold;">📥 Download Excel Template</button>
-    <input type="file" id="uploadExcelInput" accept=".csv, .txt" style="font-size:13px;">
-    <button type="button" id="uploadExcelBtn" style="background:#2e7d32; color:#fff; border:none; padding:8px 14px; border-radius:4px; cursor:pointer; font-weight:bold;">📤 Upload Filled File</button>
-  </div>
+<div class="bulk-box">
+<strong style="color:#0d47a1;display:block;margin-bottom:8px;">📊 Bulk Upload (Excel / CSV ফাইল ডাউনলোড ও আপলোড):</strong>
+<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+<button type="button" id="downloadExcelBtn" class="btn-blue">📥 Download Excel Template</button>
+<input type="file" id="uploadExcelInput" accept=".csv,.txt" style="font-size:13px;">
+<button type="button" id="uploadExcelBtn" class="btn-blue" style="background:#2e7d32;">📤 Load File into Form</button>
+</div>
 </div>
 
+<div class="official-form">
 <div class="form-top-input">বিদ্যালয়/ক্লাব/সংস্থার নাম :- <input type="text" id="schoolName" placeholder="এখানে নাম লিখুন..."></div>
 <table class="official-table">
 <thead><tr><th style="width:95px;">বিভাগ</th><th>প্রতিযোগিতার নাম</th><th>শিক্ষার্থীর নাম</th><th>পিতার নাম</th><th>জন্ম-তারিখ</th><th>Student ID</th></tr></thead>
@@ -57,57 +57,6 @@ body{font-family:sans-serif;background:#f0f4f8;padding:12px;margin:0;color:#222}
 <button class="btn-primary" id="subBtn">Submit Form Data</button>
 </div>
 </div>
-<script>
-const DB_URL = "https://firebasedatabase.app";
-const sportsId = new URLSearchParams(window.location.search).get('sportsId');
-document.getElementById('dispSportsId').innerText = sportsId || 'Invalid Link';
-
-if (sportsId) {
-  fetch(`${DB_URL}/sports_requests/${sportsId}.json`)
-    .then(r => r.json())
-    .then(d => {
-      if (d) {
-        document.getElementById('sportTitle').innerText = d.title;
-        document.getElementById('sportDetails').innerHTML = `Venue: <strong>${d.venue}</strong> | Date: <strong>${d.date}</strong> | ID: <strong>${sportsId}</strong>`;
-      }
-    });
-}
-
-const sections = [
-  {name: "বালক 'ক'", date: "(০১/০১/১৯ বা তার পর)", events: ['৭৫ মিটার দৌড়', 'দীর্ঘ লম্ফন', 'আলু দৌড়', 'যোগা']},
-  {name: "বালক 'খ'", date: "(০১/০১/১৭ থেকে ৩১/১২/১৮ পর্যন্ত)", events: ['১০০ মিটার দৌড়', '২০০ মিটার দৌড়', 'উচ্চ লম্ফন', 'দীর্ঘ লম্ফন', 'যোগা', 'জিমন্যাস্টিক']},
-  {name: "বালক 'গ'", date: "(০১/০১/১৫ থেকে ৩১/১২/১৬ পর্যন্ত)", events: ['১০০ মিটার দৌড়', '২০০ মিটার দৌড়', 'উচ্চ লম্ফন', 'দীর্ঘ লম্ফন', 'যোগা', 'জিমন্যাস্টিক']},
-  {name: "বালিকা 'ক'", date: "(০১/০১/১৯ বা তার পর)", events: ['৭৫ মিটার দৌড়', 'দীর্ঘ লম্ফন', 'আলু দৌড়', 'যোগা']},
-  {name: "বালিকা 'খ'", date: "(০১/০১/১৭ থেকে ৩১/১২/১৮ পর্যন্ত)", events: ['১০০ মিটার দৌড়', '২০০ মিটার দৌড়', 'উচ্চ লম্ফন', 'দীর্ঘ লম্ফন', 'যোগা', 'জিমন্যাস্টিক']},
-  {name: "বালিকা 'গ'", date: "(০১/০১/১৫ থেকে ৩১/১২/১৬ পর্যন্ত)", events: ['১০০ মিটার দৌড়', '২০০ মিটার দৌড়', 'উচ্চ লম্ফন', 'দীর্ঘ লম্ফন', 'যোগা', 'জিমন্যাস্টিক']}
-];
-
-const tbody = document.getElementById('publicFormBody');
-sections.forEach(sec => {
-  sec.events.forEach((ev, idx) => {
-    const tr = document.createElement('tr');
-    if (idx === 0) {
-      tr.innerHTML += `<td rowspan="${sec.events.length}" class="cat-cell">${sec.name}<br><small style="font-weight:normal;">${sec.date}</small></td>`;
-    }
-    tr.innerHTML += `<td>${ev}</td>
-      <td><input type="text" class="cell-input" data-sec="${sec.name}" data-ev="${ev}" data-field="name" placeholder="নাম"></td>
-      <td><input type="text" class="cell-input" data-field="fatherName" placeholder="পিতার নাম"></td>
-      <td><input type="date" class="cell-input" data-field="dob"></td>
-      <td><input type="text" class="cell-input" data-field="studentId" placeholder="ID"></td>`;
-    tbody.appendChild(tr);
-  });
-});
-
-document.getElementById('subBtn').addEventListener('click', async function() {
-  if (!sportsId) return alert("সঠিক শেয়ার লিংক ব্যবহার করুন!");
-  const school = document.getElementById('schoolName').value.trim();
-  if (!school) return alert("বিদ্যালয়/ক্লাবের নাম লিখুন!");
-
-  this.innerText = "জমা হচ্ছে...";
-  this.disabled = true;
-
-  const hmName = document.getElementById('hmName').value.trim();
-  const hmPhone = document.getElementById('hmPhone').value.trim();
 <script>
 const DB_URL = "https://firebasedatabase.app";
 const sportsId = new URLSearchParams(window.location.search).get('sportsId');
@@ -149,37 +98,37 @@ sections.forEach(sec => {
   });
 });
 
-// ১. কোনো বাইরের লাইব্রেরি ছাড়াই Excel CSV Template ডাউনলোড
 document.getElementById('downloadExcelBtn').addEventListener('click', function() {
-  let csvContent = "\uFEFFবিভাগ,প্রতিযোগিতার নাম,শিক্ষার্থীর নাম,পিতার নাম,জন্ম-তারিখ (YYYY-MM-DD),Student ID\n";
+  let csv = "\uFEFFবিভাগ,প্রতিযোগিতার নাম,শিক্ষার্থীর নাম,পিতার নাম,জন্ম-তারিখ (YYYY-MM-DD),Student ID\n";
   sections.forEach(sec => {
     sec.events.forEach(ev => {
-      csvContent += `"${sec.name}","${ev}","","","",""\n`;
+      csv += `"${sec.name}","${ev}","","","",""\n`;
     });
   });
-  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-  const link = document.createElement("a");
-  link.href = URL.createObjectURL(blob);
-  link.download = `LiSpo_Form_${sportsId || 'Template'}.csv`;
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "LiSpo_Template.csv";
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
 });
 
-// ২. পূরণ করা CSV/Excel ফাইল আপলোড করে সরাসরি টেবিলে বসিয়ে দেওয়া
 document.getElementById('uploadExcelBtn').addEventListener('click', function() {
   const fileInput = document.getElementById('uploadExcelInput');
-  if (!fileInput.files.length) return alert("আগে পূরণ করা CSV/Excel ফাইলটি সিলেক্ট করুন!");
-
+  if (!fileInput.files || fileInput.files.length === 0) {
+    return alert("আগে পূরণ করা ফাইলটি সিলেক্ট করুন!");
+  }
   const reader = new FileReader();
   reader.onload = function(e) {
     const lines = e.target.result.split(/\r?\n/);
     const tableRows = document.querySelectorAll('#publicFormBody tr');
-    let filledCount = 0;
+    let filled = 0;
 
     for (let i = 1; i < lines.length; i++) {
       if (!lines[i].trim()) continue;
-      const cols = lines[i].split(',').map(c => c.replace(/^"|"$/g, '').trim());
+      const cols = lines[i].split(',').map(item => item.replace(/^"|"$/g, '').trim());
       const secName = cols[0];
       const evName = cols[1];
       const stName = cols[2];
@@ -192,17 +141,16 @@ document.getElementById('uploadExcelBtn').addEventListener('click', function() {
             tr.querySelector('input[data-field="fatherName"]').value = cols[3] || '';
             tr.querySelector('input[data-field="dob"]').value = cols[4] || '';
             tr.querySelector('input[data-field="studentId"]').value = cols[5] || '';
-            filledCount++;
+            filled++;
           }
         });
       }
     }
-    alert(`ফাইল থেকে ${filledCount} জন শিক্ষার্থীর তথ্য ফর্মে বসে গেছে! এবার নিচে বিদ্যালয়ের নাম লিখে Submit বাটনে চাপুন।`);
+    alert(`ফাইল থেকে ${filled} জন শিক্ষার্থীর তথ্য ফর্মে বসে গেছে! এবার নিচে বিদ্যালয়ের নাম লিখে Submit বাটনে চাপুন।`);
   };
   reader.readAsText(fileInput.files[0]);
 });
 
-// ৩. CORS Preflight ছাড়া সরাসরি POST মেথডে ডাটাবেসে পাঠানো (Failed to fetch হবে না)
 document.getElementById('subBtn').addEventListener('click', async function() {
   if (!sportsId) return alert("সঠিক শেয়ার লিংক ব্যবহার করুন!");
   const school = document.getElementById('schoolName').value.trim();
@@ -211,16 +159,16 @@ document.getElementById('subBtn').addEventListener('click', async function() {
   const hmName = document.getElementById('hmName').value.trim();
   const hmPhone = document.getElementById('hmPhone').value.trim();
   const rows = document.querySelectorAll('#publicFormBody tr');
-  let entriesList = [];
+  let list = [];
 
   rows.forEach(tr => {
-    const nameInput = tr.querySelector('input[data-field="name"]');
-    if (nameInput && nameInput.value.trim() !== '') {
-      entriesList.push({
+    const nameIn = tr.querySelector('input[data-field="name"]');
+    if (nameIn && nameIn.value.trim() !== '') {
+      list.push({
         school, hmName, hmPhone,
-        section: nameInput.dataset.sec,
-        eventName: nameInput.dataset.ev,
-        name: nameInput.value.trim(),
+        section: nameIn.dataset.sec,
+        eventName: nameIn.dataset.ev,
+        name: nameIn.value.trim(),
         fatherName: tr.querySelector('input[data-field="fatherName"]').value.trim(),
         dob: tr.querySelector('input[data-field="dob"]').value,
         studentId: tr.querySelector('input[data-field="studentId"]').value.trim()
@@ -228,29 +176,27 @@ document.getElementById('subBtn').addEventListener('click', async function() {
     }
   });
 
-  if (entriesList.length === 0) return alert("কমপক্ষে একজন শিক্ষার্থীর নাম লিখুন!");
+  if (list.length === 0) return alert("কমপক্ষে একজন শিক্ষার্থীর নাম লিখুন!");
 
   this.innerText = "জমা হচ্ছে...";
   this.disabled = true;
 
   try {
-    // একটির পর একটি সাধারণ POST রিকোয়েস্ট (কোনো custom header ছাড়া, তাই CORS ব্লক হবে না)
-    for (let item of entriesList) {
+    for (let item of list) {
       await fetch(`${DB_URL}/entries/${sportsId}.json`, {
         method: 'POST',
         body: JSON.stringify(item)
       });
     }
-    alert(`ধন্যবাদ! সফলভাবে ${entriesList.length} জনের তথ্য জমা হয়েছে!`);
+    alert(`ধন্যবাদ! সফলভাবে ${list.length} জনের তথ্য জমা হয়েছে!`);
     document.querySelectorAll('.cell-input').forEach(i => i.value = '');
-  } catch (e) {
-    alert("নেটওয়ার্ক সমস্যা: দয়া করে মোবাইল ডেটা একবার Off করে On করুন এবং আবার চেষ্টা করুন।");
+  } catch (err) {
+    alert("নেটওয়ার্ক এরর: দয়া করে ইন্টারনেট কানেকশন চেক করে আবার চেষ্টা করুন।");
   } finally {
     this.innerText = "Submit Form Data";
     this.disabled = false;
   }
 });
 </script>
-
 </body>
 </html>
