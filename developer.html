@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Developer Approval Panel - LiSpo</title>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Hind Siliguri', sans-serif; margin: 0; background: #f0f2f5; color: #333; }
+        .header { background: #1a237e; color: white; padding: 20px; text-align: center; }
+        .header h2 { margin: 0; font-size: 26px; }
+        .container { max-width: 1100px; margin: 20px auto; padding: 0 15px; }
+        .auth-box { max-width: 380px; margin: 60px auto; background: white; padding: 25px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); text-align: center; }
+        input { width: 100%; padding: 10px; margin: 10px 0; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box; font-family: inherit; }
+        .btn { padding: 10px 18px; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; font-family: inherit; font-size: 14px; }
+        .btn-login { background: #1a237e; color: white; width: 100%; font-size: 16px; }
+        .tabs { display: flex; gap: 10px; margin-bottom: 20px; }
+        .tab-btn { flex: 1; padding: 12px; background: #e0e0e0; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 16px; font-family: inherit; }
+        .tab-btn.active { background: #1a237e; color: white; }
+        .card { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; min-width: 700px; }
+        th, td { border: 1px solid #ddd; padding: 10px; text-align: left; font-size: 14px; }
+        th { background: #f5f5f5; }
+        .btn-approve { background: #2e7d32; color: white; margin-right: 5px; }
+        .btn-decline { background: #d32f2f; color: white; }
+        .badge { padding: 4px 8px; border-radius: 4px; font-weight: bold; font-size: 12px; }
+        .badge-pending { background: #fff3e0; color: #e65100; }
+        .badge-approved { background: #e8f5e9; color: #1b5e20; }
+        .badge-declined { background: #ffebee; color: #b71c1c; }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <h2>LiSpo - Developer Control Panel</h2>
+    <p style="margin:5px 0 0; opacity:0.85;">নতুন স্পোর্টস রিকোয়েস্ট অ্যাপ্রুভাল এবং ইউজার কমপ্লেইন ম্যানেজমেন্ট</p>
+</div>
+
+<!-- Developer Password Lock -->
+<div id="loginSection" class="auth-box">
+    <h3>Developer Login</h3>
+    <p style="font-size:14px; color:#666;">প্যানেলে প্রবেশ করতে ডেভেলপার পাসওয়ার্ড দিন</p>
+    <input type="password" id="devPassInput" placeholder="Password (Default: admin123)">
+    <button class="btn btn-login" onclick="checkDevAuth()">Enter Panel</button>
+</div>
+
+<!-- Main Dashboard -->
+<div id="dashboardSection" class="container" style="display:none;">
+    <div class="tabs">
+        <button class="tab-btn active" id="tabReq" onclick="switchTab('requests')">📋 Sports Requests (<span id="reqCount">0</span>)</button>
+        <button class="tab-btn" id="tabComp" onclick="switchTab('complaints')">💬 Complaints & Queries (<span id="compCount">0</span>)</button>
+        <button class="btn" style="background:#37474f; color:white;" onclick="loadAllData()">🔄 Refresh</button>
+    </div>
+
+    <!-- Sports Requests Table -->
+    <div id="requestsBox" class="card">
+        <h3>নতুন স্পোর্টস রেজিস্ট্রেশন আবেদনসমূহ</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Sports ID</th>
+                    <th>Title & Type</th>
+                    <th>Organiser & Venue</th>
+                    <th>Date</th>
+                    <th>Applicant & Mobile</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="reqTableBody">
+                <tr><td colspan="7" style="text-align:center;">লোড হচ্ছে...</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Complaints Table -->
+    <div id="complaintsBox" class="card" style="display:none;">
+        <h3>ইউজারদের কমপ্লেইন ও প্রশ্নসমূহ</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Name</th>
+                    <th>Mobile No</th>
+                    <th>Comment / Query</th>
+                </tr>
+            </thead>
+            <tbody id="compTableBody">
+                <tr><td colspan="4" style="text-align:center;">লোড হচ্ছে...</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    const DB_URL = "https://lispo-7a036-default-rtdb.asia-southeast1.firebasedatabase.app";
+    const DEV_PASSWORD = "admin123"; // আপনি চাইলে এই পাসওয়ার্ড পরিবর্তন করতে পারেন
+
+    // আগে লগইন করা থাকলে সরাসরি ড্যাশবোর্ড দেখাবে
+    if (sessionStorage.getItem('lispoDevAuth') === 'true') {
+        document.getElementById('loginSection').style.display = 'none';
+        document.getElementById('dashboardSection').style.display = 'block';
+        loadAllData();
+    }
+
+    function checkDevAuth() {
+        const pass = document.getElementById('devPassInput').value;
+        if (pass === DEV_PASSWORD) {
+            sessionStorage.setItem('lispoDevAuth', 'true');
+            document.getElementById('loginSection').style.display = 'none';
+            document.getElementById('dashboardSection').style.display = 'block';
+            loadAllData();
+        } else {
+            alert("ভুল পাসওয়ার্ড! ডিফল্ট পাসওয়ার্ড হলো: admin123");
+        }
+    }
+
+    function switchTab(tab) {
+        document.getElementById('requestsBox').style.display = tab === 'requests' ? 'block' : 'none';
+        document.getElementById('complaintsBox').style.display = tab === 'complaints' ? 'block' : 'none';
+        document.getElementById('tabReq').classList.toggle('active', tab === 'requests');
+        document.getElementById('tabComp').classList.toggle('active', tab === 'complaints');
+    }
+
+    async function loadAllData() {
+        await loadRequests();
+        await loadComplaints();
+    }
+
+    async function loadRequests() {
+        const tbody = document.getElementById('reqTableBody');
+        try {
+            const res = await fetch(`${DB_URL}/sports_requests.json`);
+            const data = await res.json();
+            tbody.innerHTML = '';
+
+            if (!data) {
+                document.getElementById('reqCount').innerText = '0';
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;">কোনো আবেদন পাওয়া যায়নি।</td></tr>';
+                return;
+            }
+
+            const keys = Object.keys(data);
+            document.getElementById('reqCount').innerText = keys.length;
+
+            keys.reverse().forEach(key => {
+                const item = data[key];
+                const status = item.status || 'Pending';
+                let badgeClass = 'badge-pending';
+                if (status === 'Approved') badgeClass = 'badge-approved';
+                if (status === 'Declined') badgeClass = 'badge-declined';
+
+                tbody.innerHTML += `<tr>
+                    <td><strong>${item.sportsId || key}</strong></td>
+                    <td><strong>${item.title || ''}</strong><br><small>${item.type || ''}</small></td>
+                    <td>${item.organiser || ''}<br><small>${item.venue || ''}</small></td>
+                    <td>${item.date || ''}</td>
+                    <td>${item.name || ''}<br><small>${item.mobile || ''}</small></td>
+                    <td><span class="badge ${badgeClass}">${status}</span></td>
+                    <td>
+                        <button class="btn btn-approve" onclick="updateStatus('${key}', 'Approved')">Approve</button>
+                        <button class="btn btn-decline" onclick="updateStatus('${key}', 'Declined')">Decline</button>
+                    </td>
+                </tr>`;
+            });
+        } catch (err) {
+            tbody.innerHTML = `<tr><td colspan="7" style="color:red;">Error: ${err.message}</td></tr>`;
+        }
+    }
+
+    async function updateStatus(sportsId, newStatus) {
+        if (!confirm(`আপনি কি নিশ্চিতভাবে ${sportsId}-কে ${newStatus} করতে চান?`)) return;
+        try {
+            await fetch(`${DB_URL}/sports_requests/${sportsId}.json`, {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ status: newStatus })
+            });
+            alert(`সফলভাবে ${newStatus} করা হয়েছে!`);
+            loadRequests();
+        } catch (err) {
+            alert("আপডেট করতে সমস্যা হয়েছে: " + err.message);
+        }
+    }
+
+    async function loadComplaints() {
+        const tbody = document.getElementById('compTableBody');
+        try {
+            const res = await fetch(`${DB_URL}/complaints.json`);
+            const data = await res.json();
+            tbody.innerHTML = '';
+
+            if (!data) {
+                document.getElementById('compCount').innerText = '0';
+                tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;">কোনো কমপ্লেইন বা প্রশ্ন নেই।</td></tr>';
+                return;
+            }
+
+            const keys = Object.keys(data);
+            document.getElementById('compCount').innerText = keys.length;
+
+            keys.reverse().forEach(key => {
+                const c = data[key];
+                const dateStr = c.date ? new Date(c.date).toLocaleDateString('bn-BD') : '-';
+                tbody.innerHTML += `<tr>
+                    <td>${dateStr}</td>
+                    <td><strong>${c.name || ''}</strong></td>
+                    <td>${c.mobile || ''}</td>
+                    <td>${c.comment || ''}</td>
+                </tr>`;
+            });
+        } catch (err) {
+            tbody.innerHTML = `<tr><td colspan="4" style="color:red;">Error: ${err.message}</td></tr>`;
+        }
+    }
+</script>
+</body>
+</html>
