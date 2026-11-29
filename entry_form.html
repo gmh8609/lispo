@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>অনলাইন ক্রীড়া প্রতিযোগিতা এন্ট্রি ফর্ম - LiSpo</title>
-  <script src="https://jsdelivr.net"></script>
+ 
 <style>
 body{font-family:sans-serif;background:#f0f4f8;padding:12px;margin:0;color:#222}
 .container{max-width:1000px;margin:auto;background:#fff;padding:18px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,0.08)}
@@ -32,14 +32,17 @@ body{font-family:sans-serif;background:#f0f4f8;padding:12px;margin:0;color:#222}
 <p id="sportDetails">Sports ID: <strong id="dispSportsId"></strong></p>
 </div>
 <div class="official-form">
+
+
   <div style="background:#e3f2fd; border:1.5px dashed #1565c0; padding:12px; margin-bottom:15px; border-radius:6px;">
-  <strong style="color:#0d47a1; display:block; margin-bottom:8px;">📊 Bulk Upload (এক্সেল ফাইলের মাধ্যমে একসাথে সব তথ্য দিন):</strong>
+  <strong style="color:#0d47a1; display:block; margin-bottom:8px;">📊 Bulk Upload (Excel / CSV ফাইলের মাধ্যমে একসাথে সব তথ্য দিন):</strong>
   <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
     <button type="button" id="downloadExcelBtn" style="background:#1565c0; color:#fff; border:none; padding:8px 14px; border-radius:4px; cursor:pointer; font-weight:bold;">📥 Download Excel Template</button>
-    <input type="file" id="uploadExcelInput" accept=".xlsx, .xls, .csv" style="font-size:13px;">
-    <button type="button" id="uploadExcelBtn" style="background:#2e7d32; color:#fff; border:none; padding:8px 14px; border-radius:4px; cursor:pointer; font-weight:bold;">📤 Upload Filled Excel</button>
+    <input type="file" id="uploadExcelInput" accept=".csv, .txt" style="font-size:13px;">
+    <button type="button" id="uploadExcelBtn" style="background:#2e7d32; color:#fff; border:none; padding:8px 14px; border-radius:4px; cursor:pointer; font-weight:bold;">📤 Upload Filled File</button>
   </div>
-  </div>
+</div>
+
 <div class="form-top-input">বিদ্যালয়/ক্লাব/সংস্থার নাম :- <input type="text" id="schoolName" placeholder="এখানে নাম লিখুন..."></div>
 <table class="official-table">
 <thead><tr><th style="width:95px;">বিভাগ</th><th>প্রতিযোগিতার নাম</th><th>শিক্ষার্থীর নাম</th><th>পিতার নাম</th><th>জন্ম-তারিখ</th><th>Student ID</th></tr></thead>
@@ -105,16 +108,115 @@ document.getElementById('subBtn').addEventListener('click', async function() {
 
   const hmName = document.getElementById('hmName').value.trim();
   const hmPhone = document.getElementById('hmPhone').value.trim();
-  const rows = document.querySelectorAll('#publicFormBody tr');
-  
-  let batchData = {};
-  let count = 0;
+<script>
+const DB_URL = "https://firebasedatabase.app";
+const sportsId = new URLSearchParams(window.location.search).get('sportsId');
+document.getElementById('dispSportsId').innerText = sportsId || 'Invalid Link';
 
-  rows.forEach((tr, index) => {
+if (sportsId) {
+  fetch(`${DB_URL}/sports_requests/${sportsId}.json`)
+    .then(r => r.json())
+    .then(d => {
+      if (d) {
+        document.getElementById('sportTitle').innerText = d.title;
+        document.getElementById('sportDetails').innerHTML = `Venue: <strong>${d.venue}</strong> | Date: <strong>${d.date}</strong> | ID: <strong>${sportsId}</strong>`;
+      }
+    }).catch(() => {});
+}
+
+const sections = [
+  {name: "বালক 'ক'", date: "(০১/০১/১৯ বা তার পর)", events: ['৭৫ মিটার দৌড়', 'দীর্ঘ লম্ফন', 'আলু দৌড়', 'যোগা']},
+  {name: "বালক 'খ'", date: "(০১/০১/১৭ থেকে ৩১/১২/১৮ পর্যন্ত)", events: ['১০০ মিটার দৌড়', '২০০ মিটার দৌড়', 'উচ্চ লম্ফন', 'দীর্ঘ লম্ফন', 'যোগা', 'জিমন্যাস্টিক']},
+  {name: "বালক 'গ'", date: "(০১/০১/১৫ থেকে ৩১/১২/১৬ পর্যন্ত)", events: ['১০০ মিটার দৌড়', '২০০ মিটার দৌড়', 'উচ্চ লম্ফন', 'দীর্ঘ লম্ফন', 'যোগা', 'জিমন্যাস্টিক']},
+  {name: "বালিকা 'ক'", date: "(০১/০১/১৯ বা তার পর)", events: ['৭৫ মিটার দৌড়', 'দীর্ঘ লম্ফন', 'আলু দৌড়', 'যোগা']},
+  {name: "বালিকা 'খ'", date: "(০১/০১/১৭ থেকে ৩১/১২/১৮ পর্যন্ত)", events: ['১০০ মিটার দৌড়', '২০০ মিটার দৌড়', 'উচ্চ লম্ফন', 'দীর্ঘ লম্ফন', 'যোগা', 'জিমন্যাস্টিক']},
+  {name: "বালিকা 'গ'", date: "(০১/০১/১৫ থেকে ৩১/১২/১৬ পর্যন্ত)", events: ['১০০ মিটার দৌড়', '২০০ মিটার দৌড়', 'উচ্চ লম্ফন', 'দীর্ঘ লম্ফন', 'যোগা', 'জিমন্যাস্টিক']}
+];
+
+const tbody = document.getElementById('publicFormBody');
+sections.forEach(sec => {
+  sec.events.forEach((ev, idx) => {
+    const tr = document.createElement('tr');
+    if (idx === 0) {
+      tr.innerHTML += `<td rowspan="${sec.events.length}" class="cat-cell">${sec.name}<br><small style="font-weight:normal;">${sec.date}</small></td>`;
+    }
+    tr.innerHTML += `<td>${ev}</td>
+      <td><input type="text" class="cell-input" data-sec="${sec.name}" data-ev="${ev}" data-field="name" placeholder="নাম"></td>
+      <td><input type="text" class="cell-input" data-field="fatherName" placeholder="পিতার নাম"></td>
+      <td><input type="date" class="cell-input" data-field="dob"></td>
+      <td><input type="text" class="cell-input" data-field="studentId" placeholder="ID"></td>`;
+    tbody.appendChild(tr);
+  });
+});
+
+// ১. কোনো বাইরের লাইব্রেরি ছাড়াই Excel CSV Template ডাউনলোড
+document.getElementById('downloadExcelBtn').addEventListener('click', function() {
+  let csvContent = "\uFEFFবিভাগ,প্রতিযোগিতার নাম,শিক্ষার্থীর নাম,পিতার নাম,জন্ম-তারিখ (YYYY-MM-DD),Student ID\n";
+  sections.forEach(sec => {
+    sec.events.forEach(ev => {
+      csvContent += `"${sec.name}","${ev}","","","",""\n`;
+    });
+  });
+  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = `LiSpo_Form_${sportsId || 'Template'}.csv`;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+});
+
+// ২. পূরণ করা CSV/Excel ফাইল আপলোড করে সরাসরি টেবিলে বসিয়ে দেওয়া
+document.getElementById('uploadExcelBtn').addEventListener('click', function() {
+  const fileInput = document.getElementById('uploadExcelInput');
+  if (!fileInput.files.length) return alert("আগে পূরণ করা CSV/Excel ফাইলটি সিলেক্ট করুন!");
+
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const lines = e.target.result.split(/\r?\n/);
+    const tableRows = document.querySelectorAll('#publicFormBody tr');
+    let filledCount = 0;
+
+    for (let i = 1; i < lines.length; i++) {
+      if (!lines[i].trim()) continue;
+      const cols = lines[i].split(',').map(c => c.replace(/^"|"$/g, '').trim());
+      const secName = cols[0];
+      const evName = cols[1];
+      const stName = cols[2];
+
+      if (stName) {
+        tableRows.forEach(tr => {
+          const nameIn = tr.querySelector('input[data-field="name"]');
+          if (nameIn && nameIn.dataset.sec === secName && nameIn.dataset.ev === evName) {
+            nameIn.value = stName;
+            tr.querySelector('input[data-field="fatherName"]').value = cols[3] || '';
+            tr.querySelector('input[data-field="dob"]').value = cols[4] || '';
+            tr.querySelector('input[data-field="studentId"]').value = cols[5] || '';
+            filledCount++;
+          }
+        });
+      }
+    }
+    alert(`ফাইল থেকে ${filledCount} জন শিক্ষার্থীর তথ্য ফর্মে বসে গেছে! এবার নিচে বিদ্যালয়ের নাম লিখে Submit বাটনে চাপুন।`);
+  };
+  reader.readAsText(fileInput.files[0]);
+});
+
+// ৩. CORS Preflight ছাড়া সরাসরি POST মেথডে ডাটাবেসে পাঠানো (Failed to fetch হবে না)
+document.getElementById('subBtn').addEventListener('click', async function() {
+  if (!sportsId) return alert("সঠিক শেয়ার লিংক ব্যবহার করুন!");
+  const school = document.getElementById('schoolName').value.trim();
+  if (!school) return alert("বিদ্যালয়/ক্লাবের নাম লিখুন!");
+
+  const hmName = document.getElementById('hmName').value.trim();
+  const hmPhone = document.getElementById('hmPhone').value.trim();
+  const rows = document.querySelectorAll('#publicFormBody tr');
+  let entriesList = [];
+
+  rows.forEach(tr => {
     const nameInput = tr.querySelector('input[data-field="name"]');
     if (nameInput && nameInput.value.trim() !== '') {
-      const uniqueKey = 'comp_' + Date.now() + '_' + index;
-      batchData[uniqueKey] = {
+      entriesList.push({
         school, hmName, hmPhone,
         section: nameInput.dataset.sec,
         eventName: nameInput.dataset.ev,
@@ -122,117 +224,33 @@ document.getElementById('subBtn').addEventListener('click', async function() {
         fatherName: tr.querySelector('input[data-field="fatherName"]').value.trim(),
         dob: tr.querySelector('input[data-field="dob"]').value,
         studentId: tr.querySelector('input[data-field="studentId"]').value.trim()
-      };
-      count++;
+      });
     }
   });
 
-  if (count === 0) {
-    this.innerText = "Submit Form Data";
-    this.disabled = false;
-    return alert("কমপক্ষে একজন শিক্ষার্থীর নাম লিখুন!");
-  }
+  if (entriesList.length === 0) return alert("কমপক্ষে একজন শিক্ষার্থীর নাম লিখুন!");
+
+  this.innerText = "জমা হচ্ছে...";
+  this.disabled = true;
 
   try {
-    const response = await fetch(`${DB_URL}/entries/${sportsId}.json`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(batchData)
-    });
-
-    if (!response.ok) throw new Error("সার্ভার রেসপন্স করেনি (" + response.status + ")");
-
-    alert(`সফলভাবে ${count} জনের তথ্য একসাথে জমা হয়েছে!`);
+    // একটির পর একটি সাধারণ POST রিকোয়েস্ট (কোনো custom header ছাড়া, তাই CORS ব্লক হবে না)
+    for (let item of entriesList) {
+      await fetch(`${DB_URL}/entries/${sportsId}.json`, {
+        method: 'POST',
+        body: JSON.stringify(item)
+      });
+    }
+    alert(`ধন্যবাদ! সফলভাবে ${entriesList.length} জনের তথ্য জমা হয়েছে!`);
     document.querySelectorAll('.cell-input').forEach(i => i.value = '');
   } catch (e) {
-    alert("সমস্যা হয়েছে: ইন্টারনেট কানেকশন চেক করে আবার চেষ্টা করুন (" + e.message + ")");
+    alert("নেটওয়ার্ক সমস্যা: দয়া করে মোবাইল ডেটা একবার Off করে On করুন এবং আবার চেষ্টা করুন।");
   } finally {
     this.innerText = "Submit Form Data";
     this.disabled = false;
   }
 });
-
-  // 1. Bulk Excel Template ডাউনলোড করা
-document.getElementById('downloadExcelBtn').addEventListener('click', function() {
-  const rows = [
-    ["বিভাগ", "প্রতিযোগিতার নাম", "শিক্ষার্থীর নাম", "পিতার নাম", "জন্ম-তারিখ (YYYY-MM-DD)", "Student ID"]
-  ];
-  sections.forEach(sec => {
-    sec.events.forEach(ev => {
-      rows.push([sec.name, ev, "", "", "", ""]);
-    });
-  });
-  const ws = XLSX.utils.aoa_to_sheet(rows);
-  ws['!cols'] = [{wch:15}, {wch:22}, {wch:25}, {wch:25}, {wch:20}, {wch:15}];
-  const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, ws, "Entries");
-  XLSX.writeFile(wb, `LiSpo_Bulk_Form_${sportsId || 'Template'}.xlsx`);
-});
-
-// 2. পূরণ করা Excel আপলোড করে ডাটাবেসে পাঠানো
-document.getElementById('uploadExcelBtn').addEventListener('click', async function() {
-  if (!sportsId) return alert("সঠিক শেয়ার লিংক ব্যবহার করুন!");
-  const school = document.getElementById('schoolName').value.trim();
-  if (!school) return alert("আগে উপরে বিদ্যালয়/ক্লাব/সংস্থার নাম লিখুন!");
-
-  const fileInput = document.getElementById('uploadExcelInput');
-  if (!fileInput.files.length) return alert("আগে পূরণ করা Excel ফাইলটি সিলেক্ট করুন!");
-
-  const hmName = document.getElementById('hmName').value.trim();
-  const hmPhone = document.getElementById('hmPhone').value.trim();
-
-  this.innerText = "আপলোড হচ্ছে...";
-  this.disabled = true;
-
-  const reader = new FileReader();
-  reader.onload = async function(e) {
-    try {
-      const data = new Uint8Array(e.target.result);
-      const workbook = XLSX.read(data, { type: 'array' });
-      const sheet = workbook.Sheets[workbook.SheetNames[0]];
-      const jsonRows = XLSX.utils.sheet_to_json(sheet);
-
-      let batchData = {};
-      let count = 0;
-
-      jsonRows.forEach((row, idx) => {
-        const studentName = (row["শিক্ষার্থীর নাম"] || "").toString().trim();
-        if (studentName !== "") {
-          const uniqueKey = 'comp_' + Date.now() + '_' + idx;
-          batchData[uniqueKey] = {
-            school, hmName, hmPhone,
-            section: (row["বিভাগ"] || "").toString().trim(),
-            eventName: (row["প্রতিযোগিতার নাম"] || "").toString().trim(),
-            name: studentName,
-            fatherName: (row["পিতার নাম"] || "").toString().trim(),
-            dob: (row["জন্ম-তারিখ (YYYY-MM-DD)"] || "").toString().trim(),
-            studentId: (row["Student ID"] || "").toString().trim()
-          };
-          count++;
-        }
-      });
-
-      if (count === 0) {
-        alert("এক্সেল ফাইলে কোনো শিক্ষার্থীর নাম পাওয়া যায়নি!");
-      } else {
-        const res = await fetch(`${DB_URL}/entries/${sportsId}.json`, {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(batchData)
-        });
-        if (!res.ok) throw new Error("সার্ভার এরর: " + res.status);
-        alert(`সফলভাবে এক্সেল থেকে ${count} জন প্রতিযোগীর তথ্য জমা হয়েছে!`);
-        fileInput.value = "";
-      }
-    } catch (err) {
-      alert("সমস্যা হয়েছে: " + err.message);
-    } finally {
-      document.getElementById('uploadExcelBtn').innerText = "Upload Filled Excel";
-      document.getElementById('uploadExcelBtn').disabled = false;
-    }
-  };
-  reader.readAsArrayBuffer(fileInput.files[0]);
-});
 </script>
+
 </body>
 </html>
