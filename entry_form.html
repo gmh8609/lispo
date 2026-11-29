@@ -152,6 +152,7 @@ document.getElementById('uploadExcelBtn').addEventListener('click', function() {
   reader.readAsText(selectedFile);
 });
 
+
 document.getElementById('subBtn').addEventListener('click', async function() {
   if (!sportsId) return alert("সঠিক শেয়ার লিংক ব্যবহার করুন!");
   const school = document.getElementById('schoolName').value.trim();
@@ -179,38 +180,34 @@ document.getElementById('subBtn').addEventListener('click', async function() {
 
   if (list.length === 0) return alert("কমপক্ষে একজন শিক্ষার্থীর নাম লিখুন!");
 
+  this.innerText = "Admin-এর কাছে পাঠানো হচ্ছে...";
   this.disabled = true;
-  let count = 0;
-  let lastError = "";
 
-  for (let i = 0; i < list.length; i++) {
-    this.innerText = "জমা হচ্ছে (" + (i + 1) + "/" + list.length + ")...";
-    try {
-      const res = await fetch(DB_URL + "/entries/" + sportsId + ".json", {
-        method: 'POST',
-        body: JSON.stringify(list.at(i))
-      });
-      if (!res.ok) {
-        lastError = "Server Error: " + res.status;
-        break;
-      }
-      count++;
-    } catch (e) {
-      lastError = e.message;
-    }
-  }
+  const submissionPayload = {
+    school: school,
+    hmName: hmName,
+    hmPhone: hmPhone,
+    submittedAt: new Date().toLocaleString(),
+    entries: list
+  };
 
-  if (count > 0) {
-    alert("ধন্যবাদ! সফলভাবে " + count + " জনের তথ্য জমা হয়েছে!");
+  try {
+    const res = await fetch(DB_URL + "/pending_entries/" + sportsId + ".json", {
+      method: 'POST',
+      body: JSON.stringify(submissionPayload)
+    });
+    if (!res.ok) throw new Error("Server Error: " + res.status);
+
+    alert("✅ ধন্যবাদ! আপনার বিদ্যালয়ের (" + school + ") " + list.length + " জন প্রতিযোগীর তথ্য সফলভাবে Admin-এর অনুমোদনের (Approval) জন্য পাঠানো হয়েছে!");
     document.querySelectorAll('.cell-input').forEach(i => i.value = '');
-  } else {
-    alert("জমা হয়নি! কারণ: " + lastError);
+    document.getElementById('schoolName').value = '';
+  } catch (err) {
+    alert("নেটওয়ার্ক সমস্যা: দয়া করে ফোনের ইন্টারনেট কানেকশন চেক করে আবার চেষ্টা করুন। (" + err.message + ")");
+  } finally {
+    this.innerText = "Submit Form Data";
+    this.disabled = false;
   }
-
-  this.innerText = "Submit Form Data";
-  this.disabled = false;
 });
-
 </script>
 </body>
 </html>
