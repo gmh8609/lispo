@@ -122,7 +122,7 @@ select,.std-input{padding:8px;border:1px solid #ccc;border-radius:4px}
 <div id="compDetailModal" class="modal"><div class="modal-content"><span class="close-btn" id="closeModalBtn">&times;</span><h3>প্রতিযোগীর বিস্তারিত তথ্য</h3><div id="compDetailContent" style="line-height:1.8"></div></div></div>
 <script>
 document.addEventListener("DOMContentLoaded",function(){
-const DB_URL="https://lispo-7a036-default-rtdb.asia-southeast1.firebasedatabase.app";
+const DB_URL="https://lispo-us-default-rtdb.firebaseio.com";
 let adminData=null;
 try{adminData=JSON.parse(localStorage.getItem('lispoAdmin'))}catch(e){}
 if(!adminData||!adminData.sportsId){alert("আবার Admin Login করুন।");window.location.href='index.html';return}
