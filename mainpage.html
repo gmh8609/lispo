@@ -124,12 +124,13 @@ th{background:#e8f5e9;color:#1b5e20;font-weight:bold;text-align:center}
   </div>
 
   <!-- ৩. টুর্নামেন্ট ও সমস্ত ডেটা ডিলিট করার অপশন -->
+  <!-- ৩. টুর্নামেন্ট ও সমস্ত ডেটা ডিলিট করার রিকোয়েস্ট ও ফাইনাল ডিলিট অপশন -->
   <div class="danger-box no-print">
     <div>
-      <h4 style="margin:0 0 4px;color:#b71c1c;">⚠️ Delete Sports & All Data</h4>
-      <p style="margin:0;font-size:13px;color:#555;">এই টুর্নামেন্টের সকল প্রতিযোগী, ফলাফল ও তথ্য ডাটাবেস থেকে স্থায়ীভাবে মুছে ফেলুন।</p>
+      <h4 id="dangerBoxTitle" style="margin:0 0 4px;color:#b71c1c;">⚠️ Request for Delete Sports & Erase All Data</h4>
+      <p id="dangerBoxDesc" style="margin:0;font-size:13px;color:#555;">ডেটা ডিলিট করার জন্য প্রথমে Developer-এর অনুমোদনের অনুরোধ পাঠান।</p>
     </div>
-    <button type="button" id="deleteAllSportsBtn" class="btn-danger">🗑️ Delete Sports & All Data</button>
+    <button type="button" id="deleteAllSportsBtn" class="btn-danger">🗑️ Request for Delete Sports & Erase All Data</button>
   </div>
 </div>
 <script>
@@ -325,47 +326,109 @@ document.addEventListener("DOMContentLoaded", async function() {
     }
   });
 
-  // টুর্নামেন্ট ও সমস্ত ডেটা স্থায়ীভাবে ডিলিট করা
-    // শুধুমাত্র Delete Sports & All Data বাটনে Admin Password সুরক্ষা
-  document.getElementById('deleteAllSportsBtn').addEventListener('click', async function() {
-    const warn1 = confirm("⚠️ সতর্কতা: আপনি কি নিশ্চিত যে আপনি এই টুর্নামেন্ট (" + sportsId + ") এবং এর সমস্ত প্রতিযোগী ও ফলাফল স্থায়ীভাবে ডিলিট করতে চান?");
-    if (!warn1) return;
+  // ডিলিট রিকোয়েস্টের বর্তমান অবস্থা চেক করা (Pending নাকি Approved)
+  let deleteApprovalStatus = "NONE";
 
-    const requiredPass = (currentSportInfo && currentSportInfo.adminPass) ? currentSportInfo.adminPass : "";
-    const enteredPass = prompt("🔐 স্থায়ীভাবে ডিলিট করতে এই টুর্নামেন্টের Admin Password লিখুন:");
-    if (enteredPass === null) return;
-    if (enteredPass !== requiredPass) {
-      return alert("❌ ভুল Admin Password! ডিলিট বাতিল করা হয়েছে।");
-    }
-
-    this.innerText = "ডিলিট হচ্ছে...";
-    this.disabled = true;
-
+  async function checkDeleteApprovalStatus() {
     try {
-      await fetch(DB_URL + "/entries/" + sportsId + ".json", { method: 'DELETE' });
-      await fetch(DB_URL + "/pending_entries/" + sportsId + ".json", { method: 'DELETE' });
-      await fetch(DB_URL + "/sports_requests/" + sportsId + ".json", { method: 'DELETE' });
+      const res = await fetch(DB_URL + "/delete_requests/" + sportsId + ".json?t=" + Date.now());
+      const reqData = await res.json();
+      const btn = document.getElementById('deleteAllSportsBtn');
+      const titleEl = document.getElementById('dangerBoxTitle');
+      const descEl = document.getElementById('dangerBoxDesc');
 
-      const evRes = await fetch(DB_URL + "/events.json");
-      const evAll = await evRes.json();
-      if (evAll) {
-        for (let k of Object.keys(evAll)) {
-          if (evAll[k] && evAll[k].sportsId === sportsId) {
-            await fetch(DB_URL + "/events/" + k + ".json", { method: 'DELETE' });
+      if (reqData && reqData.status === "Approved") {
+        deleteApprovalStatus = "APPROVED";
+        titleEl.innerText = "✅ Developer Approved: Ready to Delete";
+        titleEl.style.color = "#1b5e20";
+        descEl.innerText = "Developer আপনার ডিলিট অনুরোধ অনুমোদন করেছেন। নিচের বাটনে চাপলে সমস্ত ডেটা স্থায়ীভাবে মুছে যাবে।";
+        btn.innerText = "🗑️ Delete Sports & Erase All Data";
+        btn.style.background = "#c62828";
+        btn.disabled = false;
+      } else if (reqData && reqData.status === "Pending") {
+        deleteApprovalStatus = "PENDING";
+        titleEl.innerText = "⏳ Request Pending Developer Approval";
+        titleEl.style.color = "#e65100";
+        descEl.innerText = "আপনার ডিলিট অনুরোধ পাঠানো হয়েছে। Developer অনুমোদন করলে এখানে ডিলিট বাটন চলে আসবে।";
+        btn.innerText = "⏳ Pending Developer Approval...";
+        btn.style.background = "#ef6c00";
+        btn.disabled = true;
+      }
+    } catch (e) {}
+  }
+
+  checkDeleteApprovalStatus();
+
+  // বাটনে ক্লিক করলে রিকোয়েস্ট পাঠানো অথবা Approved হলে ডিলিট করা
+  document.getElementById('deleteAllSportsBtn').addEventListener('click', async function() {
+    const requiredPass = (currentSportInfo && currentSportInfo.adminPass) ? currentSportInfo.adminPass : "";
+
+    // ১. যদি Developer ইতিমধ্যে Approved করে থাকেন, তবে চূড়ান্তভাবে সব ডেটা ডিলিট করবে
+    if (deleteApprovalStatus === "APPROVED") {
+      if (!confirm("⚠️ চূড়ান্ত সতর্কতা: আপনি কি নিশ্চিত যে আপনি এই টুর্নামেন্ট (" + sportsId + ") এবং এর সমস্ত ডেটা স্থায়ীভাবে মুছে ফেলতে চান?")) return;
+
+      this.innerText = "ডিলিট হচ্ছে...";
+      this.disabled = true;
+
+      try {
+        await fetch(DB_URL + "/entries/" + sportsId + ".json", { method: 'DELETE' });
+        await fetch(DB_URL + "/pending_entries/" + sportsId + ".json", { method: 'DELETE' });
+        await fetch(DB_URL + "/sports_requests/" + sportsId + ".json", { method: 'DELETE' });
+        await fetch(DB_URL + "/delete_requests/" + sportsId + ".json", { method: 'DELETE' });
+
+        const evRes = await fetch(DB_URL + "/events.json");
+        const evAll = await evRes.json();
+        if (evAll) {
+          for (let k of Object.keys(evAll)) {
+            if (evAll[k] && evAll[k].sportsId === sportsId) {
+              await fetch(DB_URL + "/events/" + k + ".json", { method: 'DELETE' });
+            }
           }
         }
-      }
 
-      localStorage.removeItem('lispoAdmin');
-      alert("✅ টুর্নামেন্ট এবং এর সমস্ত ডেটা সফলভাবে ডিলিট করা হয়েছে!");
-      window.location.href = 'index.html';
+        localStorage.removeItem('lispoAdmin');
+        alert("✅ টুর্নামেন্ট এবং এর সমস্ত ডেটা সফলভাবে ডিলিট করা হয়েছে!");
+        window.location.href = 'index.html';
+      } catch (e) {
+        alert("ডিলিট করতে সমস্যা হয়েছে: " + e.message);
+        this.innerText = "🗑️ Delete Sports & Erase All Data";
+        this.disabled = false;
+      }
+      return;
+    }
+
+    // ২. প্রথম ধাপ: Admin Password যাচাই করে Developer-এর কাছে রিকোয়েস্ট পাঠানো
+    const enteredPass = prompt("🔐 নিরাপত্তার জন্য এই টুর্নামেন্টের Admin Password লিখুন:");
+    if (enteredPass === null) return;
+    if (enteredPass !== requiredPass) {
+      return alert("❌ ভুল Admin Password! অনুরোধ বাতিল করা হয়েছে।");
+    }
+
+    this.innerText = "অনুরোধ পাঠানো হচ্ছে...";
+    this.disabled = true;
+
+    const delReqObj = {
+      sportsId: sportsId,
+      title: (currentSportInfo && currentSportInfo.title) ? currentSportInfo.title : "Sports Event",
+      organiser: (currentSportInfo && currentSportInfo.organiser) ? currentSportInfo.organiser : "",
+      requestedAt: new Date().toLocaleString(),
+      status: "Pending"
+    };
+
+    try {
+      await fetch(DB_URL + "/delete_requests/" + sportsId + ".json", {
+        method: 'PUT',
+        body: JSON.stringify(delReqObj)
+      });
+
+      alert("Request Successfully Submitted wait for Developer Approval");
+      checkDeleteApprovalStatus();
     } catch (e) {
-      alert("ডিলিট করতে সমস্যা হয়েছে: " + e.message);
-      this.innerText = "🗑️ Delete Sports & All Data";
+      alert("সমস্যা হয়েছে: " + e.message);
+      this.innerText = "🗑️ Request for Delete Sports & Erase All Data";
       this.disabled = false;
     }
   });
-
 });
 </script>
 </body>
