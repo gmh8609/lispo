@@ -76,7 +76,11 @@ body.print-sheet-mode .screen-only-title{display:none!important}
 <body>
 <div class="top-header">
 <div><h2 id="dispTitle">Sports Title</h2><p>User: <strong id="dispUser"></strong> | ID: <strong id="dispId"></strong> | Venue: <span id="dispVenue"></span> | Date: <span id="dispDate"></span></p></div>
-<button id="logoutBtn" style="background:#d32f2f;color:#fff;border:none;padding:8px 14px;border-radius:4px;cursor:pointer;font-weight:bold">Logout</button>
+<div style="display:flex;gap:8px;flex-wrap:wrap;">
+  <button type="button" onclick="window.location.href='mainpage.html?sportsId='+JSON.parse(localStorage.getItem('lispoAdmin')).sportsId" style="background:#ff9800;color:#fff;border:none;padding:8px 14px;border-radius:4px;cursor:pointer;font-weight:bold;">🏆 Publish Final Result</button>
+  <button id="logoutBtn" style="background:#d32f2f;color:#fff;border:none;padding:8px 14px;border-radius:4px;cursor:pointer;font-weight:bold">Logout</button>
+</div>
+
 </div>
 <div class="nav-bar">
 <button class="nav-btn active" data-target="dashboardTab">Dashboard</button>
