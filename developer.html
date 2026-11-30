@@ -1,218 +1,304 @@
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Developer Approval Panel - LiSpo</title>
-    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
-    <style>
-        body { font-family: 'Hind Siliguri', sans-serif; margin: 0; background: #f0f2f5; color: #333; }
-        .header { background: #1a237e; color: white; padding: 20px; text-align: center; }
-        .header h2 { margin: 0; font-size: 26px; }
-        .container { max-width: 1100px; margin: 20px auto; padding: 0 15px; }
-        .auth-box { max-width: 380px; margin: 60px auto; background: white; padding: 25px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); text-align: center; }
-        input { width: 100%; padding: 10px; margin: 10px 0; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box; font-family: inherit; }
-        .btn { padding: 10px 18px; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; font-family: inherit; font-size: 14px; }
-        .btn-login { background: #1a237e; color: white; width: 100%; font-size: 16px; }
-        .tabs { display: flex; gap: 10px; margin-bottom: 20px; }
-        .tab-btn { flex: 1; padding: 12px; background: #e0e0e0; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 16px; font-family: inherit; }
-        .tab-btn.active { background: #1a237e; color: white; }
-        .card { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); overflow-x: auto; }
-        table { width: 100%; border-collapse: collapse; margin-top: 10px; min-width: 700px; }
-        th, td { border: 1px solid #ddd; padding: 10px; text-align: left; font-size: 14px; }
-        th { background: #f5f5f5; }
-        .btn-approve { background: #2e7d32; color: white; margin-right: 5px; }
-        .btn-decline { background: #d32f2f; color: white; }
-        .badge { padding: 4px 8px; border-radius: 4px; font-weight: bold; font-size: 12px; }
-        .badge-pending { background: #fff3e0; color: #e65100; }
-        .badge-approved { background: #e8f5e9; color: #1b5e20; }
-        .badge-declined { background: #ffebee; color: #b71c1c; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LiSpo - Developer Control Panel</title>
+<style>
+body{font-family:sans-serif;margin:0;background:#f0f4f8;color:#222}
+.dev-header{background:#1a237e;color:#fff;padding:18px 20px;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,0.2)}
+.dev-header h2{margin:0;font-size:21px}
+.dev-header p{margin:5px 0 0;font-size:13px;opacity:0.85}
+.container{max-width:1100px;margin:18px auto;padding:0 12px}
+.tab-bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;align-items:center}
+.tab-btn{flex:1;min-width:140px;padding:10px 12px;border:1.5px solid #1a237e;background:#fff;color:#1a237e;font-weight:bold;border-radius:6px;cursor:pointer;font-size:13.5px;text-align:center}
+.tab-btn.active{background:#1a237e;color:#fff}
+.btn-refresh{background:#2e7d32;color:#fff;border:none;padding:10px 14px;border-radius:6px;font-weight:bold;cursor:pointer;font-size:13px}
+.panel{display:none;background:#fff;padding:18px;border-radius:8px;box-shadow:0 2px 10px rgba(0,0,0,0.08)}
+.panel.active{display:block}
+.panel h3{margin-top:0;color:#1a237e;font-size:17px;border-bottom:2px solid #e8eaf6;padding-bottom:8px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:650px;font-size:13.5px}
+th,td{border:1px solid #ddd;padding:9px 10px;text-align:left;vertical-align:middle}
+th{background:#f5f7fa;color:#1a237e;font-weight:bold}
+.badge-pending{background:#fff3e0;color:#e65100;padding:4px 8px;border-radius:4px;font-weight:bold;font-size:12px}
+.badge-approved{background:#e8f5e9;color:#2e7d32;padding:4px 8px;border-radius:4px;font-weight:bold;font-size:12px}
+.btn-approve{background:#2e7d32;color:#fff;border:none;padding:6px 10px;border-radius:4px;cursor:pointer;font-weight:bold;font-size:12px;width:100%;margin-bottom:4px}
+.btn-decline{background:#d32f2f;color:#fff;border:none;padding:6px 10px;border-radius:4px;cursor:pointer;font-weight:bold;font-size:12px;width:100%}
+.btn-copy{background:#1565c0;color:#fff;border:none;padding:5px 9px;border-radius:4px;cursor:pointer;font-weight:bold;font-size:12px}
+.btn-edit{background:#f57c00;color:#fff;border:none;padding:5px 9px;border-radius:4px;cursor:pointer;font-weight:bold;font-size:12px;margin-left:4px}
+.modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.6);justify-content:center;align-items:center;z-index:1000}
+.modal-content{background:#fff;padding:20px;border-radius:8px;width:90%;max-width:420px;position:relative}
+.close-btn{position:absolute;top:10px;right:15px;font-size:24px;cursor:pointer}
+.form-group{margin-bottom:10px}
+.form-group label{display:block;font-size:13px;font-weight:bold;margin-bottom:4px}
+.form-group input{width:100%;padding:8px;border:1px solid #ccc;border-radius:4px;box-sizing:border-box}
+</style>
 </head>
 <body>
 
-<div class="header">
-    <h2>LiSpo - Developer Control Panel</h2>
-    <p style="margin:5px 0 0; opacity:0.85;">নতুন স্পোর্টস রিকোয়েস্ট অ্যাপ্রুভাল এবং ইউজার কমপ্লেইন ম্যানেজমেন্ট</p>
+<div class="dev-header">
+  <h2>LiSpo - Developer Control Panel</h2>
+  <p>নতুন স্পোর্টস রিকোয়েস্ট অ্যাপ্রুভাল, চলমান টুর্নামেন্ট এবং ইউজার কমপ্লেইন ম্যানেজমেন্ট</p>
 </div>
 
-<!-- Developer Password Lock -->
-<div id="loginSection" class="auth-box">
-    <h3>Developer Login</h3>
-    <p style="font-size:14px; color:#666;">প্যানেলে প্রবেশ করতে ডেভেলপার পাসওয়ার্ড দিন</p>
-    <input type="password" id="devPassInput" placeholder="Password (Default: admin123)">
-    <button class="btn btn-login" onclick="checkDevAuth()">Enter Panel</button>
+<div class="container">
+  <div class="tab-bar">
+    <button type="button" class="tab-btn active" data-target="panelRequests">📋 Sports Requests (<span id="reqCount">0</span>)</button>
+    <button type="button" class="tab-btn" data-target="panelOngoing">🏆 Ongoing Sports (<span id="ongoingCount">0</span>)</button>
+    <button type="button" class="tab-btn" data-target="panelQueries">💬 Complaints & Queries (<span id="queryCount">0</span>)</button>
+    <button type="button" id="refreshAllBtn" class="btn-refresh">🔄 Refresh</button>
+  </div>
+
+  <!-- ১. Sports Requests -->
+  <div id="panelRequests" class="panel active">
+    <h3>নতুন স্পোর্টস রেজিস্ট্রেশন আবেদনসমূহ</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Sports ID</th>
+            <th>Title & Type</th>
+            <th>Organiser & Venue</th>
+            <th>Date</th>
+            <th>Applicant & Mobile</th>
+            <th>Status</th>
+            <th style="width:90px;">Action</th>
+          </tr>
+        </thead>
+        <tbody id="requestsTableBody">
+          <tr><td colspan="7" style="text-align:center;">লোড হচ্ছে...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ২. Ongoing Sports (নতুন মেনু) -->
+  <div id="panelOngoing" class="panel">
+    <h3>🏆 চলমান স্পোর্টস (Ongoing Sports - ID ও Password)</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Sports Name</th>
+            <th>Organiser Name</th>
+            <th>Sports ID</th>
+            <th>Password</th>
+            <th style="width:140px;">Action</th>
+          </tr>
+        </thead>
+        <tbody id="ongoingTableBody">
+          <tr><td colspan="5" style="text-align:center;">লোড হচ্ছে...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ৩. Complaints & Queries -->
+  <div id="panelQueries" class="panel">
+    <h3>💬 ইউজার কমপ্লেইন ও জিজ্ঞাসাসমূহ</h3>
+    <div id="queriesContainer">
+      <p style="color:#666;font-size:14px;">কোনো কমপ্লেইন বা মেসেজ পাওয়া যায়নি।</p>
+    </div>
+  </div>
 </div>
 
-<!-- Main Dashboard -->
-<div id="dashboardSection" class="container" style="display:none;">
-    <div class="tabs">
-        <button class="tab-btn active" id="tabReq" onclick="switchTab('requests')">📋 Sports Requests (<span id="reqCount">0</span>)</button>
-        <button class="tab-btn" id="tabComp" onclick="switchTab('complaints')">💬 Complaints & Queries (<span id="compCount">0</span>)</button>
-        <button class="btn" style="background:#37474f; color:white;" onclick="loadAllData()">🔄 Refresh</button>
+<!-- Edit পপআপ মোডাল -->
+<div id="editSportModal" class="modal">
+  <div class="modal-content">
+    <span class="close-btn" id="closeEditModal">&times;</span>
+    <h3 style="margin-top:0;color:#1a237e;">✏️ স্পোর্টস তথ্য এডিট করুন</h3>
+    <input type="hidden" id="editSportKey">
+    <div class="form-group">
+      <label>Sports Name (Title):</label>
+      <input type="text" id="editSportTitle">
     </div>
-
-    <!-- Sports Requests Table -->
-    <div id="requestsBox" class="card">
-        <h3>নতুন স্পোর্টস রেজিস্ট্রেশন আবেদনসমূহ</h3>
-        <table>
-            <thead>
-                <tr>
-                    <th>Sports ID</th>
-                    <th>Title & Type</th>
-                    <th>Organiser & Venue</th>
-                    <th>Date</th>
-                    <th>Applicant & Mobile</th>
-                    <th>Status</th>
-                    <th>Action</th>
-                </tr>
-            </thead>
-            <tbody id="reqTableBody">
-                <tr><td colspan="7" style="text-align:center;">লোড হচ্ছে...</td></tr>
-            </tbody>
-        </table>
+    <div class="form-group">
+      <label>Organiser Name:</label>
+      <input type="text" id="editSportOrg">
     </div>
-
-    <!-- Complaints Table -->
-    <div id="complaintsBox" class="card" style="display:none;">
-        <h3>ইউজারদের কমপ্লেইন ও প্রশ্নসমূহ</h3>
-        <table>
-            <thead>
-                <tr>
-                    <th>Date</th>
-                    <th>Name</th>
-                    <th>Mobile No</th>
-                    <th>Comment / Query</th>
-                </tr>
-            </thead>
-            <tbody id="compTableBody">
-                <tr><td colspan="4" style="text-align:center;">লোড হচ্ছে...</td></tr>
-            </tbody>
-        </table>
+    <div class="form-group">
+      <label>Venue:</label>
+      <input type="text" id="editSportVenue">
     </div>
+    <div class="form-group">
+      <label>Date:</label>
+      <input type="date" id="editSportDate">
+    </div>
+    <div class="form-group">
+      <label>Admin Password:</label>
+      <input type="text" id="editSportPass">
+    </div>
+    <button type="button" id="saveSportEditBtn" class="btn-refresh" style="width:100%;padding:10px;font-size:14px;">💾 Save Changes</button>
+  </div>
 </div>
-
 <script>
-    const DB_URL = "https://lispo-us-default-rtdb.firebaseio.com";
-    const DEV_PASSWORD = "admin123"; // আপনি চাইলে এই পাসওয়ার্ড পরিবর্তন করতে পারেন
+document.addEventListener("DOMContentLoaded", function() {
+  const DB_URL = "https://lispo-us-default-rtdb.firebaseio.com";
 
-    // আগে লগইন করা থাকলে সরাসরি ড্যাশবোর্ড দেখাবে
-    if (sessionStorage.getItem('lispoDevAuth') === 'true') {
-        document.getElementById('loginSection').style.display = 'none';
-        document.getElementById('dashboardSection').style.display = 'block';
-        loadAllData();
-    }
+  // ট্যাব পরিবর্তন
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      this.classList.add('active');
+      document.getElementById(this.getAttribute('data-target')).classList.add('active');
+    });
+  });
 
-    function checkDevAuth() {
-        const pass = document.getElementById('devPassInput').value;
-        if (pass === DEV_PASSWORD) {
-            sessionStorage.setItem('lispoDevAuth', 'true');
-            document.getElementById('loginSection').style.display = 'none';
-            document.getElementById('dashboardSection').style.display = 'block';
-            loadAllData();
-        } else {
-            alert("ভুল পাসওয়ার্ড! ডিফল্ট পাসওয়ার্ড হলো: admin123");
+  document.getElementById('closeEditModal').addEventListener('click', () => {
+    document.getElementById('editSportModal').style.display = 'none';
+  });
+
+  async function loadAllDeveloperData() {
+    const reqBody = document.getElementById('requestsTableBody');
+    const ongBody = document.getElementById('ongoingTableBody');
+
+    try {
+      const res = await fetch(DB_URL + "/sports_requests.json?t=" + Date.now());
+      const data = await res.json();
+
+      reqBody.innerHTML = '';
+      ongBody.innerHTML = '';
+
+      if (!data) {
+        reqBody.innerHTML = '<tr><td colspan="7" style="text-align:center;">কোনো আবেদন নেই।</td></tr>';
+        ongBody.innerHTML = '<tr><td colspan="5" style="text-align:center;">কোনো চলমান স্পোর্টস নেই।</td></tr>';
+        document.getElementById('reqCount').innerText = '0';
+        document.getElementById('ongoingCount').innerText = '0';
+        return;
+      }
+
+      const keys = Object.keys(data);
+      let totalReq = 0;
+      let totalOngoing = 0;
+
+      keys.forEach(key => {
+        const item = data[key];
+        if (!item) return;
+        totalReq++;
+
+        const isApproved = item.status === 'Approved';
+        const badgeHtml = isApproved
+          ? '<span class="badge-approved">Approved</span>'
+          : '<span class="badge-pending">' + (item.status || 'Pending') + '</span>';
+
+        // ১. Sports Requests টেবিলের সারি
+        const trReq = document.createElement('tr');
+        trReq.innerHTML =
+          '<td><strong>' + (item.sportsId || key) + '</strong></td>' +
+          '<td><strong>' + (item.title || '') + '</strong></td>' +
+          '<td>' + (item.organiser || '') + '<br><small style="color:#666;">' + (item.venue || '') + '</small></td>' +
+          '<td>' + (item.date || '') + '</td>' +
+          '<td>' + (item.name || item.organiser || '') + '<br><small>' + (item.mobile || '') + '</small></td>' +
+          '<td>' + badgeHtml + '</td>' +
+          '<td>' +
+            '<button type="button" class="btn-approve">Approve</button>' +
+            '<button type="button" class="btn-decline">Decline</button>' +
+          '</td>';
+
+        trReq.querySelector('.btn-approve').addEventListener('click', async () => {
+          await fetch(DB_URL + "/sports_requests/" + key + ".json", {
+            method: 'PATCH',
+            body: JSON.stringify({ status: 'Approved' })
+          });
+          alert("✅ " + (item.sportsId || key) + " Approved হয়েছে!");
+          loadAllDeveloperData();
+        });
+
+        trReq.querySelector('.btn-decline').addEventListener('click', async () => {
+          if (!confirm("আপনি কি এটি Decline/Delete করতে চান?")) return;
+          await fetch(DB_URL + "/sports_requests/" + key + ".json", { method: 'DELETE' });
+          loadAllDeveloperData();
+        });
+
+        reqBody.appendChild(trReq);
+
+        // ২. Ongoing Sports টেবিলের সারি (শুধুমাত্র Approved গুলো)
+        if (isApproved) {
+          totalOngoing++;
+          const sId = item.sportsId || key;
+          const sPass = item.adminPass || '---';
+
+          const trOng = document.createElement('tr');
+          trOng.innerHTML =
+            '<td><strong>' + (item.title || '') + '</strong></td>' +
+            '<td>' + (item.organiser || '') + '</td>' +
+            '<td><strong style="color:#1565c0;">' + sId + '</strong></td>' +
+            '<td><code style="background:#f1f8e9;padding:3px 6px;border-radius:3px;font-weight:bold;">' + sPass + '</code></td>' +
+            '<td>' +
+              '<button type="button" class="btn-copy">📋 Copy</button>' +
+              '<button type="button" class="btn-edit">✏️ Edit</button>' +
+            '</td>';
+
+          // ID ও Password কপি বাটন
+          trOng.querySelector('.btn-copy').addEventListener('click', () => {
+            const copyText = "Sports: " + (item.title || '') + "\nSports ID: " + sId + "\nPassword: " + sPass;
+            navigator.clipboard.writeText(copyText);
+            alert("✅ কপি হয়েছে:\n" + copyText);
+          });
+
+          // Edit বাটন
+          trOng.querySelector('.btn-edit').addEventListener('click', () => {
+            document.getElementById('editSportKey').value = key;
+            document.getElementById('editSportTitle').value = item.title || '';
+            document.getElementById('editSportOrg').value = item.organiser || '';
+            document.getElementById('editSportVenue').value = item.venue || '';
+            document.getElementById('editSportDate').value = item.date || '';
+            document.getElementById('editSportPass').value = item.adminPass || '';
+            document.getElementById('editSportModal').style.display = 'flex';
+          });
+
+          ongBody.appendChild(trOng);
         }
+      });
+
+      document.getElementById('reqCount').innerText = totalReq;
+      document.getElementById('ongoingCount').innerText = totalOngoing;
+
+      if (totalOngoing === 0) {
+        ongBody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#666;">এখনো কোনো Approved স্পোর্টস নেই।</td></tr>';
+      }
+    } catch (err) {
+      reqBody.innerHTML = '<tr><td colspan="7" style="color:red;text-align:center;">ডাটাবেস এরর: ' + err.message + '</td></tr>';
     }
+  }
 
-    function switchTab(tab) {
-        document.getElementById('requestsBox').style.display = tab === 'requests' ? 'block' : 'none';
-        document.getElementById('complaintsBox').style.display = tab === 'complaints' ? 'block' : 'none';
-        document.getElementById('tabReq').classList.toggle('active', tab === 'requests');
-        document.getElementById('tabComp').classList.toggle('active', tab === 'complaints');
+  // Edit সেভ বাটন
+  document.getElementById('saveSportEditBtn').addEventListener('click', async function() {
+    const key = document.getElementById('editSportKey').value;
+    const updated = {
+      title: document.getElementById('editSportTitle').value.trim(),
+      organiser: document.getElementById('editSportOrg').value.trim(),
+      venue: document.getElementById('editSportVenue').value.trim(),
+      date: document.getElementById('editSportDate').value,
+      adminPass: document.getElementById('editSportPass').value.trim()
+    };
+
+    if (!updated.title || !updated.adminPass) return alert("Sports Name ও Password ফাঁকা রাখা যাবে না!");
+
+    this.innerText = "সেভ হচ্ছে...";
+    this.disabled = true;
+
+    try {
+      await fetch(DB_URL + "/sports_requests/" + key + ".json", {
+        method: 'PATCH',
+        body: JSON.stringify(updated)
+      });
+      document.getElementById('editSportModal').style.display = 'none';
+      alert("✅ তথ্য সফলভাবে আপডেট হয়েছে!");
+      loadAllDeveloperData();
+    } catch (e) {
+      alert("এরর: " + e.message);
+    } finally {
+      this.innerText = "💾 Save Changes";
+      this.disabled = false;
     }
+  });
 
-    async function loadAllData() {
-        await loadRequests();
-        await loadComplaints();
-    }
-
-    async function loadRequests() {
-        const tbody = document.getElementById('reqTableBody');
-        try {
-            const res = await fetch(`${DB_URL}/sports_requests.json`);
-            const data = await res.json();
-            tbody.innerHTML = '';
-
-            if (!data) {
-                document.getElementById('reqCount').innerText = '0';
-                tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;">কোনো আবেদন পাওয়া যায়নি।</td></tr>';
-                return;
-            }
-
-            const keys = Object.keys(data);
-            document.getElementById('reqCount').innerText = keys.length;
-
-            keys.reverse().forEach(key => {
-                const item = data[key];
-                const status = item.status || 'Pending';
-                let badgeClass = 'badge-pending';
-                if (status === 'Approved') badgeClass = 'badge-approved';
-                if (status === 'Declined') badgeClass = 'badge-declined';
-
-                tbody.innerHTML += `<tr>
-                    <td><strong>${item.sportsId || key}</strong></td>
-                    <td><strong>${item.title || ''}</strong><br><small>${item.type || ''}</small></td>
-                    <td>${item.organiser || ''}<br><small>${item.venue || ''}</small></td>
-                    <td>${item.date || ''}</td>
-                    <td>${item.name || ''}<br><small>${item.mobile || ''}</small></td>
-                    <td><span class="badge ${badgeClass}">${status}</span></td>
-                    <td>
-                        <button class="btn btn-approve" onclick="updateStatus('${key}', 'Approved')">Approve</button>
-                        <button class="btn btn-decline" onclick="updateStatus('${key}', 'Declined')">Decline</button>
-                    </td>
-                </tr>`;
-            });
-        } catch (err) {
-            tbody.innerHTML = `<tr><td colspan="7" style="color:red;">Error: ${err.message}</td></tr>`;
-        }
-    }
-
-    async function updateStatus(sportsId, newStatus) {
-        if (!confirm(`আপনি কি নিশ্চিতভাবে ${sportsId}-কে ${newStatus} করতে চান?`)) return;
-        try {
-            await fetch(`${DB_URL}/sports_requests/${sportsId}.json`, {
-                method: 'PATCH',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ status: newStatus })
-            });
-            alert(`সফলভাবে ${newStatus} করা হয়েছে!`);
-            loadRequests();
-        } catch (err) {
-            alert("আপডেট করতে সমস্যা হয়েছে: " + err.message);
-        }
-    }
-
-    async function loadComplaints() {
-        const tbody = document.getElementById('compTableBody');
-        try {
-            const res = await fetch(`${DB_URL}/complaints.json`);
-            const data = await res.json();
-            tbody.innerHTML = '';
-
-            if (!data) {
-                document.getElementById('compCount').innerText = '0';
-                tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;">কোনো কমপ্লেইন বা প্রশ্ন নেই।</td></tr>';
-                return;
-            }
-
-            const keys = Object.keys(data);
-            document.getElementById('compCount').innerText = keys.length;
-
-            keys.reverse().forEach(key => {
-                const c = data[key];
-                const dateStr = c.date ? new Date(c.date).toLocaleDateString('bn-BD') : '-';
-                tbody.innerHTML += `<tr>
-                    <td>${dateStr}</td>
-                    <td><strong>${c.name || ''}</strong></td>
-                    <td>${c.mobile || ''}</td>
-                    <td>${c.comment || ''}</td>
-                </tr>`;
-            });
-        } catch (err) {
-            tbody.innerHTML = `<tr><td colspan="4" style="color:red;">Error: ${err.message}</td></tr>`;
-        }
-    }
+  document.getElementById('refreshAllBtn').addEventListener('click', loadAllDeveloperData);
+  loadAllDeveloperData();
+});
 </script>
 </body>
 </html>
