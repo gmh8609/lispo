@@ -1,372 +1,188 @@
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>User Dashboard - LiSpo</title>
-    <style>
-        body { font-family: sans-serif; margin: 0; background: #f4f7f6; color: #333; }
-        .banner { background: linear-gradient(135deg, #1b5e20, #2e7d32); color: white; text-align: center; padding: 25px 15px; position: relative; }
-        .banner h1 { margin: 0; font-size: 32px; }
-        .logout-btn { position: absolute; right: 20px; top: 25px; background: #d32f2f; color: white; border: none; padding: 8px 15px; border-radius: 4px; cursor: pointer; }
-        .container { max-width: 1100px; margin: 20px auto; padding: 0 15px; }
-        .btn-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 15px; margin-bottom: 30px; }
-        .action-btn { background: #1565c0; color: white; border: none; padding: 18px 15px; font-size: 16px; font-weight: bold; border-radius: 8px; cursor: pointer; box-shadow: 0 3px 6px rgba(0,0,0,0.15); }
-        .card { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
-        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); justify-content: center; align-items: center; z-index: 1000; }
-        .modal-content { background: white; padding: 25px; border-radius: 8px; width: 90%; max-width: 500px; max-height: 85vh; overflow-y: auto; position: relative; }
-        .close-btn { position: absolute; top: 10px; right: 15px; font-size: 24px; cursor: pointer; }
-        input, textarea { width: 100%; padding: 10px; margin: 8px 0; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; font-size: 15px; }
-        .submit-btn { width: 100%; padding: 12px; background: #2e7d32; color: white; border: none; border-radius: 4px; font-size: 16px; font-weight: bold; cursor: pointer; margin-top: 10px; }
-        .pay-btn { width: 100%; padding: 10px; background: #f57c00; color: white; border: none; border-radius: 4px; font-size: 15px; cursor: pointer; margin-top: 5px; }
-        .status-approved { background: #2e7d32; color: white; padding: 10px 20px; border: none; border-radius: 5px; font-weight: bold; font-size: 16px; }
-        .status-declined { background: #d32f2f; color: white; padding: 10px 20px; border: none; border-radius: 5px; font-weight: bold; font-size: 16px; }
-        .debug-box { margin-top: 12px; padding: 10px; border-radius: 5px; font-weight: bold; display: none; }
-        .toast { visibility: hidden; min-width: 250px; background-color: #333; color: #fff; text-align: center; border-radius: 4px; padding: 16px; position: fixed; z-index: 2000; left: 50%; bottom: 30px; transform: translateX(-50%); }
-        .toast.show { visibility: visible; }
-        .event-item { background: #f9f9f9; border-left: 5px solid #2e7d32; padding: 12px; margin-bottom: 10px; cursor: pointer; }
-        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
-        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
-        .rank-1 { background: #fff9c4; font-weight: bold; }
-        .rank-2 { background: #f5f5f5; font-weight: bold; }
-        .rank-3 { background: #ffe0b2; font-weight: bold; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Final Result Sheet - LiSpo</title>
+<style>
+body{font-family:sans-serif;margin:0;background:#f0f4f8;color:#222}
+.top-bar{background:#1b5e20;color:#fff;padding:12px 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+.top-bar a{color:#fff;text-decoration:none;font-weight:bold;background:rgba(255,255,255,0.2);padding:7px 12px;border-radius:4px;font-size:13px}
+.container{max-width:1050px;margin:20px auto;padding:0 12px}
+.result-card{background:#fff;padding:22px;border-radius:8px;box-shadow:0 2px 10px rgba(0,0,0,0.08);border:2px solid #1b5e20}
+.header-box{text-align:center;border-bottom:2px solid #000;padding-bottom:12px;margin-bottom:18px}
+.header-box h1{margin:0;color:#1b5e20;font-size:24px}
+.header-box h3{margin:5px 0;color:#333;font-size:16px}
+.header-box p{margin:4px 0 0;font-size:14px;color:#555;font-weight:bold}
+.controls{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:15px}
+.controls select{padding:8px 12px;border:1.5px solid #1b5e20;border-radius:4px;font-weight:bold;font-size:14px}
+.btn-pdf{background:#1565c0;color:#fff;border:none;padding:9px 16px;border-radius:4px;font-weight:bold;cursor:pointer;font-size:14px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:680px}
+th,td{border:1.5px solid #000;padding:8px 10px;font-size:14px;text-align:left}
+th{background:#e8f5e9;color:#1b5e20;font-weight:bold;text-align:center}
+.rank-1{background:#fff8e1;font-weight:bold;color:#b8860b;text-align:center}
+.rank-2{background:#f5f5f5;font-weight:bold;color:#424242;text-align:center}
+.rank-3{background:#fbe9e7;font-weight:bold;color:#bf360c;text-align:center}
+.sig-area{display:none;justify-content:space-between;margin-top:80px;padding:0 20px;font-weight:bold;font-size:15px}
+@media print{
+  .no-print{display:none!important}
+  body{background:#fff}
+  .result-card{box-shadow:none;border:2px solid #000;padding:15px}
+  .sig-area{display:flex!important}
+}
+</style>
 </head>
 <body>
 
-<div class="banner">
-    <h1>LiSpo</h1>
-    <p>Online Sports Management System</p>
-    <button class="logout-btn" onclick="logout()">Logout</button>
+<div class="top-bar no-print">
+  <div><strong>🏆 LiSpo Final Result Portal</strong></div>
+  <div style="display:flex;gap:8px;">
+    <a href="admin.html">⬅️ Back to Admin</a>
+    <a href="index.html">🏠 Home</a>
+  </div>
 </div>
 
 <div class="container">
-    <div class="btn-grid">
-        <button class="action-btn" onclick="openModal('regSportsModal')">1. New Sports Register Form</button>
-        <button class="action-btn" style="background:#00838f;" onclick="openModal('complaintModal')">2. Complaint and Queries</button>
-        <button class="action-btn" style="background:#2e7d32;" onclick="checkStatus()">3. New Sports Register Status</button>
-        <button class="action-btn" style="background:#6a1b9a;" onclick="openModal('searchModal')">4. Search Sports With Id</button>
+  <div class="result-card">
+    <div class="header-box">
+      <h1 id="resTitle">Annual Sports Meet</h1>
+      <h3 id="resOrganiser">Organised By - ...</h3>
+      <p id="resMeta">Venue: ... | Date: ... | Sports ID: ...</p>
+      <div style="display:inline-block;background:#1b5e20;color:#fff;padding:4px 16px;border-radius:15px;font-size:13px;font-weight:bold;margin-top:8px;">
+        FINAL RESULT SHEET (বিজয়ীদের তালিকা)
+      </div>
     </div>
 
-    <div class="card">
-        <h3>Live Events</h3>
-        <h4>🔴 Ongoing Events</h4>
-        <div id="ongoingList">লোড হচ্ছে...</div>
-        <h4>✅ Recent Events</h4>
-        <div id="recentList"></div>
-        <h4>📅 Upcoming Events</h4>
-        <div id="upcomingList"></div>
+    <div class="controls no-print">
+      <div>
+        <label style="font-weight:bold;font-size:14px;">বিভাগ ফিল্টার: </label>
+        <select id="bivagFilter">
+          <option value="ALL">সকল বিভাগ (All Bivag)</option>
+          <option value="বালক 'ক'">বালক 'ক'</option>
+          <option value="বালক 'খ'">বালক 'খ'</option>
+          <option value="বালক 'গ'">বালক 'গ'</option>
+          <option value="বালিকা 'ক'">বালিকা 'ক'</option>
+          <option value="বালিকা 'খ'">বালিকা 'খ'</option>
+          <option value="বালিকা 'গ'">বালিকা 'গ'</option>
+        </select>
+      </div>
+      <button type="button" onclick="window.print()" class="btn-pdf">📥 Download / Print Final Result PDF</button>
     </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:105px;">বিভাগ (Bivag)</th>
+            <th>প্রতিযোগিতার নাম (Event)</th>
+            <th style="width:85px;">স্থান (Rank)</th>
+            <th>প্রতিযোগীর নাম (Name)</th>
+            <th>পিতার নাম (Father's Name)</th>
+            <th>বিদ্যালয় / ক্লাবের নাম (School)</th>
+          </tr>
+        </thead>
+        <tbody id="finalResultBody">
+          <tr><td colspan="6" style="text-align:center;padding:20px;">ফলাফল লোড হচ্ছে...</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="sig-area">
+      <div>সভাপতির স্বাক্ষর (President)</div>
+      <div>কোঅর্ডিনেটরের স্বাক্ষর (Coordinator)</div>
+    </div>
+  </div>
 </div>
-
-<!-- Modal 1: New Sports Register Form -->
-<div id="regSportsModal" class="modal">
-    <div class="modal-content">
-        <span class="close-btn" onclick="closeModal('regSportsModal')">&times;</span>
-        <h3>New Sports Register Form</h3>
-        <input type="text" id="srName" placeholder="Your Name">
-        <input type="number" id="srMobile" placeholder="Mobile No">
-        <input type="email" id="srEmail" placeholder="Email">
-        <input type="text" id="srType" placeholder="Sports Type (Optional)">
-        <input type="text" id="srTitle" placeholder="Sports Name / Title">
-        <input type="text" id="srOrganiser" placeholder="Organiser Name">
-        <input type="date" id="srDate">
-        <input type="text" id="srVenue" placeholder="Venue">
-        <button type="button" class="pay-btn" onclick="alert('Payment Gateway পরবর্তী ভার্সনে যুক্ত করা হবে।')">💳 Payment (Coming Soon)</button>
-        <button type="button" class="submit-btn" id="srSubmitBtn" onclick="submitSportsRequest()">Submit</button>
-        
-        <div id="debugStatusBox" class="debug-box"></div>
-        <button type="button" id="afterSubmitStatusBtn" style="display:none; width:100%; padding:10px; background:#1565c0; color:white; border:none; border-radius:4px; margin-top:10px; cursor:pointer; font-weight:bold;" onclick="closeModal('regSportsModal'); checkStatus();">New Sports Register Status</button>
-    </div>
-</div>
-
-<!-- Modal 2: Complaint -->
-<div id="complaintModal" class="modal">
-    <div class="modal-content">
-        <span class="close-btn" onclick="closeModal('complaintModal')">&times;</span>
-        <h3>Raise Your Complaint</h3>
-        <input type="text" id="compName" placeholder="Name">
-        <input type="number" id="compMobile" placeholder="Mobile No">
-        <textarea id="compComment" rows="4" placeholder="Write your comment or query..."></textarea>
-        <button type="button" class="submit-btn" onclick="submitComplaint()">Submit</button>
-    </div>
-</div>
-
-<!-- Modal 3: Status -->
-<div id="statusModal" class="modal">
-    <div class="modal-content">
-        <span class="close-btn" onclick="closeModal('statusModal')">&times;</span>
-        <h3>New Sports Register Status</h3>
-        <div id="statusContent"></div>
-    </div>
-</div>
-
-<!-- Modal 4: Search -->
-<div id="searchModal" class="modal">
-    <div class="modal-content">
-        <span class="close-btn" onclick="closeModal('searchModal')">&times;</span>
-        <h3>Search Sports With Id</h3>
-        <input type="text" id="searchSportsIdInput" placeholder="Enter Sports ID (e.g. LISPO1234)">
-        <button type="button" class="submit-btn" onclick="searchSportsById()">Search</button>
-        <div id="searchResultArea" style="margin-top:15px;"></div>
-    </div>
-</div>
-
-<!-- Event Details Modal -->
-<div id="eventModal" class="modal">
-    <div class="modal-content" style="max-width:600px;">
-        <span class="close-btn" onclick="closeModal('eventModal')">&times;</span>
-        <h3 id="modalEventName"></h3>
-        <p><strong>বিভাগ:</strong> <span id="modalSection"></span></p>
-        <table>
-            <thead><tr><th>Rank</th><th>প্রতিযোগীর নাম</th><th>বিদ্যালয়</th></tr></thead>
-            <tbody id="modalCompetitorsBody"></tbody>
-        </table>
-    </div>
-</div>
-
-<div id="toast" class="toast"></div>
-
 <script>
-    // আপনার সিঙ্গাপুর Firebase Realtime Database URL
-    const DB_URL = "https://lispo-us-default-rtdb.firebaseio.com";
+document.addEventListener("DOMContentLoaded", async function() {
+  const DB_URL = "https://lispo-us-default-rtdb.firebaseio.com";
+  let sportsId = new URLSearchParams(window.location.search).get('sportsId');
 
-    let currentUser = { name: "User", mobile: "9999999999" };
+  if (!sportsId) {
     try {
-        const saved = localStorage.getItem('lispoUser');
-        if (saved) currentUser = JSON.parse(saved);
-    } catch(e) {}
+      const adm = JSON.parse(localStorage.getItem('lispoAdmin'));
+      if (adm && adm.sportsId) sportsId = adm.sportsId;
+    } catch (e) {}
+  }
 
-    function logout() {
-        try { localStorage.removeItem('lispoUser'); } catch(e) {}
-        window.location.href = 'index.html';
+  if (!sportsId) {
+    document.getElementById('finalResultBody').innerHTML = '<tr><td colspan="6" style="text-align:center;color:red;">কোনো Sports ID পাওয়া যায়নি! অনুগ্রহ করে Admin Panel থেকে আসুন।</td></tr>';
+    return;
+  }
+
+  let allWinners = new Array();
+
+  try {
+    // ১. টুর্নামেন্টের মূল তথ্য আনা
+    const infoRes = await fetch(DB_URL + "/sports_requests/" + sportsId + ".json");
+    const info = await infoRes.json();
+    if (info) {
+      document.getElementById('resTitle').innerText = info.title || 'Annual Sports Meet';
+      document.getElementById('resOrganiser').innerText = "Organised By - " + (info.organiser || '');
+      document.getElementById('resMeta').innerText = "Venue: " + (info.venue || '') + " | Date: " + (info.date || '') + " | Sports ID: " + sportsId;
     }
-    function openModal(id) { document.getElementById(id).style.display = 'flex'; }
-    function closeModal(id) { document.getElementById(id).style.display = 'none'; }
 
-    function showToast(msg) {
-        const t = document.getElementById('toast');
-        t.innerText = msg;
-        t.className = "toast show";
-        setTimeout(() => { t.className = t.className.replace("show", ""); }, 3500);
-    }
+    // ২. শুধুমাত্র যেসব প্রতিযোগীর Rank (1, 2, 3) দেওয়া হয়েছে তাদের আনা
+    const entRes = await fetch(DB_URL + "/entries/" + sportsId + ".json?t=" + Date.now());
+    const entData = await entRes.json();
 
-    // 1. Submit New Sports Register (Using Standard Fetch REST API)
-    async function submitSportsRequest() {
-        const box = document.getElementById('debugStatusBox');
-        const btn = document.getElementById('srSubmitBtn');
-        
-        const nameVal = document.getElementById('srName').value.trim();
-        const titleVal = document.getElementById('srTitle').value.trim();
-
-        if (!nameVal || !titleVal) {
-            box.style.display = 'block';
-            box.style.background = '#ffebee';
-            box.style.color = '#c62828';
-            box.innerText = "⚠️ দয়া করে Your Name এবং Sports Name / Title পূরণ করুন!";
-            return;
+    if (entData) {
+      Object.values(entData).forEach(item => {
+        if (item && (item.rank == "1" || item.rank == "2" || item.rank == "3")) {
+          allWinners.push(item);
         }
-
-        btn.innerText = "ডাটাবেসে পাঠানো হচ্ছে...";
-        btn.disabled = true;
-        box.style.display = 'block';
-        box.style.background = '#fff3e0';
-        box.style.color = '#ef6c00';
-        box.innerText = "⏳ অপেক্ষা করুন, Firebase ডাটাবেসে তথ্য সেভ হচ্ছে...";
-
-        const sportsId = 'LISPO' + Math.floor(1000 + Math.random() * 9000);
-        const data = {
-            sportsId: sportsId,
-            userMobile: currentUser.mobile || document.getElementById('srMobile').value,
-            name: nameVal,
-            mobile: document.getElementById('srMobile').value,
-            email: document.getElementById('srEmail').value,
-            type: document.getElementById('srType').value,
-            title: titleVal,
-            organiser: document.getElementById('srOrganiser').value,
-            date: document.getElementById('srDate').value,
-            venue: document.getElementById('srVenue').value,
-            status: 'Pending'
-        };
-
-        try {
-            const response = await fetch(`${DB_URL}/sports_requests/${sportsId}.json`, {
-                method: 'PUT',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(data)
-            });
-
-            if (!response.ok) {
-                throw new Error("Server Error: " + response.status + " " + response.statusText);
-            }
-
-            try { localStorage.setItem('lastSportsId', sportsId); } catch(e) {}
-
-            box.style.background = '#e8f5e9';
-            box.style.color = '#2e7d32';
-            box.innerText = "✅ Thank You. Please Wait For Approval by the Developer. (Sports ID: " + sportsId + ")";
-            document.getElementById('afterSubmitStatusBtn').style.display = 'block';
-        } catch (err) {
-            box.style.background = '#ffebee';
-            box.style.color = '#c62828';
-            box.innerText = "❌ সমস্যা হয়েছে: " + err.message + " (ইন্টারনেট কানেকশন চেক করুন)";
-        } finally {
-            btn.innerText = "Submit";
-            btn.disabled = false;
-        }
+      });
     }
 
-    // 2. Submit Complaint
-    async function submitComplaint() {
-        const name = document.getElementById('compName').value.trim();
-        const mobile = document.getElementById('compMobile').value.trim();
-        const comment = document.getElementById('compComment').value.trim();
-        if (!name || !comment) return alert("নাম এবং কমেন্ট লিখুন!");
+    // বিভাগ, ইভেন্ট এবং র‍্যাংক (1st -> 2nd -> 3rd) অনুযায়ী সাজানো
+    const sectionOrder = new Array("বালক 'ক'", "বালক 'খ'", "বালক 'গ'", "বালিকা 'ক'", "বালিকা 'খ'", "বালিকা 'গ'");
+    allWinners.sort((a, b) => {
+      const secDiff = sectionOrder.indexOf(a.section) - sectionOrder.indexOf(b.section);
+      if (secDiff !== 0) return secDiff;
+      if (a.eventName !== b.eventName) return (a.eventName || '').localeCompare(b.eventName || '');
+      return Number(a.rank) - Number(b.rank);
+    });
 
-        try {
-            const res = await fetch(`${DB_URL}/complaints.json`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ name, mobile, comment, date: new Date().toISOString() })
-            });
-            if (!res.ok) throw new Error("Failed");
-            closeModal('complaintModal');
-            showToast("Thank You, We will reach you soon");
-        } catch (err) {
-            alert("সমস্যা হয়েছে: " + err.message);
-        }
+    renderTable("ALL");
+  } catch (err) {
+    document.getElementById('finalResultBody').innerHTML = '<tr><td colspan="6" style="text-align:center;color:red;">ফলাফল লোড করতে সমস্যা হয়েছে: ' + err.message + '</td></tr>';
+  }
+
+  function renderTable(selectedBivag) {
+    const tbody = document.getElementById('finalResultBody');
+    tbody.innerHTML = '';
+
+    const filtered = selectedBivag === "ALL"
+      ? allWinners
+      : allWinners.filter(w => w.section === selectedBivag);
+
+    if (filtered.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:20px;color:#666;">এখনো কোনো ইভেন্টের ফলাফল (1st, 2nd, 3rd) প্রকাশিত হয়নি।</td></tr>';
+      return;
     }
 
-    // 3. Check Status
-    async function checkStatus() {
-        openModal('statusModal');
-        const content = document.getElementById('statusContent');
-        content.innerHTML = '⏳ ডাটাবেস থেকে স্ট্যাটাস খোঁজা হচ্ছে...';
+    filtered.forEach(w => {
+      const r = Number(w.rank);
+      const badge = r === 1 ? '🥇 1st' : r === 2 ? '🥈 2nd' : '🥉 3rd';
+      const rankClass = r === 1 ? 'rank-1' : r === 2 ? 'rank-2' : 'rank-3';
 
-        try {
-            let lastId = null;
-            try { lastId = localStorage.getItem('lastSportsId'); } catch(e) {}
+      const tr = document.createElement('tr');
+      tr.innerHTML =
+        '<td style="text-align:center;font-weight:bold;">' + (w.section || '') + '</td>' +
+        '<td><strong>' + (w.eventName || '') + '</strong></td>' +
+        '<td class="' + rankClass + '">' + badge + '</td>' +
+        '<td><strong>' + (w.name || '') + '</strong></td>' +
+        '<td>' + (w.fatherName || '-') + '</td>' +
+        '<td>' + (w.school || '') + '</td>';
+      tbody.appendChild(tr);
+    });
+  }
 
-            const res = await fetch(`${DB_URL}/sports_requests.json`);
-            const allData = await res.json();
-
-            let found = null;
-            if (allData) {
-                Object.values(allData).forEach(item => {
-                    if (item.sportsId === lastId || item.userMobile === currentUser.mobile) {
-                        found = item;
-                    }
-                });
-            }
-
-            if (!found) {
-                content.innerHTML = '<p>আপনি এখনো কোনো নতুন স্পোর্টস রেজিস্টার করেননি।</p>';
-                return;
-            }
-
-            if (found.status === 'Approved') {
-                content.innerHTML = `
-                    <button type="button" class="status-approved">Approved</button>
-                    <p style="margin-top:15px;"><strong>Your Admin Sports ID:</strong> <span style="font-size:20px; color:#1b5e20;">${found.sportsId}</span></p>
-                    <input type="password" id="newAdminPass" placeholder="Choose Password">
-                    <input type="password" id="confirmAdminPass" placeholder="Confirm Password">
-                    <button type="button" class="submit-btn" onclick="saveAdminPassword('${found.sportsId}')">Submit</button>
-                    <p id="passSavedMsg" style="color:green; font-weight:bold; margin-top:10px;"></p>
-                `;
-            } else if (found.status === 'Declined') {
-                content.innerHTML = `<button type="button" class="status-declined">Declined</button><p>দুঃখিত, আপনার আবেদনটি ডেভেলপার কর্তৃক বাতিল করা হয়েছে।</p>`;
-            } else {
-                content.innerHTML = `<p>আপনার আবেদনটি (ID: <strong>${found.sportsId}</strong>) বর্তমানে <strong>Pending</strong> অবস্থায় আছে।</p>`;
-            }
-        } catch (err) {
-            content.innerHTML = '<p style="color:red;">Error: ' + err.message + '</p>';
-        }
-    }
-
-    async function saveAdminPassword(sportsId) {
-        const p1 = document.getElementById('newAdminPass').value;
-        const p2 = document.getElementById('confirmAdminPass').value;
-        if (!p1 || p1 !== p2) return alert("পাসওয়ার্ড দুটি মিলছে না!");
-
-        try {
-            await fetch(`${DB_URL}/sports_requests/${sportsId}.json`, {
-                method: 'PATCH',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ adminPass: p1 })
-            });
-            document.getElementById('passSavedMsg').innerText = "Success! Now You Can Login as Admin! Please Note Id and Password. Don't Forget It.";
-        } catch (err) {
-            alert("Error: " + err.message);
-        }
-    }
-
-    // 4. Search Sports With Id
-    async function searchSportsById() {
-        const id = document.getElementById('searchSportsIdInput').value.trim();
-        const resArea = document.getElementById('searchResultArea');
-        if (!id) return alert("Sports ID লিখুন!");
-        resArea.innerHTML = '⏳ খোঁজা হচ্ছে...';
-
-        try {
-            const res = await fetch(`${DB_URL}/sports_requests/${id}.json`);
-            const d = await res.json();
-            if (d && d.title) {
-                resArea.innerHTML = `<div style="background:#eef5f0; padding:12px; border-radius:5px;">
-                    <h4>${d.title}</h4>
-                    <p><strong>Organiser:</strong> ${d.organiser} | <strong>Venue:</strong> ${d.venue}</p>
-                    <p><strong>Date:</strong> ${d.date} | <strong>Status:</strong> ${d.status}</p>
-                </div>`;
-            } else {
-                resArea.innerHTML = '<p style="color:red;">এই ID-তে কোনো ইভেন্ট পাওয়া যায়নি!</p>';
-            }
-        } catch (err) {
-            resArea.innerHTML = '<p style="color:red;">Error: ' + err.message + '</p>';
-        }
-    }
-
-    // Load Live Events
-    async function loadLiveEvents() {
-        try {
-            const res = await fetch(`${DB_URL}/events.json`);
-            const eventsData = await res.json();
-            const ongoing = document.getElementById('ongoingList');
-            const recent = document.getElementById('recentList');
-            const upcoming = document.getElementById('upcomingList');
-            ongoing.innerHTML = ''; recent.innerHTML = ''; upcoming.innerHTML = '';
-
-            if (!eventsData) {
-                ongoing.innerHTML = '<p>কোনো লাইভ ইভেন্ট পাওয়া যায়নি।</p>';
-                return;
-            }
-
-            Object.values(eventsData).forEach(ev => {
-                const div = document.createElement('div');
-                div.className = 'event-item';
-                div.innerHTML = `<strong>${ev.sportsName}</strong> (ID: ${ev.sportsId}) - ${ev.eventName} [${ev.section}]`;
-                div.onclick = () => {
-                    document.getElementById('modalEventName').innerText = `${ev.sportsName} - ${ev.eventName}`;
-                    document.getElementById('modalSection').innerText = ev.section;
-                    const tbody = document.getElementById('modalCompetitorsBody');
-                    tbody.innerHTML = '';
-                    const comps = ev.competitors ? Object.values(ev.competitors) : [];
-                    comps.sort((a, b) => (a.rank || 99) - (b.rank || 99));
-                    comps.forEach(c => {
-                        let rankBadge = c.rank == 1 ? '👑 1st' : c.rank == 2 ? '👑 2nd' : c.rank == 3 ? '👑 3rd' : '-';
-                        let rowClass = c.rank ? `rank-${c.rank}` : '';
-                        tbody.innerHTML += `<tr class="${rowClass}"><td>${rankBadge}</td><td>${c.name}</td><td>${c.school}</td></tr>`;
-                    });
-                    openModal('eventModal');
-                };
-                if (ev.type === 'ongoing') ongoing.appendChild(div);
-                else if (ev.type === 'recent') recent.appendChild(div);
-                else upcoming.appendChild(div);
-            });
-        } catch (err) {
-            document.getElementById('ongoingList').innerHTML = '<p>ইভেন্ট লোড করা যায়নি।</p>';
-        }
-    }
-
-    loadLiveEvents();
+  document.getElementById('bivagFilter').addEventListener('change', function() {
+    renderTable(this.value);
+  });
+});
 </script>
 </body>
 </html>
