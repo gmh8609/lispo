@@ -326,12 +326,17 @@ document.addEventListener("DOMContentLoaded", async function() {
   });
 
   // টুর্নামেন্ট ও সমস্ত ডেটা স্থায়ীভাবে ডিলিট করা
+    // শুধুমাত্র Delete Sports & All Data বাটনে Admin Password সুরক্ষা
   document.getElementById('deleteAllSportsBtn').addEventListener('click', async function() {
     const warn1 = confirm("⚠️ সতর্কতা: আপনি কি নিশ্চিত যে আপনি এই টুর্নামেন্ট (" + sportsId + ") এবং এর সমস্ত প্রতিযোগী ও ফলাফল স্থায়ীভাবে ডিলিট করতে চান?");
     if (!warn1) return;
 
-    const typed = prompt("স্থায়ীভাবে ডিলিট করতে নিচের বক্সে বড় হাতের অক্ষরে DELETE লিখুন:");
-    if (typed !== "DELETE") return alert("ডিলিট বাতিল করা হয়েছে।");
+    const requiredPass = (currentSportInfo && currentSportInfo.adminPass) ? currentSportInfo.adminPass : "";
+    const enteredPass = prompt("🔐 স্থায়ীভাবে ডিলিট করতে এই টুর্নামেন্টের Admin Password লিখুন:");
+    if (enteredPass === null) return;
+    if (enteredPass !== requiredPass) {
+      return alert("❌ ভুল Admin Password! ডিলিট বাতিল করা হয়েছে।");
+    }
 
     this.innerText = "ডিলিট হচ্ছে...";
     this.disabled = true;
@@ -341,7 +346,6 @@ document.addEventListener("DOMContentLoaded", async function() {
       await fetch(DB_URL + "/pending_entries/" + sportsId + ".json", { method: 'DELETE' });
       await fetch(DB_URL + "/sports_requests/" + sportsId + ".json", { method: 'DELETE' });
 
-      // লাইভ ইভেন্ট লিস্ট থেকেও এই টুর্নামেন্টের ইভেন্ট মুছে ফেলা
       const evRes = await fetch(DB_URL + "/events.json");
       const evAll = await evRes.json();
       if (evAll) {
@@ -361,6 +365,7 @@ document.addEventListener("DOMContentLoaded", async function() {
       this.disabled = false;
     }
   });
+
 });
 </script>
 </body>
