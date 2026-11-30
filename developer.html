@@ -166,19 +166,27 @@ th{background:#f5f7fa;color:#1a237e;font-weight:bold}
 </div>
 <script>
 document.addEventListener("DOMContentLoaded", function() {
-    const DEV_SECRET_PASS = "gmhnk@123#"; // আপনার পছন্দমতো পাসওয়ার্ড এখানে সেট করুন
-
-  if (sessionStorage.getItem('lispoDevLoggedIn') === 'true') {
-    document.getElementById('devAuthGate').style.display = 'none';
-  }
+      const DEV_SECRET_PASS = "gmhnk@123#";
 
   document.getElementById('devUnlockBtn').addEventListener('click', function() {
     const entered = document.getElementById('devPassInput').value;
     if (entered === DEV_SECRET_PASS) {
-      sessionStorage.setItem('lispoDevLoggedIn', 'true');
       document.getElementById('devAuthGate').style.display = 'none';
     } else {
       alert("❌ ভুল পাসওয়ার্ড! আবার চেষ্টা করুন।");
+    }
+  });
+
+  // পেজ থেকে বের হলে বা ট্যাব মিনিমাইজ/বন্ধ করলে অটোমেটিক লগআউট হয়ে যাবে
+  window.addEventListener('pagehide', function() {
+    document.getElementById('devPassInput').value = '';
+    document.getElementById('devAuthGate').style.display = 'flex';
+  });
+
+  document.addEventListener('visibilitychange', function() {
+    if (document.visibilityState === 'hidden') {
+      document.getElementById('devPassInput').value = '';
+      document.getElementById('devAuthGate').style.display = 'flex';
     }
   });
 
