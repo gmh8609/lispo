@@ -193,7 +193,25 @@ body.print-sheet-mode .screen-only-title{display:none!important}
 <button class="btn-primary" id="saveEditBtn">Submit</button>
 </div>
 </div>
-<div id="showTeams" class="section"><h3>সকল বিদ্যালয় / ক্লাব / সংস্থার নাম</h3><ul id="teamsList" style="font-size:15px;line-height:2"></ul></div>
+<div id="showTeams" class="section">
+  <h3>🏆 বিদ্যালয় / ক্লাব / সংস্থার পদক তালিকা (Rank অনুযায়ী)</h3>
+  <div style="overflow-x:auto;">
+    <table class="official-table" style="min-width:520px;text-align:center;">
+      <thead>
+        <tr>
+          <th style="width:65px;">Rank</th>
+          <th style="text-align:left;">বিদ্যালয় / ক্লাব / সংস্থার নাম</th>
+          <th style="width:65px;">🥇 1st</th>
+          <th style="width:65px;">🥈 2nd</th>
+          <th style="width:65px;">🥉 3rd</th>
+          <th style="width:75px;">Total</th>
+        </tr>
+      </thead>
+      <tbody id="teamsTableBody"></tbody>
+    </table>
+  </div>
+</div>
+
     <!-- 4. Show Competitors -->
     <div id="showCompetitors" class="section">
         <h3>প্রতিযোগীদের তালিকা</h3>
@@ -384,12 +402,59 @@ if(data){Object.keys(data).forEach(key=>{const item={key,...data[key]};allEntrie
 statusEl.innerText="✅ ডাটাবেস সংযুক্ত";statusEl.style.color="#2e7d32";
 document.getElementById('dashTeamCount').innerText=teams.size;
 document.getElementById('dashCompCount').innerText=allEntries.length;
-const teamsList=document.getElementById('teamsList');const teamSelect=document.getElementById('teamFilterSelect');const cur=teamSelect.value;
-teamsList.innerHTML=teams.size===0?'<li>কোনো দল পাওয়া যায়নি।</li>':'';
-teamSelect.innerHTML='<option value="">-- বিদ্যালয়/ক্লাব নির্বাচন করুন --</option>';
-teams.forEach(t=>{teamsList.innerHTML+=`<li>🏫 <strong>${t}</strong></li>`;teamSelect.innerHTML+=`<option value="${t}" ${t===cur?'selected':''}>${t}</option>`});
+  
+const teamsBody = document.getElementById('teamsTableBody');
+const teamSelect = document.getElementById('teamFilterSelect');
+const cur = teamSelect.value;
+
+teamSelect.innerHTML = '<option value="">-- বিদ্যালয়/ক্লাব নির্বাচন করুন --</option>';
+teams.forEach(t => {
+  teamSelect.innerHTML += `<option value="${t}" ${t === cur ? 'selected' : ''}>${t}</option>`;
+});
+
+if (teams.size === 0) {
+  teamsBody.innerHTML = '<tr><td colspan="6" style="text-align:center;">এখনো কোনো দল পাওয়া যায়নি।</td></tr>';
+} else {
+  let teamStats = new Array();
+  teams.forEach(t => {
+    let c1 = 0, c2 = 0, c3 = 0;
+    allEntries.forEach(e => {
+      if (e.school === t) {
+        if (e.rank == "1") c1++;
+        else if (e.rank == "2") c2++;
+        else if (e.rank == "3") c3++;
+      }
+    });
+    teamStats.push({ school: t, first: c1, second: c2, third: c3, total: (c1 + c2 + c3) });
+  });
+
+  // Total অনুযায়ী সর্ট (সমান হলে 1st, তারপর 2nd, তারপর 3rd দেখাবে)
+  teamStats.sort((a, b) => {
+    if (b.total !== a.total) return b.total - a.total;
+    if (b.first !== a.first) return b.first - a.first;
+    if (b.second !== a.second) return b.second - a.second;
+    return b.third - a.third;
+  });
+
+  teamsBody.innerHTML = '';
+  teamStats.forEach((st, idx) => {
+    const rankBadge = idx === 0 ? '🏆 1st' : idx === 1 ? '🥈 2nd' : idx === 2 ? '🥉 3rd' : (idx + 1);
+    const rowBg = idx === 0 ? 'background:#fffde7;' : '';
+    teamsBody.innerHTML += `<tr style="${rowBg}">
+      <td style="text-align:center;font-weight:bold;">${rankBadge}</td>
+      <td style="text-align:left;"><strong>🏫 ${st.school}</strong></td>
+      <td style="text-align:center;font-weight:bold;color:#b8860b;">${st.first}</td>
+      <td style="text-align:center;font-weight:bold;color:#424242;">${st.second}</td>
+      <td style="text-align:center;font-weight:bold;color:#bf360c;">${st.third}</td>
+      <td style="text-align:center;font-weight:bold;background:#e8f5e9;color:#1b5e20;">${st.total}</td>
+    </tr>`;
+  });
+}
+
 }catch(err){statusEl.innerText="❌ ডাটাবেস সংযোগ ব্যর্থ: "+err.message;statusEl.style.color="#d32f2f"}
 }
+
+  
 document.getElementById('teamFilterSelect').addEventListener('change', function() {
   const selectedTeam = this.value;
   const tbody = document.getElementById('teamCompetitorsBody');
