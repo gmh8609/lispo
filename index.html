@@ -3,28 +3,31 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>LiSpo - Live Sports Portal</title>
+<title>LiSpo - Live Sports Management & Results</title>
 <style>
 body{font-family:sans-serif;margin:0;background:#f0f4f8;color:#222}
 .navbar{background:linear-gradient(135deg,#1b5e20,#2e7d32);color:#fff;padding:15px 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;box-shadow:0 2px 6px rgba(0,0,0,0.15)}
 .navbar h1{margin:0;font-size:24px;letter-spacing:1px}
 .navbar span{font-size:13px;opacity:0.9}
 .dev-link{background:rgba(255,255,255,0.2);color:#fff;text-decoration:none;padding:7px 12px;border-radius:4px;font-size:13px;font-weight:bold}
-.main-wrap{max-width:1050px;margin:20px auto;padding:0 15px;display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:20px}
+.main-wrap{max-width:1100px;margin:20px auto;padding:0 15px;display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px}
 .card{background:#fff;padding:20px;border-radius:8px;box-shadow:0 2px 10px rgba(0,0,0,0.08)}
 .card h2{margin-top:0;color:#1b5e20;font-size:19px;border-bottom:2px solid #e8f5e9;padding-bottom:8px}
-.tab-group{display:flex;gap:6px;margin-bottom:15px}
-.tab-btn{flex:1;padding:9px;border:1px solid #2e7d32;background:#fff;color:#2e7d32;font-weight:bold;border-radius:4px;cursor:pointer;font-size:13px}
-.tab-btn.active{background:#2e7d32;color:#fff}
+.menu-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:18px}
+.menu-btn{padding:10px 8px;border:1.5px solid #1b5e20;background:#fff;color:#1b5e20;font-weight:bold;border-radius:5px;cursor:pointer;font-size:13px;text-align:center;transition:0.2s}
+.menu-btn.active{background:#1b5e20;color:#fff}
+.panel-box{display:none}
+.panel-box.active{display:block}
 .form-group{margin-bottom:12px}
 .form-group label{display:block;font-size:13px;font-weight:bold;margin-bottom:4px;color:#444}
 .form-group input{width:100%;padding:10px;border:1px solid #ccc;border-radius:4px;box-sizing:border-box;font-size:14px}
-.btn-submit{width:100%;background:#2e7d32;color:#fff;border:none;padding:11px;border-radius:4px;font-size:15px;font-weight:bold;cursor:pointer}
-.btn-admin{width:100%;background:#1565c0;color:#fff;border:none;padding:11px;border-radius:4px;font-size:15px;font-weight:bold;cursor:pointer}
+.btn-action{width:100%;background:#2e7d32;color:#fff;border:none;padding:11px;border-radius:4px;font-size:15px;font-weight:bold;cursor:pointer}
+.btn-blue{width:100%;background:#1565c0;color:#fff;border:none;padding:11px;border-radius:4px;font-size:15px;font-weight:bold;cursor:pointer}
 .result-item{border:1px solid #e0e0e0;border-left:4px solid #2e7d32;padding:12px;border-radius:6px;margin-bottom:12px;background:#fafafa}
 .result-item h4{margin:0 0 5px;color:#1b5e20;font-size:16px}
 .result-meta{font-size:12px;color:#666;margin-bottom:8px}
 .winner-list{margin:0;padding-left:18px;font-size:13.5px;line-height:1.7}
+.info-card{background:#f1f8e9;border:1px solid #c5e1a5;padding:12px;border-radius:6px;margin-top:12px;font-size:14px;line-height:1.6}
 </style>
 </head>
 <body>
@@ -34,10 +37,11 @@ body{font-family:sans-serif;margin:0;background:#f0f4f8;color:#222}
     <h1>🏆 LiSpo</h1>
     <span>Live Sports Management & Results Portal</span>
   </div>
-  <a href="developer.html" class="dev-link">⚙️ Organiser / Developer</a>
+  <a href="developer.html" class="dev-link">⚙️ Developer Panel</a>
 </div>
 
 <div class="main-wrap">
+  <!-- বাম পাশ: লাইভ ও সাম্প্রতিক ফলাফল -->
   <div class="card">
     <h2>🔴 Live & Recent Results</h2>
     <div id="liveResultsContainer">
@@ -45,150 +49,96 @@ body{font-family:sans-serif;margin:0;background:#f0f4f8;color:#222}
     </div>
   </div>
   <div class="card">
-    <div class="tab-group">
-      <button class="tab-btn active" id="btnUserLoginTab">User Login</button>
-      <button class="tab-btn" id="btnUserRegTab">Register</button>
-      <button class="tab-btn" id="btnAdminTab" style="border-color:#1565c0;color:#1565c0;">Admin Login</button>
+    <div class="menu-grid">
+      <button type="button" class="menu-btn active" data-panel="panelAdminLogin">🛡️ Admin / Host Login</button>
+      <button type="button" class="menu-btn" data-panel="panelHostNew">➕ Host New Sports</button>
+      <button type="button" class="menu-btn" data-panel="panelRegStatus">📋 Register Status</button>
+      <button type="button" class="menu-btn" data-panel="panelSearchSports">🔍 Search Sports ID</button>
     </div>
 
-    <div id="userLoginBox">
-      <h2>👤 User Sign In</h2>
-      <div class="form-group">
-        <label>মোবাইল নম্বর (Mobile Number):</label>
-        <input type="number" id="loginMobile" placeholder="আপনার মোবাইল নম্বর দিন">
-      </div>
-      <div class="form-group">
-        <label>পাসওয়ার্ড (Password):</label>
-        <input type="password" id="loginPass" placeholder="পাসওয়ার্ড দিন">
-      </div>
-      <button class="btn-submit" id="userLoginBtn">Sign In</button>
-            <div style="text-align:center;margin:12px 0;color:#666;font-size:13px;">অথবা</div>
-      <button type="button" id="googleSignInBtn" style="width:100%;background:#ffffff;color:#333;border:1.5px solid #ccc;padding:10px;border-radius:4px;font-size:14px;font-weight:bold;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;">
-        <img src="https://gstatic.com" width="18" height="18" alt="Google">
-        Sign In with Google
-      </button>
-
-    </div>
-
-    <div id="userRegBox" style="display:none;">
-      <h2>📝 New User Register</h2>
-      <div class="form-group">
-        <label>পূর্ণ নাম (Full Name):</label>
-        <input type="text" id="regName" placeholder="আপনার নাম লিখুন">
-      </div>
-      <div class="form-group">
-        <label>মোবাইল নম্বর (Mobile Number):</label>
-        <input type="number" id="regMobile" placeholder="১০ সংখ্যার মোবাইল নম্বর">
-      </div>
-      <div class="form-group">
-        <label>পাসওয়ার্ড (Password):</label>
-        <input type="password" id="regPass" placeholder="নতুন পাসওয়ার্ড দিন">
-      </div>
-      <button class="btn-submit" id="userRegBtn">Create Account</button>
-    </div>
-
-    <div id="adminLoginBox" style="display:none;">
-      <h2 style="color:#1565c0;">🛡️ Tournament Admin Login</h2>
+    <!-- ১. Admin / Host Login -->
+    <div id="panelAdminLogin" class="panel-box active">
+      <h2 style="color:#1565c0;">🛡️ Admin / Host Login</h2>
       <div class="form-group">
         <label>Sports ID বা মোবাইল নম্বর:</label>
         <input type="text" id="adminIdInput" placeholder="যেমন: LISPO6539">
       </div>
       <div class="form-group">
         <label>Admin Password:</label>
-        <input type="password" id="adminPassInput" placeholder="অ্যাডমিন পাসওয়ার্ড দিন">
+        <input type="password" id="adminPassInput" placeholder="পাসওয়ার্ড দিন">
       </div>
-      <button class="btn-admin" id="adminLoginBtn">Login to Dashboard</button>
+      <button type="button" class="btn-blue" id="adminLoginBtn">Login to Dashboard</button>
+    </div>
+
+    <!-- ২. Host New Sports -->
+    <div id="panelHostNew" class="panel-box">
+      <h2>➕ Host New Sports</h2>
+      <div class="form-group">
+        <label>টুর্নামেন্টের নাম (Sports Title):</label>
+        <input type="text" id="hostTitle" placeholder="যেমন: বার্ষিক ক্রীড়া প্রতিযোগিতা ২০২৬">
+      </div>
+      <div class="form-group">
+        <label>আয়োজক সংস্থা / ক্লাব (Organised By):</label>
+        <input type="text" id="hostOrganiser" placeholder="ক্লাব বা বিদ্যালয়ের নাম">
+      </div>
+      <div class="form-group">
+        <label>স্থান (Venue):</label>
+        <input type="text" id="hostVenue" placeholder="খেলার মাঠের নাম">
+      </div>
+      <div class="form-group">
+        <label>তারিখ (Date):</label>
+        <input type="date" id="hostDate">
+      </div>
+      <div class="form-group">
+        <label>হোস্টের মোবাইল নম্বর (Mobile Number):</label>
+        <input type="number" id="hostMobile" placeholder="১০ সংখ্যার মোবাইল নম্বর">
+      </div>
+      <div class="form-group">
+        <label>নতুন Admin Password তৈরি করুন:</label>
+        <input type="password" id="hostPass" placeholder="লগইন করার জন্য পাসওয়ার্ড দিন">
+      </div>
+      <button type="button" class="btn-action" id="hostSubmitBtn">Submit Request</button>
+      <div id="hostSuccessOutput"></div>
+    </div>
+
+    <!-- ৩. New Sports Register Status -->
+    <div id="panelRegStatus" class="panel-box">
+      <h2>📋 New Sports Register Status</h2>
+      <div class="form-group">
+        <label>মোবাইল নম্বর অথবা Sports ID লিখুন:</label>
+        <input type="text" id="statusSearchInput" placeholder="যেমন: 9876543210 বা LISPO6539">
+      </div>
+      <button type="button" class="btn-blue" id="checkStatusBtn">Check Status</button>
+      <div id="statusResultOutput"></div>
+    </div>
+
+    <!-- ৪. Search Sports With ID -->
+    <div id="panelSearchSports" class="panel-box">
+      <h2>🔍 Search Sports With ID</h2>
+      <div class="form-group">
+        <label>Sports ID লিখুন:</label>
+        <input type="text" id="searchSportsIdInput" placeholder="যেমন: LISPO6539">
+      </div>
+      <button type="button" class="btn-action" id="searchSportsBtn">Search Tournament</button>
+      <div id="searchSportsOutput"></div>
     </div>
   </div>
 </div>
 <script>
 document.addEventListener("DOMContentLoaded", function() {
-  const DB_URL = "https://lispo-us-default-rtdb.firebaseio.com";
+  const DB_URL = "https://firebaseio.com";
 
-  const btnLogin = document.getElementById('btnUserLoginTab');
-  const btnReg = document.getElementById('btnUserRegTab');
-  const btnAdmin = document.getElementById('btnAdminTab');
-
-  function resetTabs() {
-    document.getElementById('userLoginBox').style.display = 'none';
-    document.getElementById('userRegBox').style.display = 'none';
-    document.getElementById('adminLoginBox').style.display = 'none';
-    btnLogin.classList.remove('active');
-    btnReg.classList.remove('active');
-    btnAdmin.style.background = '#fff';
-    btnAdmin.style.color = '#1565c0';
-  }
-
-  btnLogin.addEventListener('click', function() {
-    resetTabs();
-    document.getElementById('userLoginBox').style.display = 'block';
-    this.classList.add('active');
+  // ট্যাব পরিবর্তন করার লজিক
+  document.querySelectorAll('.menu-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+      document.querySelectorAll('.menu-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.panel-box').forEach(p => p.classList.remove('active'));
+      this.classList.add('active');
+      document.getElementById(this.getAttribute('data-panel')).classList.add('active');
+    });
   });
 
-  btnReg.addEventListener('click', function() {
-    resetTabs();
-    document.getElementById('userRegBox').style.display = 'block';
-    this.classList.add('active');
-  });
-
-  btnAdmin.addEventListener('click', function() {
-    resetTabs();
-    document.getElementById('adminLoginBox').style.display = 'block';
-    this.style.background = '#1565c0';
-    this.style.color = '#fff';
-  });
-
-  document.getElementById('userRegBtn').addEventListener('click', async function() {
-    const name = document.getElementById('regName').value.trim();
-    const mobile = document.getElementById('regMobile').value.trim();
-    const pass = document.getElementById('regPass').value;
-
-    if (!name || !mobile || !pass) return alert("সবগুলো ঘর পূরণ করুন!");
-    this.innerText = "অপেক্ষা করুন...";
-    this.disabled = true;
-
-    try {
-      const userObj = { name: name, mobile: mobile, pass: pass };
-      await fetch(DB_URL + "/users/" + mobile + ".json", {
-        method: 'PUT',
-        body: JSON.stringify(userObj)
-      });
-      localStorage.setItem('lispoUser', JSON.stringify(userObj));
-      alert("অ্যাকাউন্ট তৈরি সফল হয়েছে!");
-      window.location.href = 'mainpage.html';
-    } catch (e) {
-      alert("সমস্যা হয়েছে: " + e.message);
-    } finally {
-      this.innerText = "Create Account";
-      this.disabled = false;
-    }
-  });
-
-  document.getElementById('userLoginBtn').addEventListener('click', async function() {
-    const mobile = document.getElementById('loginMobile').value.trim();
-    const pass = document.getElementById('loginPass').value;
-
-    if (!mobile || !pass) return alert("মোবাইল নম্বর ও পাসওয়ার্ড দিন!");
-    this.innerText = "চেক করা হচ্ছে...";
-    this.disabled = true;
-
-    try {
-      const res = await fetch(DB_URL + "/users/" + mobile + ".json");
-      const data = await res.json();
-      if (data && data.pass === pass) {
-        localStorage.setItem('lispoUser', JSON.stringify(data));
-        window.location.href = 'mainpage.html';
-      } else {
-        alert("ভুল মোবাইল নম্বর বা পাসওয়ার্ড!");
-      }
-    } catch (e) {
-      alert("লগইন এরর: " + e.message);
-    } finally {
-      this.innerText = "Sign In";
-      this.disabled = false;
-    }
-  });
-
+  // ১. Admin / Host Login
   document.getElementById('adminLoginBtn').addEventListener('click', async function() {
     const idInput = document.getElementById('adminIdInput').value.trim();
     const passInput = document.getElementById('adminPassInput').value;
@@ -212,7 +162,7 @@ document.addEventListener("DOMContentLoaded", function() {
 
       if (found) {
         if (found.status && found.status !== 'Approved') {
-          alert("আপনার টুর্নামেন্টটি এখনো Developer দ্বারা অনুমোদিত (Approved) হয়নি!");
+          alert("আপনার টুর্নামেন্টটি এখনো অনুমোদিত (Approved) হয়নি! অনুগ্রহ করে Register Status চেক করুন।");
         } else {
           localStorage.setItem('lispoAdmin', JSON.stringify(found));
           window.location.href = 'admin.html';
@@ -228,6 +178,151 @@ document.addEventListener("DOMContentLoaded", function() {
     }
   });
 
+  // ২. Host New Sports আবেদন জমা দেওয়া
+  document.getElementById('hostSubmitBtn').addEventListener('click', async function() {
+    const title = document.getElementById('hostTitle').value.trim();
+    const organiser = document.getElementById('hostOrganiser').value.trim();
+    const venue = document.getElementById('hostVenue').value.trim();
+    const date = document.getElementById('hostDate').value;
+    const mobile = document.getElementById('hostMobile').value.trim();
+    const adminPass = document.getElementById('hostPass').value;
+
+    if (!title || !organiser || !venue || !date || !mobile || !adminPass) {
+      return alert("অনুগ্রহ করে সবগুলো ঘর পূরণ করুন!");
+    }
+
+    this.innerText = "আবেদন জমা হচ্ছে...";
+    this.disabled = true;
+
+    const newSportsId = "LISPO" + Math.floor(1000 + Math.random() * 9000);
+    const reqObj = {
+      sportsId: newSportsId,
+      title: title,
+      organiser: organiser,
+      venue: venue,
+      date: date,
+      mobile: mobile,
+      adminPass: adminPass,
+      status: "Pending"
+    };
+
+    try {
+      await fetch(DB_URL + "/sports_requests/" + newSportsId + ".json", {
+        method: 'PUT',
+        body: JSON.stringify(reqObj)
+      });
+
+      document.getElementById('hostSuccessOutput').innerHTML =
+        '<div class="info-card">✅ <strong>আবেদন সফলভাবে জমা হয়েছে!</strong><br>' +
+        'আপনার Sports ID: <strong style="color:#1565c0;font-size:16px;">' + newSportsId + '</strong><br>' +
+        'বর্তমান অবস্থা: <strong style="color:#e65100;">Pending (Developer অনুমোদনের অপেক্ষায়)</strong></div>';
+
+      document.getElementById('hostTitle').value = '';
+      document.getElementById('hostOrganiser').value = '';
+      document.getElementById('hostVenue').value = '';
+      document.getElementById('hostDate').value = '';
+      document.getElementById('hostMobile').value = '';
+      document.getElementById('hostPass').value = '';
+    } catch (e) {
+      alert("সমস্যা হয়েছে: " + e.message);
+    } finally {
+      this.innerText = "Submit Request";
+      this.disabled = false;
+    }
+  });
+
+  // ৩. New Sports Register Status চেক করা
+  document.getElementById('checkStatusBtn').addEventListener('click', async function() {
+    const query = document.getElementById('statusSearchInput').value.trim();
+    const out = document.getElementById('statusResultOutput');
+    if (!query) return alert("মোবাইল নম্বর অথবা Sports ID দিন!");
+
+    out.innerHTML = '<p style="font-size:13px;color:#666;">খোঁজা হচ্ছে...</p>';
+    try {
+      const res = await fetch(DB_URL + "/sports_requests.json");
+      const all = await res.json();
+      let matches = new Array();
+
+      if (all) {
+        Object.values(all).forEach(d => {
+          if (d.sportsId === query || d.mobile === query) {
+            matches.push(d);
+          }
+        });
+      }
+
+      if (matches.length === 0) {
+        out.innerHTML = '<div class="info-card" style="background:#ffebee;border-color:#ef9a9a;color:#c62828;">কোনো আবেদন পাওয়া যায়নি!</div>';
+        return;
+      }
+
+      out.innerHTML = '';
+      matches.forEach(m => {
+        const stColor = m.status === 'Approved' ? '#2e7d32' : '#e65100';
+        out.innerHTML += '<div class="info-card">' +
+          '<strong>🏆 ' + m.title + '</strong><br>' +
+          'Sports ID: <strong>' + m.sportsId + '</strong><br>' +
+          'আয়োজক: ' + m.organiser + '<br>' +
+          'Status: <strong style="color:' + stColor + ';font-size:15px;">' + (m.status || 'Pending') + '</strong>' +
+          '</div>';
+      });
+    } catch (e) {
+      out.innerHTML = '<p style="color:red;">এরর: ' + e.message + '</p>';
+    }
+  });
+
+  // ৪. Search Sports With ID
+  document.getElementById('searchSportsBtn').addEventListener('click', async function() {
+    const sId = document.getElementById('searchSportsIdInput').value.trim().toUpperCase();
+    const out = document.getElementById('searchSportsOutput');
+    if (!sId) return alert("Sports ID লিখুন!");
+
+    out.innerHTML = '<p style="font-size:13px;color:#666;">তথ্য খোঁজা হচ্ছে...</p>';
+    try {
+      const reqRes = await fetch(DB_URL + "/sports_requests/" + sId + ".json");
+      const info = await reqRes.json();
+
+      if (!info) {
+        out.innerHTML = '<div class="info-card" style="background:#ffebee;border-color:#ef9a9a;color:#c62828;">এই Sports ID-তে কোনো টুর্নামেন্ট পাওয়া যায়নি।</div>';
+        return;
+      }
+
+      const evRes = await fetch(DB_URL + "/events.json");
+      const evAll = await evRes.json();
+      let evHtml = '';
+
+      if (evAll) {
+        Object.values(evAll).forEach(ev => {
+          if (ev.sportsId === sId) {
+            const comps = ev.competitors || new Array();
+            const winners = comps.filter(c => c.rank == 1 || c.rank == 2 || c.rank == 3);
+            winners.sort((a, b) => a.rank - b.rank);
+            let wList = '';
+            winners.forEach(w => {
+              const m = w.rank == 1 ? '🥇 1st' : w.rank == 2 ? '🥈 2nd' : '🥉 3rd';
+              wList += '<li><strong>' + m + ':</strong> ' + w.name + ' (' + w.school + ')</li>';
+            });
+            evHtml += '<div style="margin-top:8px;padding-top:8px;border-top:1px dashed #ccc;">' +
+              '<strong>📌 ' + ev.eventName + ' (' + ev.section + ')</strong>' +
+              (wList ? '<ul style="margin:4px 0;padding-left:18px;font-size:13px;">' + wList + '</ul>' : '<br><small style="color:#666;">ফলাফল এখনো প্রকাশিত হয়নি</small>') +
+              '</div>';
+          }
+        });
+      }
+
+      out.innerHTML = '<div class="info-card">' +
+        '<h3 style="margin:0 0 5px;color:#1b5e20;">🏆 ' + info.title + '</h3>' +
+        '<div><strong>Organised By:</strong> ' + info.organiser + '</div>' +
+        '<div><strong>Venue:</strong> ' + info.venue + ' | <strong>Date:</strong> ' + info.date + '</div>' +
+        '<div><strong>Status:</strong> ' + info.status + '</div>' +
+        evHtml +
+        '</div>';
+    } catch (e) {
+      out.innerHTML = '<p style="color:red;">এরর: ' + e.message + '</p>';
+    }
+  });
+
+  // ৫. Live & Recent Results (প্রতি ১০ সেকেন্ডে অটো-আপডেট)
   async function loadLiveResults() {
     const container = document.getElementById('liveResultsContainer');
     try {
@@ -272,36 +367,5 @@ document.addEventListener("DOMContentLoaded", function() {
   setInterval(loadLiveResults, 10000);
 });
 </script>
-  <script type="module">
-  import { initializeApp } from "https://gstatic.com";
-  import { getAuth, GoogleAuthProvider, signInWithPopup } from "https://gstatic.com";
-
-  const firebaseConfig = {
-    apiKey: "AIzaSyCwqyj3qm0Lr05PD-Cb-_uDuguQ1vs16c",
-    authDomain: "://firebaseapp.com",
-    projectId: "lispo-us"
-  };
-
-  const app = initializeApp(firebaseConfig);
-  const auth = getAuth(app);
-  const provider = new GoogleAuthProvider();
-
-  document.getElementById('googleSignInBtn').addEventListener('click', async function() {
-    try {
-      const result = await signInWithPopup(auth, provider);
-      const user = result.user;
-      const userObj = {
-        name: user.displayName || "User",
-        email: user.email,
-        mobile: user.uid.substring(0, 10)
-      };
-      localStorage.setItem('lispoUser', JSON.stringify(userObj));
-      window.location.href = 'mainpage.html';
-    } catch (error) {
-      alert("Google Sign-In সমস্যা: " + error.message);
-    }
-  });
-</script>
-
 </body>
 </html>
