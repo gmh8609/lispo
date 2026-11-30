@@ -55,8 +55,9 @@ th{background:#f5f7fa;color:#1a237e;font-weight:bold}
 
 <div class="container">
   <div class="tab-bar">
-    <button type="button" class="tab-btn active" data-target="panelRequests">📋 Sports Requests (<span id="reqCount">0</span>)</button>
     <button type="button" class="tab-btn" data-target="panelOngoing">🏆 Ongoing Sports (<span id="ongoingCount">0</span>)</button>
+    <button type="button" class="tab-btn" data-target="panelDeleteReqs" style="border-color:#c62828;color:#c62828;">🗑️ Delete Requests (<span id="delReqCount">0</span>)</button>
+    <button type="button" class="tab-btn active" data-target="panelRequests">📋 Sports Requests (<span id="reqCount">0</span>)</button>
     <button type="button" class="tab-btn" data-target="panelQueries">💬 Complaints & Queries (<span id="queryCount">0</span>)</button>
     <button type="button" id="refreshAllBtn" class="btn-refresh">🔄 Refresh</button>
   </div>
@@ -99,6 +100,26 @@ th{background:#f5f7fa;color:#1a237e;font-weight:bold}
           </tr>
         </thead>
         <tbody id="ongoingTableBody">
+          <tr><td colspan="5" style="text-align:center;">লোড হচ্ছে...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+    <div id="panelDeleteReqs" class="panel">
+    <h3 style="color:#c62828;">🗑️ টুর্নামেন্ট ডিলিট করার অনুরোধসমূহ</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Sports ID</th>
+            <th>Sports Name & Organiser</th>
+            <th>Request Time</th>
+            <th>Status</th>
+            <th style="width:150px;">Action</th>
+          </tr>
+        </thead>
+        <tbody id="deleteReqsTableBody">
           <tr><td colspan="5" style="text-align:center;">লোড হচ্ছে...</td></tr>
         </tbody>
       </table>
@@ -324,6 +345,64 @@ document.addEventListener("DOMContentLoaded", function() {
   });
 
   document.getElementById('refreshAllBtn').addEventListener('click', loadAllDeveloperData);
+
+    async function loadDeleteRequests() {
+    const delBody = document.getElementById('deleteReqsTableBody');
+    try {
+      const res = await fetch(DB_URL + "/delete_requests.json?t=" + Date.now());
+      const data = await res.json();
+      delBody.innerHTML = '';
+
+      if (!data) {
+        delBody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#666;">কোনো ডিলিট অনুরোধ নেই।</td></tr>';
+        document.getElementById('delReqCount').innerText = '0';
+        return;
+      }
+
+      const keys = Object.keys(data);
+      document.getElementById('delReqCount').innerText = keys.length;
+
+      keys.forEach(sId => {
+        const req = data[sId];
+        const isApp = req.status === 'Approved';
+        const stBadge = isApp
+          ? '<span class="badge-approved">Approved</span>'
+          : '<span class="badge-pending">Pending</span>';
+
+        const tr = document.createElement('tr');
+        tr.innerHTML =
+          '<td><strong>' + sId + '</strong></td>' +
+          '<td><strong>' + (req.title || '') + '</strong><br><small>' + (req.organiser || '') + '</small></td>' +
+          '<td>' + (req.requestedAt || '') + '</td>' +
+          '<td>' + stBadge + '</td>' +
+          '<td>' +
+            '<button type="button" class="btn-approve app-del-btn">✅ Approve Delete</button>' +
+            '<button type="button" class="btn-decline rej-del-btn">❌ Reject</button>' +
+          '</td>';
+
+        // Approve করলে mainpage.html-এ লাল Delete বাটনটি চালু হয়ে যাবে
+        tr.querySelector('.app-del-btn').addEventListener('click', async function() {
+          await fetch(DB_URL + "/delete_requests/" + sId + ".json", {
+            method: 'PATCH',
+            body: JSON.stringify({ status: 'Approved' })
+          });
+          alert("✅ অনুমোদিত হয়েছে! এখন Admin তাঁর পেজ থেকে ডেটা ডিলিট করতে পারবেন।");
+          loadDeleteRequests();
+        });
+
+        tr.querySelector('.rej-del-btn').addEventListener('click', async function() {
+          if (!confirm("এই ডিলিট অনুরোধটি বাতিল করতে চান?")) return;
+          await fetch(DB_URL + "/delete_requests/" + sId + ".json", { method: 'DELETE' });
+          loadDeleteRequests();
+        });
+
+        delBody.appendChild(tr);
+      });
+    } catch (e) {}
+  }
+
+  loadDeleteRequests();
+  document.getElementById('refreshAllBtn').addEventListener('click', loadDeleteRequests);
   loadAllDeveloperData();
 });
 </script>
