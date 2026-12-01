@@ -248,12 +248,13 @@ document.addEventListener("DOMContentLoaded", async function() {
     if (firstPlaceList.length === 0) return alert("ডাউনলোড করার মতো কোনো 1st স্থানাধিকারী নেই!");
 
     const orgName = (currentSportInfo && currentSportInfo.organiser) ? currentSportInfo.organiser.toUpperCase() : "";
-    let csv = "\uFEFFবিভাগ,প্রতিযোগিতার নাম,শিক্ষার্থীর নাম,পিতার নাম,জন্ম-তারিখ (YYYY-MM-DD),Student ID,Team Name (School + Organiser)\n";
+   
+        let csv = "\uFEFFবিভাগ,প্রতিযোগিতার নাম,শিক্ষার্থীর নাম,পিতার নাম,জন্ম-তারিখ (YYYY-MM-DD),Student ID,1st Level School (Permanent),Next Level Team (Organiser)\n";
     firstPlaceList.forEach(w => {
-      const origSch = (w.school || '').toUpperCase();
-      const combinedName = orgName ? (origSch + " (" + orgName + ")") : origSch;
-      csv += '"' + (w.section || '') + '","' + (w.eventName || '') + '","' + (w.name || '') + '","' + (w.fatherName || '') + '","' + (w.dob || '') + '","' + (w.studentId || '') + '","' + combinedName + '"\n';
+      const permSchool = (w.originalSchool || w.school || '').toUpperCase();
+      csv += '"' + (w.section || '') + '","' + (w.eventName || '') + '","' + (w.name || '') + '","' + (w.fatherName || '') + '","' + (w.dob || '') + '","' + (w.studentId || '') + '","' + permSchool + '","' + orgName + '"\n';
     });
+
 
     const blob = new Blob(new Array(csv), { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
@@ -292,12 +293,13 @@ document.addEventListener("DOMContentLoaded", async function() {
       for (let i = 0; i < firstPlaceList.length; i++) {
         const w = firstPlaceList.at(i);
         this.innerText = "পাঠানো হচ্ছে (" + (i + 1) + "/" + firstPlaceList.length + ")...";
-        const origSchool = (w.school || '').toUpperCase();
-        const combinedTeamName = senderOrg ? (origSchool + " (" + senderOrg + ")") : origSchool;
+        
+                const permanentSchool = (w.originalSchool || w.school || '').toUpperCase();
+        const nextTeamName = senderOrg ? senderOrg.toUpperCase() : permanentSchool;
 
         const nextEntry = {
-          school: combinedTeamName,
-          originalSchool: origSchool,
+          school: nextTeamName,
+          originalSchool: permanentSchool,
           organiser: senderOrg,
           hmName: w.hmName || '',
           hmPhone: w.hmPhone || '',
@@ -308,6 +310,7 @@ document.addEventListener("DOMContentLoaded", async function() {
           dob: w.dob || '',
           studentId: w.studentId || ''
         };
+
         const res = await fetch(DB_URL + "/entries/" + targetId + ".json", {
           method: 'POST',
           body: JSON.stringify(nextEntry)
