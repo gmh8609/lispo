@@ -49,7 +49,6 @@ th{background:#e8f5e9;color:#1b5e20;font-weight:bold;text-align:center}
 </div>
 
 <div class="container">
-  <!-- ১. মূল ফলাফল শিট -->
   <div class="result-card">
     <div class="header-box">
       <h1 id="resTitle">Annual Sports Meet</h1>
@@ -101,12 +100,11 @@ th{background:#e8f5e9;color:#1b5e20;font-weight:bold;text-align:center}
     </div>
   </div>
 
-  <!-- ২. পরবর্তী স্তরের জন্য ১ম স্থানাধিকারীদের ডেটা প্রস্তুতি ও ট্রান্সফার -->
   <div class="next-level-box no-print">
     <h3 style="margin-top:0;color:#0d47a1;">🚀 Next Level Qualification (১ম স্থানাধিকারীদের পরবর্তী স্তরে পাঠানো)</h3>
     <p style="font-size:14px;color:#333;margin-bottom:14px;">
       মোট ১ম স্থানাধিকারী (1st Position): <strong id="firstPlaceCount" style="color:#1b5e20;font-size:16px;">0 জন</strong>। 
-      এদের তথ্য ফর্মের ফরম্যাটে এক্সেল/CSV ও PDF-এ ডাউনলোড করুন অথবা সরাসরি পরবর্তী স্তরের Sports ID-তে পাঠিয়ে দিন:
+      পরবর্তী স্তরে দলগত নাম <strong>School Name (Organiser Name)</strong> ফরম্যাটে যুক্ত হবে:
     </p>
 
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px;">
@@ -123,8 +121,6 @@ th{background:#e8f5e9;color:#1b5e20;font-weight:bold;text-align:center}
     </div>
   </div>
 
-  <!-- ৩. টুর্নামেন্ট ও সমস্ত ডেটা ডিলিট করার অপশন -->
-  <!-- ৩. টুর্নামেন্ট ও সমস্ত ডেটা ডিলিট করার রিকোয়েস্ট ও ফাইনাল ডিলিট অপশন -->
   <div class="danger-box no-print">
     <div>
       <h4 id="dangerBoxTitle" style="margin:0 0 4px;color:#b71c1c;">⚠️ Request for Delete Sports & Erase All Data</h4>
@@ -135,7 +131,7 @@ th{background:#e8f5e9;color:#1b5e20;font-weight:bold;text-align:center}
 </div>
 <script>
 document.addEventListener("DOMContentLoaded", async function() {
-  const DB_URL = "https://lispo-us-default-rtdb.firebaseio.com";
+  const DB_URL = "https://firebaseio.com";
   let sportsId = new URLSearchParams(window.location.search).get('sportsId');
 
   if (!sportsId) {
@@ -236,12 +232,10 @@ document.addEventListener("DOMContentLoaded", async function() {
     renderTable(this.value);
   });
 
-  // মূল রেজাল্ট PDF প্রিন্ট
   document.getElementById('printMainPdfBtn').addEventListener('click', function() {
     window.print();
   });
 
-  // শুধুমাত্র ১ম স্থানাধিকারীদের PDF প্রিন্ট
   document.getElementById('printNextPdfBtn').addEventListener('click', function() {
     if (firstPlaceList.length === 0) return alert("এখনো কোনো ইভেন্টে 1st স্থান নির্ধারিত হয়নি!");
     document.getElementById('bivagFilter').value = "ONLY_1ST";
@@ -249,14 +243,16 @@ document.addEventListener("DOMContentLoaded", async function() {
     window.print();
   });
 
-   // ১ম স্থানাধিকারীদের তথ্য CSV (Excel) ডাউনলোড (Organiser নামকে Team Name ও School আলাদা কলামে)
+  // CSV ডাউনলোড: School Name (Organiser Name) ফরম্যাটে
   document.getElementById('downloadNextCsvBtn').addEventListener('click', function() {
     if (firstPlaceList.length === 0) return alert("ডাউনলোড করার মতো কোনো 1st স্থানাধিকারী নেই!");
 
     const orgName = (currentSportInfo && currentSportInfo.organiser) ? currentSportInfo.organiser.toUpperCase() : "";
-    let csv = "\uFEFFবিভাগ,প্রতিযোগিতার নাম,শিক্ষার্থীর নাম,পিতার নাম,জন্ম-তারিখ (YYYY-MM-DD),Student ID,Team / Organiser Name,School Name\n";
+    let csv = "\uFEFFবিভাগ,প্রতিযোগিতার নাম,শিক্ষার্থীর নাম,পিতার নাম,জন্ম-তারিখ (YYYY-MM-DD),Student ID,Team Name (School + Organiser)\n";
     firstPlaceList.forEach(w => {
-      csv += '"' + (w.section || '') + '","' + (w.eventName || '') + '","' + (w.name || '') + '","' + (w.fatherName || '') + '","' + (w.dob || '') + '","' + (w.studentId || '') + '","' + orgName + '","' + (w.school || '') + '"\n';
+      const origSch = (w.school || '').toUpperCase();
+      const combinedName = orgName ? (origSch + " (" + orgName + ")") : origSch;
+      csv += '"' + (w.section || '') + '","' + (w.eventName || '') + '","' + (w.name || '') + '","' + (w.fatherName || '') + '","' + (w.dob || '') + '","' + (w.studentId || '') + '","' + combinedName + '"\n';
     });
 
     const blob = new Blob(new Array(csv), { type: 'text/csv;charset=utf-8;' });
@@ -268,42 +264,40 @@ document.addEventListener("DOMContentLoaded", async function() {
     a.click();
     document.body.removeChild(a);
   });
-
-
-  // সরাসরি পরবর্তী স্তরের Sports ID-তে ১ম স্থানাধিকারীদের ডেটা পাঠানো
+  // ডাইরেক্ট ট্রান্সফার: School Name (Organiser Name) ফরম্যাটে
   document.getElementById('transferNextIdBtn').addEventListener('click', async function() {
     if (firstPlaceList.length === 0) return alert("পাঠানোর মতো কোনো 1st স্থানাধিকারী নেই!");
 
     const targetId = document.getElementById('targetSportsIdInput').value.trim().toUpperCase();
     if (!targetId) return alert("অনুগ্রহ করে পরবর্তী স্তরের Sports ID লিখুন!");
-    if (targetId === sportsId) return alert("আপনি বর্তমান Sports ID-তেই ডেটা পাঠাতে পারবেন না! পরবর্তী স্তরের নতুন ID দিন।");
+    if (targetId === sportsId) return alert("আপনি বর্তমান Sports ID-তেই ডেটা পাঠাতে পারবেন না!");
 
     this.innerText = "যাচাই হচ্ছে...";
     this.disabled = true;
 
     try {
-      // টার্গেট Sports ID টি ডাটাবেসে আছে কি না তা যাচাই করা
       const checkRes = await fetch(DB_URL + "/sports_requests/" + targetId + ".json");
       const targetInfo = await checkRes.json();
 
       if (!targetInfo) {
-        alert("❌ '" + targetId + "' নামে কোনো টুর্নামেন্ট ডাটাবেসে পাওয়া যায়নি! সঠিক Sports ID দিন।");
+        alert("❌ '" + targetId + "' নামে কোনো টুর্নামেন্ট ডাটাবেসে পাওয়া যায়নি!");
         return;
       }
 
-      const confirmMsg = "আপনি কি " + firstPlaceList.length + " জন ১ম স্থানাধিকারীর তথ্য '" + targetInfo.title + " (" + targetId + ")'-এ পাঠাতে চান?";
-      if (!confirm(confirmMsg)) return;
+      if (!confirm("আপনি কি " + firstPlaceList.length + " জন ১ম স্থানাধিকারীর তথ্য '" + targetInfo.title + " (" + targetId + ")'-এ পাঠাতে চান?")) return;
 
-      const senderOrg = (currentSportInfo && currentSportInfo.organiser) ? currentSportInfo.organiser : "";
+      const senderOrg = (currentSportInfo && currentSportInfo.organiser) ? currentSportInfo.organiser.toUpperCase() : "";
       let sentCount = 0;
 
       for (let i = 0; i < firstPlaceList.length; i++) {
         const w = firstPlaceList.at(i);
         this.innerText = "পাঠানো হচ্ছে (" + (i + 1) + "/" + firstPlaceList.length + ")...";
-               const orgTeamName = senderOrg ? senderOrg.toUpperCase() : (w.school || '');
+        const origSchool = (w.school || '').toUpperCase();
+        const combinedTeamName = senderOrg ? (origSchool + " (" + senderOrg + ")") : origSchool;
+
         const nextEntry = {
-          school: orgTeamName,
-          originalSchool: w.school || '',
+          school: combinedTeamName,
+          originalSchool: origSchool,
           organiser: senderOrg,
           hmName: w.hmName || '',
           hmPhone: w.hmPhone || '',
@@ -314,7 +308,6 @@ document.addEventListener("DOMContentLoaded", async function() {
           dob: w.dob || '',
           studentId: w.studentId || ''
         };
-
         const res = await fetch(DB_URL + "/entries/" + targetId + ".json", {
           method: 'POST',
           body: JSON.stringify(nextEntry)
@@ -332,7 +325,7 @@ document.addEventListener("DOMContentLoaded", async function() {
     }
   });
 
-  // ডিলিট রিকোয়েস্টের বর্তমান অবস্থা চেক করা (Pending নাকি Approved)
+  // ডিলিট রিকোয়েস্ট স্ট্যাটাস চেক ও অনুমোদনের পর ডিলিট
   let deleteApprovalStatus = "NONE";
 
   async function checkDeleteApprovalStatus() {
@@ -365,11 +358,9 @@ document.addEventListener("DOMContentLoaded", async function() {
 
   checkDeleteApprovalStatus();
 
-  // বাটনে ক্লিক করলে রিকোয়েস্ট পাঠানো অথবা Approved হলে ডিলিট করা
   document.getElementById('deleteAllSportsBtn').addEventListener('click', async function() {
     const requiredPass = (currentSportInfo && currentSportInfo.adminPass) ? currentSportInfo.adminPass : "";
 
-    // ১. যদি Developer ইতিমধ্যে Approved করে থাকেন, তবে চূড়ান্তভাবে সব ডেটা ডিলিট করবে
     if (deleteApprovalStatus === "APPROVED") {
       if (!confirm("⚠️ চূড়ান্ত সতর্কতা: আপনি কি নিশ্চিত যে আপনি এই টুর্নামেন্ট (" + sportsId + ") এবং এর সমস্ত ডেটা স্থায়ীভাবে মুছে ফেলতে চান?")) return;
 
@@ -403,7 +394,6 @@ document.addEventListener("DOMContentLoaded", async function() {
       return;
     }
 
-    // ২. প্রথম ধাপ: Admin Password যাচাই করে Developer-এর কাছে রিকোয়েস্ট পাঠানো
     const enteredPass = prompt("🔐 নিরাপত্তার জন্য এই টুর্নামেন্টের Admin Password লিখুন:");
     if (enteredPass === null) return;
     if (enteredPass !== requiredPass) {
