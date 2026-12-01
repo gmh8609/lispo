@@ -277,46 +277,6 @@ body.print-sheet-mode .screen-only-title{display:none!important}
         </div>
     </div>
 </div>
- <div id="certificateModal" class="cert-modal">
-  <div class="cert-box-wrap">
-    <div id="printableCertificate" class="certificate-paper">
-      <div style="font-size:34px;margin-bottom:5px;">🏆</div>
-      <h1 class="cert-title">Club Level Annual Sports Meet 2026</h1>
-      <div class="cert-org">Organised By - Nandina Sathi Sangha</div>
-      <div class="cert-badge">CERTIFICATE</div>
-      <p class="cert-body">
-        This is to certify that <span id="cName" class="cert-highlight"></span>,<br>
-        Son / Daughter of <span id="cFather" class="cert-highlight"></span>,<br>
-        representing <span id="cSchool" class="cert-highlight"></span>,<br>
-        has secured <span id="cRank" class="cert-highlight" style="color:#d32f2f;"></span> Position in 
-        <span id="cEvent" class="cert-highlight"></span> (<span id="cSection" style="font-weight:bold;"></span>)<br>
-        held at <span id="cVenue" style="font-weight:bold;">Nandina</span> on <span id="cDate" style="font-weight:bold;">2026-12-29</span>.
-      </p>
-      <div class="cert-footer">
-        <div class="sig-block">
-          <svg width="140" height="45" viewBox="0 0 140 45">
-            <path d="M10,35 Q30,5 45,30 T80,20 T125,28" fill="none" stroke="#0d47a1" stroke-width="2.2" stroke-linecap="round"/>
-            <path d="M25,38 Q65,33 115,36" fill="none" stroke="#0d47a1" stroke-width="1.2"/>
-          </svg>
-          <div class="sig-line">সভাপতি<br><small style="font-weight:normal;">Nandina Sathi Sangha</small></div>
-        </div>
-        <div style="font-size:12px;color:#666;">Sports ID: <span id="cSportsId"></span></div>
-        <div class="sig-block">
-          <svg width="140" height="45" viewBox="0 0 140 45">
-            <path d="M15,30 C25,5 40,40 55,15 C65,5 75,35 95,18 C105,10 115,30 130,22" fill="none" stroke="#1b5e20" stroke-width="2.2" stroke-linecap="round"/>
-          </svg>
-          <div class="sig-line">কোঅর্ডিনেটর<br><small style="font-weight:normal;">Sports Committee</small></div>
-        </div>
-      </div>
-    </div>
-    <div class="no-print" style="margin-top:15px;display:flex;justify-content:center;gap:12px;">
-      <button onclick="window.print()" class="btn-primary" style="background:#1565c0;font-size:15px;">📥 Download / Save as PDF</button>
-      <button onclick="document.getElementById('certificateModal').style.display='none'" style="background:#d32f2f;color:#fff;border:none;padding:10px 18px;border-radius:4px;cursor:pointer;font-weight:bold;">Close</button>
-    </div>
-  </div>
-</div>
-
-  
   
   <script>
 document.addEventListener("DOMContentLoaded",function(){
@@ -553,19 +513,7 @@ const sec=this.value;const evSelect=document.getElementById('startEventSelect');
 evSelect.innerHTML='<option value="">-- প্রতিযোগিতা নির্বাচন করুন --</option>';
 const found=sections.find(s=>s.name===sec);if(found)found.events.forEach(e=>evSelect.innerHTML+=`<option value="${e}">${e}</option>`);
 });
-window.openCertificate = function(name, father, school, section, evName, rankVal) {
-  const rankText = rankVal == 1 ? '1st' : rankVal == 2 ? '2nd' : '3rd';
-  document.getElementById('cName').innerText = name;
-  document.getElementById('cFather').innerText = father || '---';
-  document.getElementById('cSchool').innerText = school;
-  document.getElementById('cRank').innerText = rankText;
-  document.getElementById('cEvent').innerText = evName;
-  document.getElementById('cSection').innerText = section;
-  document.getElementById('cVenue').innerText = adminData.venue || 'Nandina';
-  document.getElementById('cDate').innerText = adminData.date || '2026-12-29';
-  document.getElementById('cSportsId').innerText = adminData.sportsId;
-  document.getElementById('certificateModal').style.display = 'flex';
-};
+
 
 document.getElementById('startEventSelect').addEventListener('change', async function() {
   await fetchAllEntries();
@@ -593,8 +541,8 @@ document.getElementById('startEventSelect').addEventListener('change', async fun
       </td>`;
 
     const certBtn = tr.querySelector('.cert-btn');
-    certBtn.addEventListener('click', () => {
-      openCertificate(c.name, c.fatherName, c.school, sec, evName, c.rank);
+       certBtn.addEventListener('click', () => {
+      window.location.href = 'certificate.html?sportsId=' + adminData.sportsId + '&key=' + c.key;
     });
 
     tr.querySelector('.rank-dropdown').addEventListener('change', async function() {
