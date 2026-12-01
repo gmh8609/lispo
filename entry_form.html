@@ -74,12 +74,12 @@ if (sportsId) {
 }
 
 const sections = new Array(
-  {name: "বালক 'ক'", date: "(০১/০১/১৯ বা তার পর)", events: new Array('৭৫ মিটার দৌড়', 'দীর্ঘ লম্ফন', 'আলু দৌড়', 'যোগা')},
-  {name: "বালক 'খ'", date: "(০১/০১/১৭ থেকে ৩১/১২/১৮ পর্যন্ত)", events: new Array('১০০ মিটার দৌড়', '২০০ মিটার দৌড়', 'উচ্চ লম্ফন', 'দীর্ঘ লম্ফন', 'যোগা', 'জিমন্যাস্টিক')},
-  {name: "বালক 'গ'", date: "(০১/০১/১৫ থেকে ৩১/১২/১৬ পর্যন্ত)", events: new Array('১০০ মিটার দৌড়', '২০০ মিটার দৌড়', 'উচ্চ লম্ফন', 'দীর্ঘ লম্ফন', 'যোগা', 'জিমন্যাস্টিক')},
-  {name: "বালিকা 'ক'", date: "(০১/০১/১৯ বা তার পর)", events: new Array('৭৫ মিটার দৌড়', 'দীর্ঘ লম্ফন', 'আলু দৌড়', 'যোগা')},
-  {name: "বালিকা 'খ'", date: "(০১/০১/১৭ থেকে ৩১/১২/১৮ পর্যন্ত)", events: new Array('১০০ মিটার দৌড়', '২০০ মিটার দৌড়', 'উচ্চ লম্ফন', 'দীর্ঘ লম্ফন', 'যোগা', 'জিমন্যাস্টিক')},
-  {name: "বালিকা 'গ'", date: "(০১/০১/১৫ থেকে ৩১/১২/১৬ পর্যন্ত)", events: new Array('১০০ মিটার দৌড়', '২০০ মিটার দৌড়', 'উচ্চ লম্ফন', 'দীর্ঘ লম্ফন', 'যোগা', 'জিমন্যাস্টিক')}
+  {name: "বালক 'ক'", date: "(০১/০১/১৯ বা তার পর)", minDob: "2019-01-01", maxDob: "2026-12-31", events: new Array('৭৫ মিটার দৌড়', 'দীর্ঘ লম্ফন', 'আলু দৌড়', 'যোগা')},
+  {name: "বালক 'খ'", date: "(০১/০১/১৭ থেকে ৩১/১২/১৮ পর্যন্ত)", minDob: "2017-01-01", maxDob: "2018-12-31", events: new Array('১০০ মিটার দৌড়', '২০০ মিটার দৌড়', 'উচ্চ লম্ফন', 'দীর্ঘ লম্ফন', 'যোগা', 'জিমন্যাস্টিক')},
+  {name: "বালক 'গ'", date: "(০১/০১/১৫ থেকে ৩১/১২/১৬ পর্যন্ত)", minDob: "2015-01-01", maxDob: "2016-12-31", events: new Array('১০০ মিটার দৌড়', '২০০ মিটার দৌড়', 'উচ্চ লম্ফন', 'দীর্ঘ লম্ফন', 'যোগা', 'জিমন্যাস্টিক')},
+  {name: "বালিকা 'ক'", date: "(০১/০১/১৯ বা তার পর)", minDob: "2019-01-01", maxDob: "2026-12-31", events: new Array('৭৫ মিটার দৌড়', 'দীর্ঘ লম্ফন', 'আলু দৌড়', 'যোগা')},
+  {name: "বালিকা 'খ'", date: "(০১/০১/১৭ থেকে ৩১/১২/১৮ পর্যন্ত)", minDob: "2017-01-01", maxDob: "2018-12-31", events: new Array('১০০ মিটার দৌড়', '২০০ মিটার দৌড়', 'উচ্চ লম্ফন', 'দীর্ঘ লম্ফন', 'যোগা', 'জিমন্যাস্টিক')},
+  {name: "বালিকা 'গ'", date: "(০১/০১/১৫ থেকে ৩১/১২/১৬ পর্যন্ত)", minDob: "2015-01-01", maxDob: "2016-12-31", events: new Array('১০০ মিটার দৌড়', '২০০ মিটার দৌড়', 'উচ্চ লম্ফন', 'দীর্ঘ লম্ফন', 'যোগা', 'জিমন্যাস্টিক')}
 );
 
 const tbody = document.getElementById('publicFormBody');
@@ -162,17 +162,36 @@ document.getElementById('subBtn').addEventListener('click', async function() {
   const hmPhone = document.getElementById('hmPhone').value.trim();
   const rows = document.querySelectorAll('#publicFormBody tr');
   let list = new Array();
+  let dobErrors = new Array();
 
   rows.forEach(tr => {
     const nameIn = tr.querySelector('input[data-field="name"]');
+    const dobIn = tr.querySelector('input[data-field="dob"]');
+    if (dobIn) dobIn.style.background = '';
+
     if (nameIn && nameIn.value.trim() !== '') {
+      const secName = nameIn.dataset.sec;
+      const evName = nameIn.dataset.ev;
+      const stName = nameIn.value.trim();
+      const dobVal = dobIn.value;
+
+      // বিভাগের নির্ধারিত জন্ম-তারিখ সীমা যাচাই
+      const secRule = sections.find(s => s.name === secName);
+      if (!dobVal) {
+        dobIn.style.background = '#ffcdd2';
+        dobErrors.push(stName + " (" + secName + " - " + evName + "): জন্ম-তারিখ দেওয়া হয়নি!");
+      } else if (secRule && (dobVal < secRule.minDob || dobVal > secRule.maxDob)) {
+        dobIn.style.background = '#ffcdd2';
+        dobErrors.push(stName + " (" + secName + "): জন্ম-তারিখ অবশ্যই " + secRule.date + " হতে হবে!");
+      }
+
       list.push({
         school: school, hmName: hmName, hmPhone: hmPhone,
-        section: nameIn.dataset.sec,
-        eventName: nameIn.dataset.ev,
-        name: nameIn.value.trim(),
+        section: secName,
+        eventName: evName,
+        name: stName,
         fatherName: tr.querySelector('input[data-field="fatherName"]').value.trim(),
-        dob: tr.querySelector('input[data-field="dob"]').value,
+        dob: dobVal,
         studentId: tr.querySelector('input[data-field="studentId"]').value.trim()
       });
     }
@@ -180,34 +199,31 @@ document.getElementById('subBtn').addEventListener('click', async function() {
 
   if (list.length === 0) return alert("কমপক্ষে একজন শিক্ষার্থীর নাম লিখুন!");
 
-  this.innerText = "Admin-এর কাছে পাঠানো হচ্ছে...";
-  this.disabled = true;
-
-  const submissionPayload = {
-    school: school,
-    hmName: hmName,
-    hmPhone: hmPhone,
-    submittedAt: new Date().toLocaleString(),
-    entries: list
-  };
-
-  try {
-    const res = await fetch(DB_URL + "/pending_entries/" + sportsId + ".json", {
-      method: 'POST',
-      body: JSON.stringify(submissionPayload)
-    });
-    if (!res.ok) throw new Error("Server Error: " + res.status);
-
-    alert("✅ ধন্যবাদ! আপনার বিদ্যালয়ের (" + school + ") " + list.length + " জন প্রতিযোগীর তথ্য সফলভাবে Admin-এর অনুমোদনের (Approval) জন্য পাঠানো হয়েছে!");
-    document.querySelectorAll('.cell-input').forEach(i => i.value = '');
-    document.getElementById('schoolName').value = '';
-  } catch (err) {
-    alert("নেটওয়ার্ক সমস্যা: দয়া করে ফোনের ইন্টারনেট কানেকশন চেক করে আবার চেষ্টা করুন। (" + err.message + ")");
-  } finally {
-    this.innerText = "Submit Form Data";
-    this.disabled = false;
+  // জন্ম-তারিখ ভুল থাকলে সাবমিট আটকে সতর্কবার্তা দেখানো
+  if (dobErrors.length > 0) {
+    return alert("❌ জন্ম-তারিখ (DOB) সঠিক নয়! নিচের তথ্যগুলো ঠিক করে আবার সাবমিট করুন:\n\n" + dobErrors.join("\n"));
   }
+
+  this.disabled = true;
+  let count = 0;
+
+  for (let i = 0; i < list.length; i++) {
+    this.innerText = "জমা হচ্ছে (" + (i + 1) + "/" + list.length + ")...";
+    try {
+      const res = await fetch(DB_URL + "/entries/" + sportsId + ".json", {
+        method: 'POST',
+        body: JSON.stringify(list.at(i))
+      });
+      if (res.ok) count++;
+    } catch (e) {}
+  }
+
+  alert("ধন্যবাদ! সফলভাবে " + count + " জনের তথ্য ডাটাবেসে জমা হয়েছে!");
+  document.querySelectorAll('.cell-input').forEach(i => i.value = '');
+  this.innerText = "Submit Form Data";
+  this.disabled = false;
 });
+  
 </script>
 </body>
 </html>
