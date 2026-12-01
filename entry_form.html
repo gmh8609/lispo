@@ -24,7 +24,8 @@ body{font-family:sans-serif;background:#f0f4f8;padding:12px;margin:0;color:#222}
 .footer-inputs input{border:none;border-bottom:1px dotted #000;width:200px;padding:3px;outline:none}
 .btn-primary{background:#2e7d32;color:#fff;border:none;padding:11px 18px;border-radius:4px;cursor:pointer;font-weight:bold;font-size:15px;margin-top:15px;width:100%}
 .btn-blue{background:#1565c0;color:#fff;border:none;padding:8px 14px;border-radius:4px;cursor:pointer;font-weight:bold}
-#schoolName,#hmName,input[data-field="name"],input[data-field="fatherName"]{text-transform:uppercase}
+#schoolName,#hmName,#adminSchoolName,#adminHmName,input[data-field="name"],input[data-field="fatherName"]{text-transform:uppercase!important}
+
 </style>
   
 </head>
@@ -227,11 +228,15 @@ document.getElementById('subBtn').addEventListener('click', async function() {
 });
 document.addEventListener('input', function(e) {
   const t = e.target;
-  if (t && (t.id === 'schoolName' || t.id === 'hmName' || t.dataset.field === 'name' || t.dataset.field === 'fatherName')) {
+  if (t && t.tagName === 'INPUT' && t.type === 'text') {
+    const start = t.selectionStart;
+    const end = t.selectionEnd;
     t.value = t.value.toUpperCase();
+    if (start !== null && end !== null) {
+      t.setSelectionRange(start, end);
+    }
   }
 });
-
 </script>
 </body>
 </html>
