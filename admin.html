@@ -222,15 +222,17 @@ body.print-sheet-mode .screen-only-title{display:none!important}
         </select>
         <div style="overflow-x:auto;">
             <table class="official-table" style="min-width:600px;">
-                <thead>
+                                <thead>
                     <tr>
                         <th>Rank</th>
                         <th>প্রতিযোগীর নাম</th>
+                        <th>School/Team Name</th>
                         <th>বিভাগ</th>
                         <th>প্রতিযোগিতার নাম</th>
                         <th style="width:120px;">Action</th>
                     </tr>
                 </thead>
+
                 <tbody id="teamCompetitorsBody"></tbody>
             </table>
         </div>
@@ -468,16 +470,7 @@ document.getElementById('teamFilterSelect').addEventListener('change', function(
   filtered.forEach(c => {
     const rankBadge = c.rank == 1 ? '👑 1st' : c.rank == 2 ? '👑 2nd' : c.rank == 3 ? '👑 3rd' : '-';
     const tr = document.createElement('tr');
-    tr.innerHTML = `
-      <td style="text-align:center;"><strong>${rankBadge}</strong></td>
-      <td><a href="javascript:void(0)" class="view-comp-link" style="color:#1565c0;font-weight:bold;">${c.name}</a></td>
-      <td>${c.section}</td>
-      <td>${c.eventName}</td>
-      <td style="text-align:center;">
-        <button type="button" class="edit-row-btn" style="background:#f57c00;color:#fff;border:none;padding:4px 8px;border-radius:4px;cursor:pointer;font-size:12px;font-weight:bold;">Edit</button>
-        <button type="button" class="del-row-btn" style="background:#d32f2f;color:#fff;border:none;padding:4px 8px;border-radius:4px;cursor:pointer;font-size:12px;font-weight:bold;margin-left:4px;">Delete</button>
-      </td>
-    `;
+   
 
     // নামে ক্লিক করলে বিস্তারিত দেখা
     tr.querySelector('.view-comp-link').addEventListener('click', () => {
