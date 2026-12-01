@@ -70,7 +70,7 @@ body.print-sheet-mode #sheetPrintArea,body.print-sheet-mode #sheetPrintArea *{vi
 body.print-sheet-mode #sheetPrintArea{position:fixed;left:0;top:0;width:100%;border:2px solid #000;padding:20px;box-sizing:border-box}
 body.print-sheet-mode .sheet-header-info,body.print-sheet-mode .sheet-sig{display:block!important}
 body.print-sheet-mode .screen-only-title{display:none!important}
-#schoolName,#hmName,input[data-field="name"],input[data-field="fatherName"]{text-transform:uppercase}
+#schoolName,#hmName,#adminSchoolName,#adminHmName,input[data-field="name"],input[data-field="fatherName"]{text-transform:uppercase!important}
 
 </style>
 </head>
@@ -854,10 +854,16 @@ document.getElementById('uploadExcelBtn').addEventListener('click', async functi
 
 document.addEventListener('input', function(e) {
   const t = e.target;
-  if (t && (t.id === 'schoolName' || t.id === 'hmName' || t.dataset.field === 'name' || t.dataset.field === 'fatherName')) {
+  if (t && t.tagName === 'INPUT' && t.type === 'text') {
+    const start = t.selectionStart;
+    const end = t.selectionEnd;
     t.value = t.value.toUpperCase();
+    if (start !== null && end !== null) {
+      t.setSelectionRange(start, end);
+    }
   }
 });
+
     
 </script>
  
