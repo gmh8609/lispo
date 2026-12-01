@@ -419,35 +419,50 @@ if (teams.size === 0) {
 }
 
   
-document.getElementById('teamFilterSelect').addEventListener('change', function() {
-  const selectedTeam = this.value;
+function renderCompetitorsByTeam() {
+  const selectedTeam = document.getElementById('teamFilterSelect').value;
   const tbody = document.getElementById('teamCompetitorsBody');
   tbody.innerHTML = '';
 
-  // র‍্যাংক অনুযায়ী সর্ট না করে ইউজার যেভাবে ডেটা দিয়েছে সেই সিরিয়ালেই রাখা হলো
-  const filtered = allEntries.filter(e => e.school === selectedTeam);
+  if (!selectedTeam) return;
+
+  const filtered = allEntries.filter(e => (e.school || '').trim() === selectedTeam.trim());
+
+  if (filtered.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">এই দলের কোনো প্রতিযোগী পাওয়া যায়নি।</td></tr>';
+    return;
+  }
 
   filtered.forEach(c => {
     const rankBadge = c.rank == 1 ? '👑 1st' : c.rank == 2 ? '👑 2nd' : c.rank == 3 ? '👑 3rd' : '-';
+    const permSch = c.originalSchool || c.school || '';
     const tr = document.createElement('tr');
-   
+    tr.innerHTML = `
+      <td style="text-align:center;"><strong>${rankBadge}</strong></td>
+      <td><a href="javascript:void(0)" class="view-comp-link" style="color:#1565c0;font-weight:bold;">${c.name}</a></td>
+      <td style="font-size:12.5px;color:#2e7d32;font-weight:bold;">${permSch}</td>
+      <td>${c.section}</td>
+      <td>${c.eventName}</td>
+      <td style="text-align:center;">
+        <button type="button" class="edit-row-btn" style="background:#f57c00;color:#fff;border:none;padding:4px 8px;border-radius:4px;cursor:pointer;font-size:12px;font-weight:bold;">Edit</button>
+        <button type="button" class="del-row-btn" style="background:#d32f2f;color:#fff;border:none;padding:4px 8px;border-radius:4px;cursor:pointer;font-size:12px;font-weight:bold;margin-left:4px;">Delete</button>
+      </td>
+    `;
 
-    // নামে ক্লিক করলে বিস্তারিত দেখা
     tr.querySelector('.view-comp-link').addEventListener('click', () => {
       document.getElementById('compDetailContent').innerHTML = `
         <p><strong>নাম:</strong> ${c.name}</p>
         <p><strong>পিতার নাম:</strong> ${c.fatherName || 'N/A'}</p>
-        <p><strong>বিদ্যালয়:</strong> ${c.school}</p>
+        <p><strong>বর্তমান দল:</strong> ${c.school}</p>
+        <p><strong>1st Level School:</strong> ${permSch}</p>
         <p><strong>বিভাগ:</strong> ${c.section}</p>
         <p><strong>ইভেন্ট:</strong> ${c.eventName}</p>
         <p><strong>জন্ম-তারিখ:</strong> ${c.dob || 'N/A'}</p>
         <p><strong>Student ID:</strong> ${c.studentId || 'N/A'}</p>
-        <p><strong>Rank:</strong> ${rankBadge}</p>
       `;
       document.getElementById('compDetailModal').style.display = 'flex';
     });
 
-    // Edit বাটনে ক্লিক করলে পপআপ ওপেন হওয়া
     tr.querySelector('.edit-row-btn').addEventListener('click', () => {
       document.getElementById('editCompKey').value = c.key;
       document.getElementById('editCompName').value = c.name || '';
@@ -459,54 +474,20 @@ document.getElementById('teamFilterSelect').addEventListener('change', function(
       document.getElementById('editCompModal').style.display = 'flex';
     });
 
-    // Delete বাটনে ক্লিক করলে ডাটাবেস থেকে ডিলিট হওয়া
     tr.querySelector('.del-row-btn').addEventListener('click', async () => {
       if (!confirm(c.name + "-এর তথ্য স্থায়ীভাবে ডিলিট করতে চান?")) return;
-      await fetch(DB_URL + "/entries/" + adminData.sportsId + "/" + c.key + ".json", {
-        method: 'DELETE'
-      });
+      await fetch(DB_URL + "/entries/" + adminData.sportsId + "/" + c.key + ".json", { method: 'DELETE' });
       alert("ডিলিট সফল হয়েছে!");
       await fetchAllEntries();
-      document.getElementById('teamFilterSelect').dispatchEvent(new Event('change'));
+      renderCompetitorsByTeam();
     });
 
     tbody.appendChild(tr);
   });
-});
+}
 
-// পপআপ থেকে Edit করা তথ্য Save করা
-document.getElementById('saveEditedCompBtn').addEventListener('click', async function() {
-  const key = document.getElementById('editCompKey').value;
-  const updatedComp = {
-    name: document.getElementById('editCompName').value.trim(),
-    fatherName: document.getElementById('editCompFather').value.trim(),
-    section: document.getElementById('editCompSec').value,
-    eventName: document.getElementById('editCompEvent').value.trim(),
-    dob: document.getElementById('editCompDob').value,
-    studentId: document.getElementById('editCompId').value.trim()
-  };
+document.getElementById('teamFilterSelect').addEventListener('change', renderCompetitorsByTeam);
 
-  if (!updatedComp.name) return alert("শিক্ষার্থীর নাম ফাঁকা রাখা যাবে না!");
-
-  this.innerText = "সেভ হচ্ছে...";
-  this.disabled = true;
-
-  try {
-    await fetch(DB_URL + "/entries/" + adminData.sportsId + "/" + key + ".json", {
-      method: 'PATCH',
-      body: JSON.stringify(updatedComp)
-    });
-    document.getElementById('editCompModal').style.display = 'none';
-    alert("✅ তথ্য সফলভাবে আপডেট হয়েছে!");
-    await fetchAllEntries();
-    document.getElementById('teamFilterSelect').dispatchEvent(new Event('change'));
-  } catch (e) {
-    alert("আপডেট ব্যর্থ হয়েছে: " + e.message);
-  } finally {
-    this.innerText = "💾 Save Changes";
-    this.disabled = false;
-  }
-});
 
 document.getElementById('startSectionSelect').addEventListener('change',function(){
 const sec=this.value;const evSelect=document.getElementById('startEventSelect');
