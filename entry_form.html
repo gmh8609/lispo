@@ -21,13 +21,11 @@ body{font-family:sans-serif;background:#f0f4f8;padding:12px;margin:0;color:#222}
 .cell-input{width:100%;border:none;padding:4px;box-sizing:border-box;outline:none}
 .cell-input:focus{background:#fffde7}
 .footer-inputs{margin-top:15px;display:grid;gap:8px;font-size:13px;font-weight:bold}
-.footer-inputs input{border:none;border-bottom:1px dotted #000;width:200px;padding:3px;outline:none}
+.footer-inputs input{border:none;border-bottom:1.5px dotted #000;width:200px;padding:3px;outline:none}
 .btn-primary{background:#2e7d32;color:#fff;border:none;padding:11px 18px;border-radius:4px;cursor:pointer;font-weight:bold;font-size:15px;margin-top:15px;width:100%}
 .btn-blue{background:#1565c0;color:#fff;border:none;padding:8px 14px;border-radius:4px;cursor:pointer;font-weight:bold}
-#schoolName,#hmName,#adminSchoolName,#adminHmName,input[data-field="name"],input[data-field="fatherName"]{text-transform:uppercase!important}
-
+#schoolName,#hmName,input[data-field="name"],input[data-field="fatherName"],input[data-field="studentId"]{text-transform:uppercase!important}
 </style>
-  
 </head>
 <body>
 <div class="container">
@@ -61,7 +59,7 @@ body{font-family:sans-serif;background:#f0f4f8;padding:12px;margin:0;color:#222}
 </div>
 </div>
 <script>
-const DB_URL = "https://lispo-us-default-rtdb.firebaseio.com";
+const DB_URL = "https://firebaseio.com";
 const sportsId = new URLSearchParams(window.location.search).get('sportsId');
 document.getElementById('dispSportsId').innerText = sportsId || 'Invalid Link';
 
@@ -101,6 +99,22 @@ sections.forEach(sec => {
   });
 });
 
+// টাইপ করার সময় ও ঘর থেকে বের হলে অটো ক্যাপিটাল লেটার
+function makeUpper(e) {
+  const t = e.target;
+  if (t && t.tagName === 'INPUT' && t.type === 'text') {
+    const start = t.selectionStart;
+    const end = t.selectionEnd;
+    t.value = t.value.toUpperCase();
+    if (start !== null && end !== null) {
+      try { t.setSelectionRange(start, end); } catch (err) {}
+    }
+  }
+}
+document.addEventListener('input', makeUpper);
+document.addEventListener('change', makeUpper);
+
+// Excel / CSV টেমপ্লেট ডাউনলোড
 document.getElementById('downloadExcelBtn').addEventListener('click', function() {
   let csv = "\uFEFFবিভাগ,প্রতিযোগিতার নাম,শিক্ষার্থীর নাম,পিতার নাম,জন্ম-তারিখ (YYYY-MM-DD),Student ID\n";
   sections.forEach(sec => {
@@ -118,6 +132,7 @@ document.getElementById('downloadExcelBtn').addEventListener('click', function()
   document.body.removeChild(a);
 });
 
+// Excel / CSV ফাইল ফর্মে লোড করা (কমা ও সেমিকোলন উভয়ই সাপোর্ট করবে)
 document.getElementById('uploadExcelBtn').addEventListener('click', function() {
   const fileInput = document.getElementById('uploadExcelInput');
   const selectedFile = fileInput.files.item(0);
@@ -132,12 +147,13 @@ document.getElementById('uploadExcelBtn').addEventListener('click', function() {
     for (let i = 1; i < lines.length; i++) {
       const lineText = lines.at(i);
       if (!lineText || !lineText.trim()) continue;
-      const cols = lineText.split(',').map(item => item.replace(/^"|"$/g, '').trim());
+      const sep = lineText.includes(';') ? ';' : ',';
+      const cols = lineText.split(sep).map(item => item.replace(/^"|"$/g, '').trim());
       const secName = cols.at(0);
       const evName = cols.at(1);
       const stName = cols.at(2);
 
-       if (stName) {
+      if (stName) {
         tableRows.forEach(tr => {
           const nameIn = tr.querySelector('input[data-field="name"]');
           if (nameIn && nameIn.dataset.sec === secName && nameIn.dataset.ev === evName) {
@@ -155,13 +171,13 @@ document.getElementById('uploadExcelBtn').addEventListener('click', function() {
   reader.readAsText(selectedFile);
 });
 
-
+// ফর্ম সাবমিট (DOB যাচাইকরণ ও ডাটাবেসে ক্যাপিটাল লেটারে সেভ)
 document.getElementById('subBtn').addEventListener('click', async function() {
   if (!sportsId) return alert("সঠিক শেয়ার লিংক ব্যবহার করুন!");
-  const school = document.getElementById('schoolName').value.trim();
+  const school = document.getElementById('schoolName').value.trim().toUpperCase();
   if (!school) return alert("বিদ্যালয়/ক্লাবের নাম লিখুন!");
 
-  const hmName = document.getElementById('hmName').value.trim();
+  const hmName = document.getElementById('hmName').value.trim().toUpperCase();
   const hmPhone = document.getElementById('hmPhone').value.trim();
   const rows = document.querySelectorAll('#publicFormBody tr');
   let list = new Array();
@@ -175,10 +191,9 @@ document.getElementById('subBtn').addEventListener('click', async function() {
     if (nameIn && nameIn.value.trim() !== '') {
       const secName = nameIn.dataset.sec;
       const evName = nameIn.dataset.ev;
-      const stName = nameIn.value.trim();
+      const stName = nameIn.value.trim().toUpperCase();
       const dobVal = dobIn.value;
 
-      // বিভাগের নির্ধারিত জন্ম-তারিখ সীমা যাচাই
       const secRule = sections.find(s => s.name === secName);
       if (!dobVal) {
         dobIn.style.background = '#ffcdd2';
@@ -189,20 +204,21 @@ document.getElementById('subBtn').addEventListener('click', async function() {
       }
 
       list.push({
-        school: school, hmName: hmName, hmPhone: hmPhone,
+        school: school,
+        hmName: hmName,
+        hmPhone: hmPhone,
         section: secName,
         eventName: evName,
         name: stName,
-        fatherName: tr.querySelector('input[data-field="fatherName"]').value.trim(),
+        fatherName: tr.querySelector('input[data-field="fatherName"]').value.trim().toUpperCase(),
         dob: dobVal,
-        studentId: tr.querySelector('input[data-field="studentId"]').value.trim()
+        studentId: tr.querySelector('input[data-field="studentId"]').value.trim().toUpperCase()
       });
     }
   });
 
   if (list.length === 0) return alert("কমপক্ষে একজন শিক্ষার্থীর নাম লিখুন!");
 
-  // জন্ম-তারিখ ভুল থাকলে সাবমিট আটকে সতর্কবার্তা দেখানো
   if (dobErrors.length > 0) {
     return alert("❌ জন্ম-তারিখ (DOB) সঠিক নয়! নিচের তথ্যগুলো ঠিক করে আবার সাবমিট করুন:\n\n" + dobErrors.join("\n"));
   }
@@ -225,17 +241,6 @@ document.getElementById('subBtn').addEventListener('click', async function() {
   document.querySelectorAll('.cell-input').forEach(i => i.value = '');
   this.innerText = "Submit Form Data";
   this.disabled = false;
-});
-document.addEventListener('input', function(e) {
-  const t = e.target;
-  if (t && t.tagName === 'INPUT' && t.type === 'text') {
-    const start = t.selectionStart;
-    const end = t.selectionEnd;
-    t.value = t.value.toUpperCase();
-    if (start !== null && end !== null) {
-      t.setSelectionRange(start, end);
-    }
-  }
 });
 </script>
 </body>
