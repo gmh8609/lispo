@@ -24,7 +24,9 @@ body{font-family:sans-serif;background:#f0f4f8;padding:12px;margin:0;color:#222}
 .footer-inputs input{border:none;border-bottom:1px dotted #000;width:200px;padding:3px;outline:none}
 .btn-primary{background:#2e7d32;color:#fff;border:none;padding:11px 18px;border-radius:4px;cursor:pointer;font-weight:bold;font-size:15px;margin-top:15px;width:100%}
 .btn-blue{background:#1565c0;color:#fff;border:none;padding:8px 14px;border-radius:4px;cursor:pointer;font-weight:bold}
+input[data-field="name"],input[data-field="fatherName"]{text-transform:uppercase}
 </style>
+  
 </head>
 <body>
 <div class="container">
@@ -223,7 +225,11 @@ document.getElementById('subBtn').addEventListener('click', async function() {
   this.innerText = "Submit Form Data";
   this.disabled = false;
 });
-  
+document.addEventListener('input', function(e) {
+  if (e.target && (e.target.dataset.field === 'name' || e.target.dataset.field === 'fatherName')) {
+    e.target.value = e.target.value.toUpperCase();
+  }
+});  
 </script>
 </body>
 </html>
