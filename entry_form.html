@@ -137,14 +137,14 @@ document.getElementById('uploadExcelBtn').addEventListener('click', function() {
       const evName = cols.at(1);
       const stName = cols.at(2);
 
-      if (stName) {
+       if (stName) {
         tableRows.forEach(tr => {
           const nameIn = tr.querySelector('input[data-field="name"]');
           if (nameIn && nameIn.dataset.sec === secName && nameIn.dataset.ev === evName) {
-            nameIn.value = stName;
-            tr.querySelector('input[data-field="fatherName"]').value = cols.at(3) || '';
+            nameIn.value = stName.toUpperCase();
+            tr.querySelector('input[data-field="fatherName"]').value = (cols.at(3) || '').toUpperCase();
             tr.querySelector('input[data-field="dob"]').value = cols.at(4) || '';
-            tr.querySelector('input[data-field="studentId"]').value = cols.at(5) || '';
+            tr.querySelector('input[data-field="studentId"]').value = (cols.at(5) || '').toUpperCase();
             filled++;
           }
         });
