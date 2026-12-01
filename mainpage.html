@@ -249,24 +249,26 @@ document.addEventListener("DOMContentLoaded", async function() {
     window.print();
   });
 
-  // ১ম স্থানাধিকারীদের তথ্য এন্ট্রি ফর্মের ফরম্যাটে CSV (Excel) ডাউনলোড
+   // ১ম স্থানাধিকারীদের তথ্য CSV (Excel) ডাউনলোড (Organiser নামকে Team Name ও School আলাদা কলামে)
   document.getElementById('downloadNextCsvBtn').addEventListener('click', function() {
     if (firstPlaceList.length === 0) return alert("ডাউনলোড করার মতো কোনো 1st স্থানাধিকারী নেই!");
 
-    let csv = "\uFEFFবিভাগ,প্রতিযোগিতার নাম,শিক্ষার্থীর নাম,পিতার নাম,জন্ম-তারিখ (YYYY-MM-DD),Student ID,বিদ্যালয়/ক্লাব\n";
+    const orgName = (currentSportInfo && currentSportInfo.organiser) ? currentSportInfo.organiser.toUpperCase() : "";
+    let csv = "\uFEFFবিভাগ,প্রতিযোগিতার নাম,শিক্ষার্থীর নাম,পিতার নাম,জন্ম-তারিখ (YYYY-MM-DD),Student ID,Team / Organiser Name,School Name\n";
     firstPlaceList.forEach(w => {
-      csv += '"' + (w.section || '') + '","' + (w.eventName || '') + '","' + (w.name || '') + '","' + (w.fatherName || '') + '","' + (w.dob || '') + '","' + (w.studentId || '') + '","' + (w.school || '') + '"\n';
+      csv += '"' + (w.section || '') + '","' + (w.eventName || '') + '","' + (w.name || '') + '","' + (w.fatherName || '') + '","' + (w.dob || '') + '","' + (w.studentId || '') + '","' + orgName + '","' + (w.school || '') + '"\n';
     });
 
     const blob = new Blob(new Array(csv), { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = "Next_Level_1st_Winners_" + sportsId + ".csv";
+    a.download = "Next_Level_" + (orgName || sportsId) + ".csv";
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
   });
+
 
   // সরাসরি পরবর্তী স্তরের Sports ID-তে ১ম স্থানাধিকারীদের ডেটা পাঠানো
   document.getElementById('transferNextIdBtn').addEventListener('click', async function() {
@@ -298,8 +300,11 @@ document.addEventListener("DOMContentLoaded", async function() {
       for (let i = 0; i < firstPlaceList.length; i++) {
         const w = firstPlaceList.at(i);
         this.innerText = "পাঠানো হচ্ছে (" + (i + 1) + "/" + firstPlaceList.length + ")...";
+               const orgTeamName = senderOrg ? senderOrg.toUpperCase() : (w.school || '');
         const nextEntry = {
-          school: senderOrg ? (w.school + " (" + senderOrg + ")") : w.school,
+          school: orgTeamName,
+          originalSchool: w.school || '',
+          organiser: senderOrg,
           hmName: w.hmName || '',
           hmPhone: w.hmPhone || '',
           section: w.section,
@@ -309,6 +314,7 @@ document.addEventListener("DOMContentLoaded", async function() {
           dob: w.dob || '',
           studentId: w.studentId || ''
         };
+
         const res = await fetch(DB_URL + "/entries/" + targetId + ".json", {
           method: 'POST',
           body: JSON.stringify(nextEntry)
