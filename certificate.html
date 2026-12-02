@@ -7,109 +7,118 @@
 <link href="https://googleapis.com" rel="stylesheet">
 <style>
 @page{size:A4 landscape;margin:6mm}
-body{font-family:'Noto Serif Bengali',serif;margin:0;background:#e6ece8;display:flex;flex-direction:column;align-items:center;padding:15px;box-sizing:border-box;color:#2b1b0e}
-.loader-card{background:#fff;padding:35px 25px;border-radius:10px;box-shadow:0 4px 15px rgba(0,0,0,0.1);text-align:center;max-width:360px;width:100%;margin-top:60px}
-.spinner{width:44px;height:44px;border:5px solid #e0e0e0;border-top:5px solid #6b3e11;border-radius:50%;animation:spin 0.9s linear infinite;margin:0 auto 15px}
-@keyframes spin{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}
-#mainCertArea{display:none;width:100%;max-width:1020px;flex-direction:column;align-items:center}
-.control-panel{background:#fff;padding:12px 16px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,0.1);margin-bottom:15px;width:100%;box-sizing:border-box;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;font-family:sans-serif}
-.control-panel input{padding:6px 10px;border:1px solid #999;border-radius:4px;font-size:13.5px}
+body{font-family:sans-serif;margin:0;background:#e6ece8;display:flex;flex-direction:column;align-items:center;padding:15px;box-sizing:border-box;color:#222}
+.card-box{background:#fff;padding:22px;border-radius:10px;box-shadow:0 4px 15px rgba(0,0,0,0.1);max-width:720px;width:100%;box-sizing:border-box}
+.prof-table{width:100%;border-collapse:collapse;margin:12px 0 18px;font-size:14px}
+.prof-table td{border:1px solid #ddd;padding:8px 10px}
+.prof-table td:first-child{font-weight:bold;background:#f5f7fa;width:36%;color:#1b5e20}
+.lang-box{background:#e8f5e9;border:1.5px solid #2e7d32;padding:15px;border-radius:8px;margin-bottom:15px}
+.edit-grid{display:none;margin-top:15px;background:#fffde7;border:1.5px dashed #f57c00;padding:14px;border-radius:6px}
+.edit-row{margin-bottom:10px}
+.edit-row label{display:block;font-size:13px;font-weight:bold;margin-bottom:3px}
+.eng-ref{font-size:12px;color:#1565c0;font-weight:bold;margin-bottom:4px;display:block}
+.edit-row input,.edit-row select{width:100%;padding:8px;border:1px solid #999;border-radius:4px;box-sizing:border-box;font-size:14px}
+.btn-create{width:100%;background:#1b5e20;color:#fff;border:none;padding:12px;border-radius:5px;font-size:16px;font-weight:bold;cursor:pointer;margin-top:10px}
 .btn-print{background:#1565c0;color:#fff;border:none;padding:10px 20px;border-radius:5px;font-size:15px;font-weight:bold;cursor:pointer}
-.btn-back{background:#2e7d32;color:#fff;text-decoration:none;padding:9px 16px;border-radius:5px;font-size:14px;font-weight:bold}
-.cert-outer-frame{width:100%;background:linear-gradient(135deg,#fcf6e8 0%,#f7ebd2 50%,#fcf6e8 100%);border:14px solid #7c4d1b;outline:4px double #b8860b;outline-offset:-22px;padding:26px 46px 22px;box-shadow:0 6px 24px rgba(0,0,0,0.22);box-sizing:border-box}
-.sports-icons-row{display:flex;justify-content:center;align-items:center;gap:22px;font-size:32px;margin-bottom:4px}
-.motto-line{text-align:center;font-size:21px;font-weight:900;color:#6d3b09;margin:2px 0 4px}
-.main-title{text-align:center;font-size:20.5px;font-weight:900;color:#2c1808;margin:2px 0}
-.sub-org1{text-align:center;font-size:15.5px;font-weight:700;color:#3e240c;margin:2px 0}
-.sub-org2{text-align:center;font-size:13.5px;font-weight:700;color:#4a2c11;margin:2px 0 8px}
-.cert-heading{text-align:center;font-size:31px;font-weight:900;color:#5c2d06;margin:4px 0 10px;text-shadow:1px 1px 0px #e5c687}
-.cert-paragraph{font-size:15px;line-height:2.05;text-align:justify;color:#1f1207;margin:0}
-.fill-blank{font-weight:700;color:#0b3b75;border-bottom:1.5px dotted #333;padding:0 8px;display:inline-block;min-width:75px;text-align:center}
-.wish-line{text-align:center;font-size:14.5px;font-weight:700;color:#3b2009;margin:10px 0 12px}
-.date-venue-row{display:flex;justify-content:space-between;font-size:15.5px;font-weight:700;color:#2b1707;padding:4px 15px;margin-bottom:14px}
-.sig-row{display:flex;justify-content:space-between;align-items:flex-end;padding:0 15px;margin-top:8px}
+.btn-back{background:#424242;color:#fff;text-decoration:none;padding:9px 16px;border-radius:5px;font-size:14px;font-weight:bold;display:inline-block}
+#certOutputSection{display:none;width:100%;max-width:1020px;flex-direction:column;align-items:center}
+.cert-outer-frame{width:100%;font-family:'Noto Serif Bengali',serif;background:linear-gradient(135deg,#fcf6e8 0%,#f7ebd2 50%,#fcf6e8 100%);border:14px solid #7c4d1b;outline:4px double #b8860b;outline-offset:-22px;padding:24px 44px 20px;box-shadow:0 6px 24px rgba(0,0,0,0.22);box-sizing:border-box;color:#2b1b0e}
+.sports-icons-row{display:flex;justify-content:center;align-items:center;gap:22px;font-size:30px;margin-bottom:2px}
+.motto-line{text-align:center;font-size:21px;font-weight:900;color:#6d3b09;margin:2px 0}
+.main-title{text-align:center;font-size:20px;font-weight:900;color:#2c1808;margin:2px 0}
+.sub-org1{text-align:center;font-size:15px;font-weight:700;color:#3e240c;margin:2px 0}
+.sub-org2{text-align:center;font-size:13px;font-weight:700;color:#4a2c11;margin:2px 0 6px}
+.cert-heading{text-align:center;font-size:30px;font-weight:900;color:#5c2d06;margin:2px 0 8px}
+.cert-paragraph{font-size:14.8px;line-height:2.0;text-align:justify;color:#1f1207;margin:0}
+.fill-blank{font-weight:700;color:#0b3b75;border-bottom:1.5px dotted #333;padding:0 8px;display:inline-block;min-width:65px;text-align:center}
+.wish-line{text-align:center;font-size:14px;font-weight:700;color:#3b2009;margin:8px 0 10px}
+.date-venue-row{display:flex;justify-content:space-between;font-size:15px;font-weight:700;color:#2b1707;padding:2px 15px;margin-bottom:8px}
+.sig-row{display:flex;justify-content:space-between;align-items:flex-end;padding:0 15px}
 .sig-col{text-align:center;width:330px}
-.sig-dots{border-top:1.5px dotted #222;padding-top:4px;font-size:13.8px;font-weight:700;color:#222;line-height:1.45}
+.sig-img{max-height:42px;max-width:160px;object-fit:contain;margin-bottom:2px}
+.sig-dots{border-top:1.5px dotted #222;padding-top:4px;font-size:13.5px;font-weight:700;color:#222;line-height:1.4}
 @media print{
   body{background:#fff;padding:0;display:block}
   .no-print{display:none!important}
-  #mainCertArea{display:block!important;max-width:100%}
-  .cert-outer-frame{box-shadow:none;height:196mm;display:flex;flex-direction:column;justify-content:space-between;padding:22px 44px 18px}
+  #certOutputSection{display:block!important;max-width:100%}
+  .cert-outer-frame{box-shadow:none;height:196mm;display:flex;flex-direction:column;justify-content:space-between;padding:20px 42px 16px}
 }
 </style>
 </head>
 <body>
 
-<div id="processingScreen" class="loader-card no-print">
-  <div class="spinner"></div>
-  <h3 style="margin:0 0 6px;color:#6d3b09;">শংসাপত্র তৈরি হচ্ছে...</h3>
-  <p id="procStatusText" style="margin:0;font-size:13.5px;color:#555;">টুর্নামেন্ট ও প্রতিযোগীর তথ্য লোড হচ্ছে...</p>
-</div>
-
-<div id="mainCertArea">
-  <div class="control-panel no-print">
-    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
-      <a href="admin.html" class="btn-back">⬅️ Back to Admin</a>
-      <label style="font-size:13px;font-weight:bold;">শ্রেণি (Class): <input type="text" id="classInput" placeholder="যেমন: চতুর্থ" style="width:95px;"></label>
-      <label style="font-size:13px;font-weight:bold;">তারিখ: <input type="text" id="dateInput" placeholder="যেমন: ০৫/১২/২০২৬" style="width:110px;"></label>
-    </div>
-    <button type="button" onclick="window.print()" class="btn-print">📥 Download PDF / Print শংসাপত্র</button>
+<!-- ধাপ ১: স্টুডেন্ট প্রোফাইল ও ভাষা নির্বাচন -->
+<div id="profileReviewSection" class="card-box no-print">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+    <h2 style="margin:0;color:#1b5e20;font-size:20px;">👤 প্রতিযোগীর প্রোফাইল ও ফলাফল</h2>
+    <a href="admin.html" class="btn-back">⬅️ Back to Admin</a>
   </div>
 
-  <div class="cert-outer-frame">
-    <div>
-      <div class="sports-icons-row">
-        <span>🏃‍♂️</span><span>🤸‍♀️</span><span>🧘‍♂️</span><span>🏃‍♀️</span><span>🤾‍♂️</span><span>🏆</span>
-      </div>
-      <div class="motto-line">❈ “শরীরমাদ্যং খলু ধর্মসাধনম্” ❈</div>
-      <div id="cTitle" class="main-title">...</div>
-      <div id="cOrg1" class="sub-org1">ব্যবস্থাপনায়: ...</div>
-      <div id="cOrg2" class="sub-org2">পরিচালনায়: ... ক্রীড়া পরিচালন কমিটি (কোচবিহার জেলা প্রাথমিক বিদ্যালয় সংসদ পরিচালিত)</div>
-      <div class="cert-heading">শংসাপত্র</div>
+  <p id="loadingMsg" style="color:#666;font-size:14px;">ডাটাবেস থেকে প্রোফাইল লোড হচ্ছে...</p>
 
-      <p class="cert-paragraph">
-        এই মর্মে শংসাপত্র প্রদান করা যাইতেছে যে, <span id="cSchool" class="fill-blank" style="min-width:240px;">...</span>-এর 
-        <span id="cClass" class="fill-blank" style="min-width:80px;">........</span> শ্রেণির 
-        <strong id="cGenderTitle">ছাত্র/ছাত্রী শ্রীমান/শ্রীমতী</strong> 
-        <span id="cName" class="fill-blank" style="min-width:210px;">...</span> 
-        (পিতা/মাতার নাম: <span id="cFather" class="fill-blank" style="min-width:185px;">...</span>, 
-        জন্মতারিখ: <span id="cDob" class="fill-blank" style="min-width:105px;">...</span>, 
-        Student ID: <span id="cStudentId" class="fill-blank" style="min-width:100px;">...</span>) 
-        অদ্য ইং <span id="cEventDateText" style="font-weight:bold;">০৫/১২/২০২৬</span> তারিখে 
-        <span id="cVenueBody" style="font-weight:bold;">কলোনির মাঠ প্রাঙ্গণে</span> অনুষ্ঠিত 
-        <span id="cBodySportsName" style="font-weight:bold;">...</span>-এ 
-        <span id="cSection" class="fill-blank" style="min-width:110px;">...</span> বিভাগে 
-        <span id="cEvent" class="fill-blank" style="min-width:165px;">...</span> প্রতিযোগিতায় অংশগ্রহণ করিয়া 
-        <span id="cRank" class="fill-blank" style="color:#b71c1c;min-width:75px;">...</span> স্থান অধিকার করিয়াছে।
-      </p>
+  <div id="profileContent" style="display:none;">
+    <table class="prof-table">
+      <tr><td>প্রতিযোগীর নাম (Name):</td><td id="pName"></td></tr>
+      <tr><td>পিতা/মাতার নাম (Father Name):</td><td id="pFather"></td></tr>
+      <tr><td>বিদ্যালয় / ক্লাব (1st Level School):</td><td id="pSchool"></td></tr>
+      <tr><td>শ্রেণি (Class):</td><td id="pClass"></td></tr>
+      <tr><td>জন্মতারিখ (DoB) ও Student ID:</td><td id="pDobId"></td></tr>
+      <tr><td>বিভাগ (Vivag):</td><td id="pVivag"></td></tr>
+      <tr><td>প্রতিযোগিতার নাম (Event):</td><td id="pEvent"></td></tr>
+      <tr><td>অর্জিত স্থান (Rank):</td><td id="pRank" style="font-weight:bold;color:#c62828;font-size:16px;"></td></tr>
+    </table>
 
-      <div class="wish-line">
-        তাহার এই সাফল্য ও ক্রীড়ানৈপুণ্যে আমরা আনন্দিত। আমরা তাহার উজ্জ্বল ভবিষ্যৎ ও সর্বাঙ্গীণ সাফল্য কামনা করি।
-      </div>
-    </div>
-
-    <div>
-      <div class="date-venue-row">
-        <div>তারিখ: <span id="cFooterDate">০৫/১২/২০২৬</span></div>
-        <div>স্থান: <span id="cVenueFooter">কলোনির মাঠ প্রাঙ্গণ</span></div>
+    <div class="lang-box">
+      <label style="font-weight:bold;font-size:15px;color:#1b5e20;display:block;margin-bottom:8px;">
+        🌐 Competitor এর নাম লেখার ভাষা নির্বাচন করুন:
+      </label>
+      <div style="display:flex;gap:15px;flex-wrap:wrap;font-weight:bold;font-size:14.5px;">
+        <label><input type="radio" name="certLang" value="English" checked> English</label>
+        <label><input type="radio" name="certLang" value="Bengali"> Bengali (বাংলা)</label>
+        <label><input type="radio" name="certLang" value="Hindi"> Hindi (हिन्दी)</label>
       </div>
 
-      <div class="sig-row">
-        <div class="sig-col">
-          <svg width="140" height="36" viewBox="0 0 140 45">
-            <path d="M15,30 C25,5 40,40 55,15 C65,5 75,35 95,18 C105,10 115,30 130,22" fill="none" stroke="#1b5e20" stroke-width="2.2" stroke-linecap="round"/>
-          </svg>
-          <div class="sig-dots">যুগ্ম আহ্বায়ক<br><span id="sigOrgLeft">... ক্রীড়া পরিচালন কমিটি</span></div>
+      <!-- Bengali বা Hindi সিলেক্ট করলে এই এডিট বক্সটি খুলবে -->
+      <div id="customLangEditBox" class="edit-grid">
+        <p style="margin:0 0 10px;font-size:13px;color:#b71c1c;font-weight:bold;">
+          ⚠️ নিচে নির্বাচিত ভাষায় তথ্যগুলো লিখুন (এটি ডাটাবেস পরিবর্তন করবে না, শুধুমাত্র শংসাপত্রে প্রিন্ট হবে):
+        </p>
+
+        <div class="edit-row">
+          <label>বিদ্যালয় / ক্লাবের নাম (School / Club Name):</label>
+          <span class="eng-ref">Database (English): <span id="refSchool"></span></span>
+          <input type="text" id="inSchoolLang">
         </div>
 
-        <div class="sig-col">
-          <svg width="140" height="36" viewBox="0 0 140 45">
-            <path d="M10,35 Q30,5 45,30 T80,20 T125,28" fill="none" stroke="#0d47a1" stroke-width="2.2" stroke-linecap="round"/>
-            <path d="M25,38 Q65,33 115,36" fill="none" stroke="#0d47a1" stroke-width="1.2"/>
-          </svg>
-          <div class="sig-dots">সভাপতি<br><span id="sigOrgRight">... ক্রীড়া পরিচালন কমিটি</span></div>
+        <div class="edit-row">
+          <label>প্রতিযোগীর নাম (Student Name):</label>
+          <span class="eng-ref">Database (English): <span id="refName"></span></span>
+          <input type="text" id="inNameLang">
+        </div>
+
+        <div class="edit-row">
+          <label>পিতা/মাতার নাম (Father Name):</label>
+          <span class="eng-ref">Database (English): <span id="refFather"></span></span>
+          <input type="text" id="inFatherLang">
+        </div>
+
+        <div class="edit-row">
+          <label>শ্রেণি (Class):</label>
+          <span class="eng-ref">Database: <span id="refClass"></span></span>
+          <input type="text" id="inClassLang" placeholder="যেমন: চতুর্থ">
+        </div>
+
+        <div class="edit-row">
+          <label>বালক / বালিকা নির্বাচন করুন:</label>
+          <span class="eng-ref">Database বিভাগ: <span id="refVivag"></span></span>
+          <select id="inGenderLang">
+            <option value="ছাত্র শ্রীমান">বালক (ছাত্র শ্রীমান)</option>
+            <option value="ছাত্রী শ্রীমতী">বালিকা (ছাত্রী শ্রীমতী)</option>
+          </select>
         </div>
       </div>
+
+      <button type="button" id="createCertBtn" class="btn-create">📜 Create Certificate</button>
     </div>
   </div>
 </div>
@@ -119,7 +128,6 @@ document.addEventListener("DOMContentLoaded", async function() {
   const params = new URLSearchParams(window.location.search);
   const sportsId = params.get('sportsId');
   const entryKey = params.get('key');
-  const statusEl = document.getElementById('procStatusText');
 
   function toBengaliDigits(str) {
     if (!str) return "";
@@ -136,86 +144,153 @@ document.addEventListener("DOMContentLoaded", async function() {
     return toBengaliDigits(dateStr);
   }
 
-  document.getElementById('classInput').addEventListener('input', function() {
-    document.getElementById('cClass').innerText = this.value.trim() || "........";
-  });
-
-  document.getElementById('dateInput').addEventListener('input', function() {
-    const val = this.value.trim() || "০৫/১২/২০২৬";
-    document.getElementById('cFooterDate').innerText = val;
-    document.getElementById('cEventDateText').innerText = val;
-  });
-
   if (!sportsId || !entryKey) {
-    statusEl.innerHTML = '<span style="color:red;font-weight:bold;">❌ ভুল লিংক! অনুগ্রহ করে Admin Panel থেকে আসুন।</span>';
+    document.getElementById('loadingMsg').innerHTML = '<span style="color:red;font-weight:bold;">❌ ভুল লিংক! অনুগ্রহ করে Admin Panel থেকে আসুন।</span>';
     return;
   }
 
+  let sportInfo = null;
+  let compData = null;
+
   try {
-    // ১. ডাটাবেস থেকে Sports Name এবং Organiser-এর নাম আনা
     const sportRes = await fetch(DB_URL + "/sports_requests/" + sportsId + ".json");
-    const sportInfo = await sportRes.json();
+    sportInfo = await sportRes.json();
+
+    const compRes = await fetch(DB_URL + "/entries/" + sportsId + "/" + entryKey + ".json");
+    compData = await compRes.json();
+
+    if (!compData) {
+      document.getElementById('loadingMsg').innerHTML = '<span style="color:red;font-weight:bold;">❌ প্রতিযোগীর তথ্য পাওয়া যায়নি!</span>';
+      return;
+    }
+
+    const r = Number(compData.rank);
+    const rankEn = r === 1 ? "1st (প্রথম)" : r === 2 ? "2nd (দ্বিতীয়)" : r === 3 ? "3rd (তৃতীয়)" : "Participant";
+    const permSchool = compData.originalSchool || compData.school || "";
+
+    // প্রোফাইল টেবিল পূরণ
+    document.getElementById('pName').innerText = compData.name || "";
+    document.getElementById('pFather').innerText = compData.fatherName || "";
+    document.getElementById('pSchool').innerText = permSchool;
+    document.getElementById('pClass').innerText = compData.studentClass || "উল্লেখ নেই";
+    document.getElementById('pDobId').innerText = (compData.dob || "") + " | ID: " + (compData.studentId || "N/A");
+    document.getElementById('pVivag').innerText = compData.section || "";
+    document.getElementById('pEvent').innerText = compData.eventName || "";
+    document.getElementById('pRank').innerText = rankEn;
+
+    // ইংরেজি রেফারেন্স ও এডিট ইনপুট প্রি-ফিল
+    document.getElementById('refSchool').innerText = permSchool;
+    document.getElementById('refName').innerText = compData.name || "";
+    document.getElementById('refFather').innerText = compData.fatherName || "";
+    document.getElementById('refClass').innerText = compData.studentClass || "N/A";
+    document.getElementById('refVivag').innerText = compData.section || "";
+
+    document.getElementById('inSchoolLang').value = permSchool;
+    document.getElementById('inNameLang').value = compData.name || "";
+    document.getElementById('inFatherLang').value = compData.fatherName || "";
+    document.getElementById('inClassLang').value = compData.studentClass || "";
+    if ((compData.section || "").includes("বালিকা")) {
+      document.getElementById('inGenderLang').value = "ছাত্রী শ্রীমতী";
+    } else {
+      document.getElementById('inGenderLang').value = "ছাত্র শ্রীমান";
+    }
+
+    document.getElementById('loadingMsg').style.display = 'none';
+    document.getElementById('profileContent').style.display = 'block';
+  } catch (e) {
+    document.getElementById('loadingMsg').innerHTML = '<span style="color:red;">এরর: ' + e.message + '</span>';
+  }
+
+  // ভাষা পরিবর্তন করলে এডিট বক্স দেখানো/লুকানো
+  document.querySelectorAll('input[name="certLang"]').forEach(radio => {
+    radio.addEventListener('change', function() {
+      const editBox = document.getElementById('customLangEditBox');
+      if (this.value === 'Bengali' || this.value === 'Hindi') {
+        editBox.style.display = 'block';
+      } else {
+        editBox.style.display = 'none';
+      }
+    });
+  });
+
+  // Create Certificate বাটনে ক্লিক করলে শংসাপত্র তৈরি
+  document.getElementById('createCertBtn').addEventListener('click', function() {
+    const selectedLang = document.querySelector('input[name="certLang"]:checked').value;
+    let localAdmin = null;
+    try { localAdmin = JSON.parse(localStorage.getItem('lispoAdmin')); } catch (e) {}
 
     const sportsTitle = (sportInfo && sportInfo.title) ? sportInfo.title : "বার্ষিক ক্রীড়া প্রতিযোগিতা – ২০২৬";
-    const organiserName = (sportInfo && sportInfo.organiser) ? sportInfo.organiser : "আয়োজক সংস্থা";
-    const venueName = (sportInfo && sportInfo.venue && sportInfo.venue !== "NA") ? sportInfo.venue : "কলোনির মাঠ প্রাঙ্গণ";
+    const organiserName = (sportInfo && (sportInfo.organiser || sportInfo.organizer || sportInfo.orgName))
+      || (localAdmin && (localAdmin.organiser || localAdmin.organizer))
+      || "আয়োজক সংস্থা";
+    const venueName = (sportInfo && sportInfo.venue && sportInfo.venue !== "NA") ? sportInfo.venue : "কলোনির";
     const bnDate = (sportInfo && sportInfo.date) ? formatDateBn(sportInfo.date) : "০৫/১২/২০২৬";
+    const timeText = (sportInfo && sportInfo.time) ? sportInfo.time : "শনিবার সকাল ১০";
 
-    document.getElementById('cTitle').innerText = sportsTitle;
+    const r = Number(compData.rank);
+    const rankBn = r === 1 ? "প্রথম" : r === 2 ? "দ্বিতীয়" : r === 3 ? "তৃতীয়" : "বিশেষ";
+    const permSchool = compData.originalSchool || compData.school || "";
+    const secStr = compData.section || "";
+
+    let finalSchool = permSchool;
+    let finalName = compData.name || "";
+    let finalFather = compData.fatherName || "";
+    let finalClass = compData.studentClass || "........";
+    let finalGender = secStr.includes("বালিকা") ? "ছাত্রী শ্রীমতী" : "ছাত্র শ্রীমান";
+
+    if (selectedLang === 'Bengali' || selectedLang === 'Hindi') {
+      finalSchool = document.getElementById('inSchoolLang').value.trim() || permSchool;
+      finalName = document.getElementById('inNameLang').value.trim() || compData.name;
+      finalFather = document.getElementById('inFatherLang').value.trim() || compData.fatherName;
+      finalClass = document.getElementById('inClassLang').value.trim() || "........";
+      finalGender = document.getElementById('inGenderLang').value;
+    }
+
+    document.getElementById('cTitle').innerText = sportsTitle + " (" + sportsId + ")";
     document.getElementById('cBodySportsName').innerText = sportsTitle;
     document.getElementById('cOrg1').innerText = "ব্যবস্থাপনায়: " + organiserName;
     document.getElementById('cOrg2').innerText = "পরিচালনায়: " + organiserName + " ক্রীড়া পরিচালন কমিটি (কোচবিহার জেলা প্রাথমিক বিদ্যালয় সংসদ পরিচালিত)";
     document.getElementById('sigOrgLeft').innerText = organiserName + " ক্রীড়া পরিচালন কমিটি";
     document.getElementById('sigOrgRight').innerText = organiserName + " ক্রীড়া পরিচালন কমিটি";
-    document.getElementById('cVenueBody').innerText = venueName + " প্রাঙ্গণে";
+
+    document.getElementById('cSchool').innerText = finalSchool;
+    document.getElementById('cClass').innerText = finalClass;
+    document.getElementById('cGenderTitle').innerText = finalGender;
+    document.getElementById('cName').innerText = finalName;
+    document.getElementById('cFather').innerText = finalFather;
+    document.getElementById('cDob').innerText = formatDateBn(compData.dob);
+    document.getElementById('cStudentId').innerText = compData.studentId || "N/A";
+    document.getElementById('cEventDateText').innerText = bnDate;
+    document.getElementById('cEventTimeText').innerText = timeText;
+    document.getElementById('cVenueBody').innerText = venueName;
     document.getElementById('cVenueFooter').innerText = venueName;
     document.getElementById('cFooterDate').innerText = bnDate;
-    document.getElementById('cEventDateText').innerText = bnDate;
-    document.getElementById('dateInput').value = bnDate;
-
-    // ২. প্রতিযোগীর তথ্য লোড করা
-    const compRes = await fetch(DB_URL + "/entries/" + sportsId + "/" + entryKey + ".json");
-    const comp = await compRes.json();
-
-    if (!comp) {
-      statusEl.innerHTML = '<span style="color:red;font-weight:bold;">❌ প্রতিযোগীর তথ্য পাওয়া যায়নি!</span>';
-      return;
-    }
-
-    const r = Number(comp.rank);
-    const rankBn = r === 1 ? "প্রথম" : r === 2 ? "দ্বিতীয়" : r === 3 ? "তৃতীয়" : "বিশেষ";
-    const permanentSchool = comp.originalSchool || comp.school || "............";
-    const secStr = comp.section || "";
-
-    // বিভাগ থেকে বালক/বালিকা চিনে "ছাত্র শ্রীমান" বা "ছাত্রী শ্রীমতী" বসানো
-    if (secStr.includes("বালিকা")) {
-      document.getElementById('cGenderTitle').innerText = "ছাত্রী শ্রীমতী";
-    } else if (secStr.includes("বালক")) {
-      document.getElementById('cGenderTitle').innerText = "ছাত্র শ্রীমান";
-    }
-
-    document.getElementById('cSchool').innerText = permanentSchool;
-    document.getElementById('cName').innerText = comp.name || "............";
-    document.getElementById('cFather').innerText = comp.fatherName || "............";
-    document.getElementById('cDob').innerText = formatDateBn(comp.dob);
-    document.getElementById('cStudentId').innerText = comp.studentId || "N/A";
-    document.getElementById('cSection').innerText = secStr || "............";
-    document.getElementById('cEvent').innerText = comp.eventName || "............";
+    document.getElementById('cVivag').innerText = secStr;
+    document.getElementById('cEvent').innerText = compData.eventName || "";
     document.getElementById('cRank').innerText = rankBn;
 
-    if (comp.studentClass) {
-      document.getElementById('cClass').innerText = comp.studentClass;
-      document.getElementById('classInput').value = comp.studentClass;
+    // আপলোড করা স্বাক্ষর বসানো (না থাকলে ডিফল্ট স্বাক্ষর দেখাবে)
+    const jSigBox = document.getElementById('jointSigContainer');
+    const pSigBox = document.getElementById('presSigContainer');
+    if (sportInfo && sportInfo.sigJoint) {
+      jSigBox.innerHTML = '<img src="' + sportInfo.sigJoint + '" class="sig-img" alt="Signature">';
+    } else {
+      jSigBox.innerHTML = '<svg width="130" height="34" viewBox="0 0 140 45"><path d="M15,30 C25,5 40,40 55,15 C65,5 75,35 95,18 C105,10 115,30 130,22" fill="none" stroke="#1b5e20" stroke-width="2.2" stroke-linecap="round"/></svg>';
+    }
+    if (sportInfo && sportInfo.sigPres) {
+      pSigBox.innerHTML = '<img src="' + sportInfo.sigPres + '" class="sig-img" alt="Signature">';
+    } else {
+      pSigBox.innerHTML = '<svg width="130" height="34" viewBox="0 0 140 45"><path d="M10,35 Q30,5 45,30 T80,20 T125,28" fill="none" stroke="#0d47a1" stroke-width="2.2" stroke-linecap="round"/></svg>';
     }
 
-    setTimeout(() => {
-      document.getElementById('processingScreen').style.display = 'none';
-      document.getElementById('mainCertArea').style.display = 'flex';
-    }, 500);
+    document.getElementById('profileReviewSection').style.display = 'none';
+    document.getElementById('certOutputSection').style.display = 'flex';
+  });
 
-  } catch (err) {
-    statusEl.innerHTML = '<span style="color:red;font-weight:bold;">সমস্যা হয়েছে: ' + err.message + '</span>';
-  }
+  document.getElementById('backToEditBtn').addEventListener('click', function() {
+    document.getElementById('certOutputSection').style.display = 'none';
+    document.getElementById('profileReviewSection').style.display = 'block';
+  });
 });
 </script>
 </body>
