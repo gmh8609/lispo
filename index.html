@@ -115,24 +115,36 @@ body{font-family:sans-serif;margin:0;background:#f0f4f8;color:#222;display:flex;
       <button type="button" class="btn-sm-blue" id="adminLoginBtn">Login</button>
     </div>
 
-    <!-- ২. Host New Sports -->
+        <!-- ২. Host New Sports -->
     <div id="panelHostNew" class="panel-box">
       <h2>➕ Host New Sports</h2>
       <div class="form-group">
         <label>টুর্নামেন্টের নাম (Sports Title):</label>
-        <input type="text" id="hostTitle" placeholder="যেমন: বার্ষিক ক্রীড়া প্রতিযোগিতা ২০২৬">
+        <input type="text" id="hostTitle" placeholder="যেমন: বামনহাট ১নং গ্রাম পঞ্চায়েত স্তরের ৪৩তম বার্ষিক ক্রীড়া প্রতিযোগিতা – ২০২৬">
       </div>
       <div class="form-group">
-        <label>আয়োজক সংস্থা / ক্লাব (Organised By):</label>
-        <input type="text" id="hostOrganiser" placeholder="ক্লাব বা বিদ্যালয়ের নাম">
+        <label>আয়োজক সংস্থা / পঞ্চায়েত (Organiser):</label>
+        <input type="text" id="hostOrganiser" placeholder="যেমন: বামনহাট-১নং গ্রাম পঞ্চায়েত">
       </div>
       <div class="form-group">
         <label>স্থান (Venue):</label>
-        <input type="text" id="hostVenue" placeholder="খেলার মাঠের নাম">
+        <input type="text" id="hostVenue" placeholder="যেমন: কলোনির">
       </div>
       <div class="form-group">
         <label>তারিখ (Date):</label>
         <input type="date" id="hostDate">
+      </div>
+      <div class="form-group">
+        <label>সময় (Time):</label>
+        <input type="text" id="hostTime" placeholder="যেমন: শনিবার সকাল ১০">
+      </div>
+      <div class="form-group">
+        <label>যুগ্ম আহ্বায়কের স্বাক্ষর (Joint Convenor Signature):</label>
+        <input type="file" id="hostSigJoint" accept="image/*">
+      </div>
+      <div class="form-group">
+        <label>সভাপতির স্বাক্ষর (President Signature):</label>
+        <input type="file" id="hostSigPres" accept="image/*">
       </div>
       <div class="form-group">
         <label>হোস্টের মোবাইল নম্বর:</label>
@@ -145,6 +157,7 @@ body{font-family:sans-serif;margin:0;background:#f0f4f8;color:#222;display:flex;
       <button type="button" class="btn-sm-green" id="hostSubmitBtn">Submit Request</button>
       <div id="hostSuccessOutput"></div>
     </div>
+
 
     <!-- ৩. New Sports Register Status -->
     <div id="panelRegStatus" class="panel-box">
@@ -344,22 +357,71 @@ document.addEventListener("DOMContentLoaded", function() {
   });
 
   // Host New Sports
+    // ছবিকে ছোট করে Base64-এ রূপান্তরের ফাংশন
+  function fileToBase64(file) {
+    return new Promise((resolve) => {
+      if (!file) return resolve("");
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          const maxW = 280;
+          const scale = maxW / img.width;
+          canvas.width = maxW;
+          canvas.height = img.height * scale;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          resolve(canvas.toDataURL('image/png'));
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  // Host New Sports আবেদন জমা দেওয়া
   document.getElementById('hostSubmitBtn').addEventListener('click', async function() {
     const title = document.getElementById('hostTitle').value.trim();
     const organiser = document.getElementById('hostOrganiser').value.trim();
     const venue = document.getElementById('hostVenue').value.trim();
     const date = document.getElementById('hostDate').value;
+    const time = document.getElementById('hostTime').value.trim();
     const mobile = document.getElementById('hostMobile').value.trim();
     const adminPass = document.getElementById('hostPass').value;
-    if (!title || !organiser || !venue || !date || !mobile || !adminPass) return alert("সবগুলো ঘর পূরণ করুন!");
+
+    if (!title || !organiser || !venue || !date || !mobile || !adminPass) {
+      return alert("সবগুলো ঘর পূরণ করুন!");
+    }
 
     this.innerText = "Submitting...";
     this.disabled = true;
+
+    const jointFile = document.getElementById('hostSigJoint').files.item(0);
+    const presFile = document.getElementById('hostSigPres').files.item(0);
+    const sigJoint = await fileToBase64(jointFile);
+    const sigPres = await fileToBase64(presFile);
+
     const newSportsId = "LISPO" + Math.floor(1000 + Math.random() * 9000);
-    const reqObj = { sportsId: newSportsId, title: title, organiser: organiser, venue: venue, date: date, mobile: mobile, adminPass: adminPass, status: "Pending" };
+    const reqObj = {
+      sportsId: newSportsId,
+      title: title,
+      organiser: organiser,
+      venue: venue,
+      date: date,
+      time: time || "সকাল ১০",
+      sigJoint: sigJoint,
+      sigPres: sigPres,
+      mobile: mobile,
+      adminPass: adminPass,
+      status: "Pending"
+    };
 
     try {
-      await fetch(DB_URL + "/sports_requests/" + newSportsId + ".json", { method: 'PUT', body: JSON.stringify(reqObj) });
+      await fetch(DB_URL + "/sports_requests/" + newSportsId + ".json", {
+        method: 'PUT',
+        body: JSON.stringify(reqObj)
+      });
       document.getElementById('hostSuccessOutput').innerHTML = '<div style="background:#e8f5e9;padding:10px;border-radius:4px;margin-top:10px;font-size:13px;">✅ আবেদন জমা হয়েছে! আপনার Sports ID: <strong>' + newSportsId + '</strong> (Status: Pending)</div>';
     } catch (e) {
       alert("সমস্যা হয়েছে: " + e.message);
