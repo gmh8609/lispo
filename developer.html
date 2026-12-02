@@ -137,32 +137,22 @@ th{background:#f5f7fa;color:#1a237e;font-weight:bold}
 
 <!-- Edit পপআপ মোডাল -->
 <div id="editSportModal" class="modal">
-  <div class="modal-content">
+  <div class="modal-content" style="max-height:90vh;overflow-y:auto;">
     <span class="close-btn" id="closeEditModal">&times;</span>
-    <h3 style="margin-top:0;color:#1a237e;">✏️ স্পোর্টস তথ্য এডিট করুন</h3>
+    <h3 style="margin-top:0;color:#1a237e;">✏️ স্পোর্টস তথ্য ও স্বাক্ষর এডিট করুন</h3>
     <input type="hidden" id="editSportKey">
-    <div class="form-group">
-      <label>Sports Name (Title):</label>
-      <input type="text" id="editSportTitle">
-    </div>
-    <div class="form-group">
-      <label>Organiser Name:</label>
-      <input type="text" id="editSportOrg">
-    </div>
-    <div class="form-group">
-      <label>Venue:</label>
-      <input type="text" id="editSportVenue">
-    </div>
-    <div class="form-group">
-      <label>Date:</label>
-      <input type="date" id="editSportDate">
-    </div>
-    <div class="form-group">
-      <label>Admin Password:</label>
-      <input type="text" id="editSportPass">
-    </div>
+    <div class="form-group"><label>Sports Name (Title):</label><input type="text" id="editSportTitle"></div>
+    <div class="form-group"><label>Organiser Name:</label><input type="text" id="editSportOrg"></div>
+    <div class="form-group"><label>Venue:</label><input type="text" id="editSportVenue"></div>
+    <div class="form-group"><label>Date:</label><input type="date" id="editSportDate"></div>
+    <div class="form-group"><label>Time (সময়):</label><input type="text" id="editSportTime" placeholder="যেমন: শনিবার সকাল ১০"></div>
+    <div class="form-group"><label>যুগ্ম আহ্বায়কের স্বাক্ষর আপলোড (ঐচ্ছিক):</label><input type="file" id="editSigJointFile" accept="image/*"></div>
+    <div class="form-group"><label>সভাপতির স্বাক্ষর আপলোড (ঐচ্ছিক):</label><input type="file" id="editSigPresFile" accept="image/*"></div>
+    <div class="form-group"><label>Admin Password:</label><input type="text" id="editSportPass"></div>
     <button type="button" id="saveSportEditBtn" class="btn-refresh" style="width:100%;padding:10px;font-size:14px;">💾 Save Changes</button>
   </div>
+</div>
+
 </div>
 <script>
 document.addEventListener("DOMContentLoaded", function() {
