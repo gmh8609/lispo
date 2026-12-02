@@ -124,10 +124,16 @@ body{font-family:sans-serif;margin:0;background:#e6ece8;display:flex;flex-direct
 </div>
 
   
+
 <script>
 const DB_URL = "https://lispo-us-default-rtdb.firebaseio.com";
 let sportInfo = null;
 let compData = null;
+
+function setTxt(id, val) {
+  const el = document.getElementById(id);
+  if (el) el.innerText = val;
+}
 
 function toBengaliDigits(str) {
   if (!str) return "";
@@ -172,20 +178,20 @@ document.addEventListener("DOMContentLoaded", async function() {
     const rankEn = r === 1 ? "1st (প্রথম)" : r === 2 ? "2nd (দ্বিতীয়)" : r === 3 ? "3rd (তৃতীয়)" : "Participant";
     const permSchool = compData.originalSchool || compData.school || "";
 
-    document.getElementById('pName').innerText = compData.name || "";
-    document.getElementById('pFather').innerText = compData.fatherName || "";
-    document.getElementById('pSchool').innerText = permSchool;
-    document.getElementById('pClass').innerText = compData.studentClass || "উল্লেখ নেই";
-    document.getElementById('pDobId').innerText = (compData.dob || "") + " | ID: " + (compData.studentId || "N/A");
-    document.getElementById('pVivag').innerText = compData.section || "";
-    document.getElementById('pEvent').innerText = compData.eventName || "";
-    document.getElementById('pRank').innerText = rankEn;
+    setTxt('pName', compData.name || "");
+    setTxt('pFather', compData.fatherName || "");
+    setTxt('pSchool', permSchool);
+    setTxt('pClass', compData.studentClass || "উল্লেখ নেই");
+    setTxt('pDobId', (compData.dob || "") + " | ID: " + (compData.studentId || "N/A"));
+    setTxt('pVivag', compData.section || "");
+    setTxt('pEvent', compData.eventName || "");
+    setTxt('pRank', rankEn);
 
-    document.getElementById('refSchool').innerText = permSchool;
-    document.getElementById('refName').innerText = compData.name || "";
-    document.getElementById('refFather').innerText = compData.fatherName || "";
-    document.getElementById('refClass').innerText = compData.studentClass || "N/A";
-    document.getElementById('refVivag').innerText = compData.section || "";
+    setTxt('refSchool', permSchool);
+    setTxt('refName', compData.name || "");
+    setTxt('refFather', compData.fatherName || "");
+    setTxt('refClass', compData.studentClass || "N/A");
+    setTxt('refVivag', compData.section || "");
 
     document.getElementById('inSchoolLang').value = permSchool;
     document.getElementById('inNameLang').value = compData.name || "";
@@ -203,7 +209,6 @@ document.addEventListener("DOMContentLoaded", async function() {
     document.getElementById('loadingMsg').innerHTML = '<span style="color:red;">এরর: ' + e.message + '</span>';
   }
 
-  // ভাষা পরিবর্তন করলে এডিট বক্স দেখানো/লুকানো
   document.querySelectorAll('input[name="certLang"]').forEach(function(radio) {
     radio.addEventListener('change', function() {
       const editBox = document.getElementById('customLangEditBox');
@@ -215,94 +220,95 @@ document.addEventListener("DOMContentLoaded", async function() {
     });
   });
 
-  // Create Certificate বাটন ক্লিক ইভেন্ট
   document.getElementById('createCertBtn').addEventListener('click', function() {
-    try {
-      if (!compData) {
-        alert("প্রতিযোগীর ডেটা এখনো লোড হয়নি! পেজটি রিফ্রেশ করুন।");
-        return;
-      }
+    if (!compData) return alert("প্রতিযোগীর ডেটা লোড হয়নি!");
 
-      const checkedRadio = document.querySelector('input[name="certLang"]:checked');
-      const selectedLang = checkedRadio ? checkedRadio.value : "English";
+    const checkedRadio = document.querySelector('input[name="certLang"]:checked');
+    const selectedLang = checkedRadio ? checkedRadio.value : "English";
 
-      let localAdmin = null;
-      try { localAdmin = JSON.parse(localStorage.getItem('lispoAdmin')); } catch (e) {}
+    let localAdmin = null;
+    try { localAdmin = JSON.parse(localStorage.getItem('lispoAdmin')); } catch (e) {}
 
-      const sportsTitle = (sportInfo && sportInfo.title) ? sportInfo.title : "বার্ষিক ক্রীড়া প্রতিযোগিতা – ২০২৬";
-      const organiserName = (sportInfo && (sportInfo.organiser || sportInfo.organizer || sportInfo.orgName))
-        || (localAdmin && (localAdmin.organiser || localAdmin.organizer))
-        || "আয়োজক সংস্থা";
-      const venueName = (sportInfo && sportInfo.venue && sportInfo.venue !== "NA") ? sportInfo.venue : "কলোনির";
-      const bnDate = (sportInfo && sportInfo.date) ? formatDateBn(sportInfo.date) : "০৫/১২/২০২৬";
-      const timeText = (sportInfo && sportInfo.time) ? sportInfo.time : "শনিবার সকাল ১০";
+    const sportsTitle = (sportInfo && sportInfo.title) ? sportInfo.title : "বার্ষিক ক্রীড়া প্রতিযোগিতা – ২০২৬";
+    const organiserName = (sportInfo && (sportInfo.organiser || sportInfo.organizer || sportInfo.orgName))
+      || (localAdmin && (localAdmin.organiser || localAdmin.organizer))
+      || "আয়োজক সংস্থা";
+    const venueName = (sportInfo && sportInfo.venue && sportInfo.venue !== "NA") ? sportInfo.venue : "কলোনির";
+    const bnDate = (sportInfo && sportInfo.date) ? formatDateBn(sportInfo.date) : "০৫/১২/২০২৬";
+    const timeText = (sportInfo && sportInfo.time) ? sportInfo.time : "শনিবার সকাল ১০";
 
-      const r = Number(compData.rank);
-      const rankBn = r === 1 ? "প্রথম" : r === 2 ? "দ্বিতীয়" : r === 3 ? "তৃতীয়" : "বিশেষ";
-      const permSchool = compData.originalSchool || compData.school || "";
-      const secStr = compData.section || "";
+    const r = Number(compData.rank);
+    const rankBn = r === 1 ? "প্রথম" : r === 2 ? "দ্বিতীয়" : r === 3 ? "তৃতীয়" : "বিশেষ";
+    const permSchool = compData.originalSchool || compData.school || "";
+    const secStr = compData.section || "";
 
-      let finalSchool = permSchool;
-      let finalName = compData.name || "";
-      let finalFather = compData.fatherName || "";
-      let finalClass = compData.studentClass || "........";
-      let finalGender = secStr.indexOf("বালিকা") !== -1 ? "ছাত্রী শ্রীমতী" : "ছাত্র শ্রীমান";
+    let finalSchool = permSchool;
+    let finalName = compData.name || "";
+    let finalFather = compData.fatherName || "";
+    let finalClass = compData.studentClass || "........";
+    let finalGender = secStr.indexOf("বালিকা") !== -1 ? "ছাত্রী শ্রীমতী" : "ছাত্র শ্রীমান";
 
-      if (selectedLang === 'Bengali' || selectedLang === 'Hindi') {
-        finalSchool = document.getElementById('inSchoolLang').value.trim() || permSchool;
-        finalName = document.getElementById('inNameLang').value.trim() || compData.name;
-        finalFather = document.getElementById('inFatherLang').value.trim() || compData.fatherName;
-        finalClass = document.getElementById('inClassLang').value.trim() || "........";
-        finalGender = document.getElementById('inGenderLang').value;
-      }
+    if (selectedLang === 'Bengali' || selectedLang === 'Hindi') {
+      finalSchool = document.getElementById('inSchoolLang').value.trim() || permSchool;
+      finalName = document.getElementById('inNameLang').value.trim() || compData.name;
+      finalFather = document.getElementById('inFatherLang').value.trim() || compData.fatherName;
+      finalClass = document.getElementById('inClassLang').value.trim() || "........";
+      finalGender = document.getElementById('inGenderLang').value;
+    }
 
-      document.getElementById('cTitle').innerText = sportsTitle + " (" + sportsId + ")";
-      document.getElementById('cBodySportsName').innerText = sportsTitle;
-      document.getElementById('cOrg1').innerText = "ব্যবস্থাপনায়: " + organiserName;
-      document.getElementById('cOrg2').innerText = "পরিচালনায়: " + organiserName + " ক্রীড়া পরিচালন কমিটি (কোচবিহার জেলা প্রাথমিক বিদ্যালয় সংসদ পরিচালিত)";
-      document.getElementById('sigOrgLeft').innerText = organiserName + " ক্রীড়া পরিচালন কমিটি";
-      document.getElementById('sigOrgRight').innerText = organiserName + " ক্রীড়া পরিচালন কমিটি";
+    setTxt('cTitle', sportsTitle + " (" + sportsId + ")");
+    setTxt('cBodySportsName', sportsTitle);
+    setTxt('cOrg1', "ব্যবস্থাপনায়: " + organiserName);
+    setTxt('cOrg2', "পরিচালনায়: " + organiserName + " ক্রীড়া পরিচালন কমিটি (কোচবিহার জেলা প্রাথমিক বিদ্যালয় সংসদ পরিচালিত)");
+    setTxt('sigOrgLeft', organiserName + " ক্রীড়া পরিচালন কমিটি");
+    setTxt('sigOrgRight', organiserName + " ক্রীড়া পরিচালন কমিটি");
 
-      document.getElementById('cSchool').innerText = finalSchool;
-      document.getElementById('cClass').innerText = finalClass;
-      document.getElementById('cGenderTitle').innerText = finalGender;
-      document.getElementById('cName').innerText = finalName;
-      document.getElementById('cFather').innerText = finalFather;
-      document.getElementById('cDob').innerText = formatDateBn(compData.dob);
-      document.getElementById('cStudentId').innerText = compData.studentId || "N/A";
-      document.getElementById('cEventDateText').innerText = bnDate;
-      document.getElementById('cEventTimeText').innerText = timeText;
-      document.getElementById('cVenueBody').innerText = venueName;
-      document.getElementById('cVenueFooter').innerText = venueName;
-      document.getElementById('cFooterDate').innerText = bnDate;
-      document.getElementById('cVivag').innerText = secStr;
-      document.getElementById('cEvent').innerText = compData.eventName || "";
-      document.getElementById('cRank').innerText = rankBn;
+    setTxt('cSchool', finalSchool);
+    setTxt('cClass', finalClass);
+    setTxt('cGenderTitle', finalGender);
+    setTxt('cName', finalName);
+    setTxt('cFather', finalFather);
+    setTxt('cDob', formatDateBn(compData.dob));
+    setTxt('cStudentId', compData.studentId || "N/A");
+    setTxt('cEventDateText', bnDate);
+    setTxt('cEventTimeText', timeText);
+    setTxt('cVenueBody', venueName);
+    setTxt('cVenueFooter', venueName);
+    setTxt('cVenue', venueName);
+    setTxt('cFooterDate', bnDate);
+    setTxt('cVivag', secStr);
+    setTxt('cSection', secStr);
+    setTxt('cEvent', compData.eventName || "");
+    setTxt('cRank', rankBn);
 
-      const jSigBox = document.getElementById('jointSigContainer');
-      const pSigBox = document.getElementById('presSigContainer');
+    const jSigBox = document.getElementById('jointSigContainer');
+    const pSigBox = document.getElementById('presSigContainer');
+    if (jSigBox) {
       if (sportInfo && sportInfo.sigJoint) {
         jSigBox.innerHTML = '<img src="' + sportInfo.sigJoint + '" class="sig-img" alt="Signature">';
       } else {
         jSigBox.innerHTML = '<svg width="130" height="34" viewBox="0 0 140 45"><path d="M15,30 C25,5 40,40 55,15 C65,5 75,35 95,18 C105,10 115,30 130,22" fill="none" stroke="#1b5e20" stroke-width="2.2" stroke-linecap="round"/></svg>';
       }
+    }
+    if (pSigBox) {
       if (sportInfo && sportInfo.sigPres) {
         pSigBox.innerHTML = '<img src="' + sportInfo.sigPres + '" class="sig-img" alt="Signature">';
       } else {
         pSigBox.innerHTML = '<svg width="130" height="34" viewBox="0 0 140 45"><path d="M10,35 Q30,5 45,30 T80,20 T125,28" fill="none" stroke="#0d47a1" stroke-width="2.2" stroke-linecap="round"/></svg>';
       }
-
-      document.getElementById('profileReviewSection').style.display = 'none';
-      document.getElementById('certOutputSection').style.display = 'flex';
-    } catch (err) {
-      alert("শংসাপত্র তৈরিতে এরর: " + err.message);
     }
+
+    document.getElementById('profileReviewSection').style.display = 'none';
+    document.getElementById('certOutputSection').style.display = 'flex';
   });
 
-  document.getElementById('backToEditBtn').addEventListener('click', function() {
-    document.getElementById('certOutputSection').style.display = 'none';
-    document.getElementById('profileReviewSection').style.display = 'block';
-  });
+  const backBtn = document.getElementById('backToEditBtn');
+  if (backBtn) {
+    backBtn.addEventListener('click', function() {
+      document.getElementById('certOutputSection').style.display = 'none';
+      document.getElementById('profileReviewSection').style.display = 'block';
+    });
+  }
 });
 </script>
 </body>
