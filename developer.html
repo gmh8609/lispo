@@ -154,10 +154,15 @@ th{background:#f5f7fa;color:#1a237e;font-weight:bold}
 </div>
 
 </div>
-<script>
-document.addEventListener("DOMContentLoaded", function() {
-      const DEV_SECRET_PASS = "gmhnk@123#";
 
+  
+
+            <script>
+document.addEventListener("DOMContentLoaded", function() {
+  const DB_URL = "https://firebaseio.com";
+  const DEV_SECRET_PASS = "admin1234"; // আপনার গোপন পাসওয়ার্ড এখানে সেট করুন
+
+  // ডেভেলপার লগইন ও পেজ থেকে বের হলেই অটো-লগআউট
   document.getElementById('devUnlockBtn').addEventListener('click', function() {
     const entered = document.getElementById('devPassInput').value;
     if (entered === DEV_SECRET_PASS) {
@@ -167,7 +172,6 @@ document.addEventListener("DOMContentLoaded", function() {
     }
   });
 
-  // পেজ থেকে বের হলে বা ট্যাব মিনিমাইজ/বন্ধ করলে অটোমেটিক লগআউট হয়ে যাবে
   window.addEventListener('pagehide', function() {
     document.getElementById('devPassInput').value = '';
     document.getElementById('devAuthGate').style.display = 'flex';
@@ -179,8 +183,6 @@ document.addEventListener("DOMContentLoaded", function() {
       document.getElementById('devAuthGate').style.display = 'flex';
     }
   });
-
-  const DB_URL = "https://lispo-us-default-rtdb.firebaseio.com";
 
   // ট্যাব পরিবর্তন
   document.querySelectorAll('.tab-btn').forEach(btn => {
@@ -195,6 +197,29 @@ document.addEventListener("DOMContentLoaded", function() {
   document.getElementById('closeEditModal').addEventListener('click', () => {
     document.getElementById('editSportModal').style.display = 'none';
   });
+
+  // স্বাক্ষরের ছবিকে ছোট Base64-এ রূপান্তর
+  function devFileToBase64(file) {
+    return new Promise((resolve) => {
+      if (!file) return resolve(null);
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          const maxW = 280;
+          const scale = maxW / img.width;
+          canvas.width = maxW;
+          canvas.height = img.height * scale;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          resolve(canvas.toDataURL('image/png'));
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
 
   async function loadAllDeveloperData() {
     const reqBody = document.getElementById('requestsTableBody');
@@ -229,13 +254,12 @@ document.addEventListener("DOMContentLoaded", function() {
           ? '<span class="badge-approved">Approved</span>'
           : '<span class="badge-pending">' + (item.status || 'Pending') + '</span>';
 
-        // ১. Sports Requests টেবিলের সারি
         const trReq = document.createElement('tr');
         trReq.innerHTML =
           '<td><strong>' + (item.sportsId || key) + '</strong></td>' +
           '<td><strong>' + (item.title || '') + '</strong></td>' +
           '<td>' + (item.organiser || '') + '<br><small style="color:#666;">' + (item.venue || '') + '</small></td>' +
-          '<td>' + (item.date || '') + '</td>' +
+          '<td>' + (item.date || '') + '<br><small>' + (item.time || '') + '</small></td>' +
           '<td>' + (item.name || item.organiser || '') + '<br><small>' + (item.mobile || '') + '</small></td>' +
           '<td>' + badgeHtml + '</td>' +
           '<td>' +
@@ -260,7 +284,7 @@ document.addEventListener("DOMContentLoaded", function() {
 
         reqBody.appendChild(trReq);
 
-        // ২. Ongoing Sports টেবিলের সারি (শুধুমাত্র Approved গুলো)
+        // Ongoing Sports টেবিল (শুধুমাত্র Approved গুলো)
         if (isApproved) {
           totalOngoing++;
           const sId = item.sportsId || key;
@@ -277,21 +301,22 @@ document.addEventListener("DOMContentLoaded", function() {
               '<button type="button" class="btn-edit">✏️ Edit</button>' +
             '</td>';
 
-          // ID ও Password কপি বাটন
           trOng.querySelector('.btn-copy').addEventListener('click', () => {
             const copyText = "Sports: " + (item.title || '') + "\nSports ID: " + sId + "\nPassword: " + sPass;
             navigator.clipboard.writeText(copyText);
             alert("✅ কপি হয়েছে:\n" + copyText);
           });
 
-          // Edit বাটন
           trOng.querySelector('.btn-edit').addEventListener('click', () => {
             document.getElementById('editSportKey').value = key;
             document.getElementById('editSportTitle').value = item.title || '';
             document.getElementById('editSportOrg').value = item.organiser || '';
             document.getElementById('editSportVenue').value = item.venue || '';
             document.getElementById('editSportDate').value = item.date || '';
+            document.getElementById('editSportTime').value = item.time || '';
             document.getElementById('editSportPass').value = item.adminPass || '';
+            document.getElementById('editSigJointFile').value = '';
+            document.getElementById('editSigPresFile').value = '';
             document.getElementById('editSportModal').style.display = 'flex';
           });
 
@@ -310,7 +335,7 @@ document.addEventListener("DOMContentLoaded", function() {
     }
   }
 
-  // Edit সেভ বাটন
+  // Edit তথ্য ও স্বাক্ষর সেভ করা
   document.getElementById('saveSportEditBtn').addEventListener('click', async function() {
     const key = document.getElementById('editSportKey').value;
     const updated = {
@@ -318,6 +343,7 @@ document.addEventListener("DOMContentLoaded", function() {
       organiser: document.getElementById('editSportOrg').value.trim(),
       venue: document.getElementById('editSportVenue').value.trim(),
       date: document.getElementById('editSportDate').value,
+      time: document.getElementById('editSportTime').value.trim(),
       adminPass: document.getElementById('editSportPass').value.trim()
     };
 
@@ -326,13 +352,20 @@ document.addEventListener("DOMContentLoaded", function() {
     this.innerText = "সেভ হচ্ছে...";
     this.disabled = true;
 
+    const jFile = document.getElementById('editSigJointFile').files.item(0);
+    const pFile = document.getElementById('editSigPresFile').files.item(0);
+    const jB64 = await devFileToBase64(jFile);
+    const pB64 = await devFileToBase64(pFile);
+    if (jB64) updated.sigJoint = jB64;
+    if (pB64) updated.sigPres = pB64;
+
     try {
       await fetch(DB_URL + "/sports_requests/" + key + ".json", {
         method: 'PATCH',
         body: JSON.stringify(updated)
       });
       document.getElementById('editSportModal').style.display = 'none';
-      alert("✅ তথ্য সফলভাবে আপডেট হয়েছে!");
+      alert("✅ তথ্য ও স্বাক্ষর সফলভাবে আপডেট হয়েছে!");
       loadAllDeveloperData();
     } catch (e) {
       alert("এরর: " + e.message);
@@ -342,9 +375,8 @@ document.addEventListener("DOMContentLoaded", function() {
     }
   });
 
-  document.getElementById('refreshAllBtn').addEventListener('click', loadAllDeveloperData);
-
-    async function loadDeleteRequests() {
+  // Delete Requests লোড ও অনুমোদন
+  async function loadDeleteRequests() {
     const delBody = document.getElementById('deleteReqsTableBody');
     try {
       const res = await fetch(DB_URL + "/delete_requests.json?t=" + Date.now());
@@ -378,7 +410,6 @@ document.addEventListener("DOMContentLoaded", function() {
             '<button type="button" class="btn-decline rej-del-btn">❌ Reject</button>' +
           '</td>';
 
-        // Approve করলে mainpage.html-এ লাল Delete বাটনটি চালু হয়ে যাবে
         tr.querySelector('.app-del-btn').addEventListener('click', async function() {
           await fetch(DB_URL + "/delete_requests/" + sId + ".json", {
             method: 'PATCH',
@@ -399,10 +430,16 @@ document.addEventListener("DOMContentLoaded", function() {
     } catch (e) {}
   }
 
-  loadDeleteRequests();
-  document.getElementById('refreshAllBtn').addEventListener('click', loadDeleteRequests);
+  document.getElementById('refreshAllBtn').addEventListener('click', function() {
+    loadAllDeveloperData();
+    loadDeleteRequests();
+  });
+
   loadAllDeveloperData();
+  loadDeleteRequests();
 });
 </script>
 </body>
 </html>
+
+
