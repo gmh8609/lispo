@@ -132,14 +132,55 @@ body.print-sheet-mode .sheet-table tbody td{height:31px;max-height:31px;padding:
       </div>
     </div>
   </div>
+
+    <!-- 2. Create Events & Full Form Editor -->
   <div id="createEvents" class="section">
     <h3>অংশগ্রহণকারী স্কুল/ক্লাবের জন্য অনলাইন ফর্ম লিংক</h3>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:15px;">
       <input type="text" id="shareFormUrl" readonly class="std-input" style="flex:1;min-width:220px;background:#f9f9f9;">
       <button type="button" id="copyLinkBtn" class="btn-blue">📋 Copy Link</button>
+      <button type="button" id="toggleFullFormBtn" class="btn-primary" style="background:#e65100;">📝 Edit Entry Form (ডেটা সহ ফর্ম এডিট)</button>
     </div>
-    <p style="font-size:13.5px;color:#555;">এই লিংকটি বিদ্যালয় বা ক্লাবগুলোকে পাঠালে তারা নিজেরাই অনলাইনে ফর্ম পূরণ করে সাবমিট করতে পারবে।</p>
+
+    <!-- সম্পূর্ণ এন্ট্রি ফর্ম এডিটর বক্স -->
+    <div id="adminFullFormWrapper" style="display:none;margin-top:18px;border:2px solid #1b5e20;padding:14px;border-radius:8px;background:#f9fbe7;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+        <h4 style="margin:0;color:#1b5e20;font-size:16px;">✏️ সম্পূর্ণ এন্ট্রি ফর্ম এডিট ও আপডেট করুন</h4>
+        <select id="editFormTeamSelect" style="min-width:250px;border:1.5px solid #1b5e20;font-weight:bold;">
+          <option value="">-- এডিট করতে বিদ্যালয়/দল নির্বাচন করুন --</option>
+        </select>
+      </div>
+
+      <div style="border:2px solid #000;padding:12px;background:#fff;overflow-x:auto;">
+        <div style="margin-bottom:10px;font-weight:bold;font-size:14px;">
+          বিদ্যালয়/ক্লাব/সংস্থার নাম :- <input type="text" id="admFormSchool" style="width:65%;border:none;border-bottom:1.5px dotted #000;padding:4px;outline:none;text-transform:uppercase;" placeholder="বিদ্যালয়ের নাম লিখুন...">
+        </div>
+
+        <table class="official-table" style="min-width:720px;margin-top:0;">
+          <thead>
+            <tr>
+              <th style="width:95px;">বিভাগ</th>
+              <th>প্রতিযোগিতার নাম</th>
+              <th>শিক্ষার্থীর নাম</th>
+              <th>পিতার নাম</th>
+              <th style="width:70px;">শ্রেণি</th>
+              <th style="width:125px;">জন্ম-তারিখ</th>
+              <th style="width:95px;">Student ID</th>
+            </tr>
+          </thead>
+          <tbody id="admFullFormBody"></tbody>
+        </table>
+
+        <div style="margin-top:14px;display:grid;gap:8px;font-size:13.5px;font-weight:bold;">
+          <div>প্রধান শিক্ষকের নাম :- <input type="text" id="admFormHm" style="border:none;border-bottom:1.5px dotted #000;width:220px;padding:3px;outline:none;text-transform:uppercase;"></div>
+          <div>যোগাযোগ নম্বর :- <input type="number" id="admFormPhone" style="border:none;border-bottom:1.5px dotted #000;width:220px;padding:3px;outline:none;"></div>
+        </div>
+
+        <button type="button" id="saveAdmFullFormBtn" class="btn-primary" style="width:100%;margin-top:15px;padding:11px;font-size:15px;">💾 Save & Update Form Data</button>
+      </div>
+    </div>
   </div>
+
 
   <div id="showTeams" class="section">
     <h3>🏆 বিদ্যালয় পদক তালিকা (Rank অনুযায়ী)</h3>
@@ -555,7 +596,157 @@ document.addEventListener("DOMContentLoaded", function() {
       tbody.appendChild(tr);
     });
   });
+  // সম্পূর্ণ এন্ট্রি ফর্ম তৈরি, ডেটা লোড ও সেভ করার লজিক
+  const fullFormRules = [
+    {name: "বালক 'ক'", date: "(০১/০১/১৯ বা তার পর)", events: ['৭৫ মিটার দৌড়', 'দীর্ঘ লম্ফন', 'আলু দৌড়', 'যোগা']},
+    {name: "বালক 'খ'", date: "(০১/০১/১৭ থেকে ৩১/১২/১৮ পর্যন্ত)", events: ['১০০ মিটার দৌড়', '২০০ মিটার দৌড়', 'উচ্চ লম্ফন', 'দীর্ঘ লম্ফন', 'যোগা', 'জিমন্যাস্টিক']},
+    {name: "বালক 'গ'", date: "(০১/০১/১৫ থেকে ৩১/১২/১৬ পর্যন্ত)", events: ['১০০ মিটার দৌড়', '২০০ মিটার দৌড়', 'উচ্চ লম্ফন', 'দীর্ঘ লম্ফন', 'যোগা', 'জিমন্যাস্টিক']},
+    {name: "বালিকা 'ক'", date: "(০১/০১/১৯ বা তার পর)", events: ['৭৫ মিটার দৌড়', 'দীর্ঘ লম্ফন', 'আলু দৌড়', 'যোগা']},
+    {name: "বালিকা 'খ'", date: "(০১/০১/১৭ থেকে ৩১/১২/১৮ পর্যন্ত)", events: ['১০০ মিটার দৌড়', '২০০ মিটার দৌড়', 'উচ্চ লম্ফন', 'দীর্ঘ লম্ফন', 'যোগা', 'জিমন্যাস্টিক']},
+    {name: "বালিকা 'গ'", date: "(০১/০১/১৫ থেকে ৩১/১২/১৬ পর্যন্ত)", events: ['১০০ মিটার দৌড়', '২০০ মিটার দৌড়', 'উচ্চ লম্ফন', 'দীর্ঘ লম্ফন', 'যোগা', 'জিমন্যাস্টিক']}
+  ];
 
+  function buildAdminFullFormRows() {
+    const fBody = document.getElementById('admFullFormBody');
+    fBody.innerHTML = '';
+    fullFormRules.forEach(sec => {
+      sec.events.forEach((ev, idx) => {
+        const tr = document.createElement('tr');
+        tr.dataset.sec = sec.name;
+        tr.dataset.ev = ev;
+        tr.dataset.entryKey = '';
+        if (idx === 0) {
+          tr.innerHTML += `<td rowspan="${sec.events.length}" style="text-align:center;font-weight:bold;background:#fafafa;font-size:12px;">${sec.name}<br><small style="font-weight:normal;">${sec.date}</small></td>`;
+        }
+        tr.innerHTML += `<td>${ev}</td>
+          <td><input type="text" class="adm-f-name" style="width:100%;border:none;padding:4px;text-transform:uppercase;" placeholder="নাম"></td>
+          <td><input type="text" class="adm-f-father" style="width:100%;border:none;padding:4px;text-transform:uppercase;" placeholder="পিতার নাম"></td>
+          <td><input type="text" class="adm-f-class" style="width:100%;border:none;padding:4px;text-transform:uppercase;" placeholder="শ্রেণি"></td>
+          <td><input type="date" class="adm-f-dob" style="width:100%;border:none;padding:4px;"></td>
+          <td><input type="text" class="adm-f-id" style="width:100%;border:none;padding:4px;text-transform:uppercase;" placeholder="ID"></td>`;
+        fBody.appendChild(tr);
+      });
+    });
+  }
+
+  function populateEditFormTeams() {
+    const sel = document.getElementById('editFormTeamSelect');
+    const prev = sel.value;
+    const uniqueSchools = new Set();
+    allEntries.forEach(e => { if (e.school) uniqueSchools.add(e.school.trim()); });
+    sel.innerHTML = '<option value="">-- এডিট করতে বিদ্যালয়/দল নির্বাচন করুন --</option>';
+    uniqueSchools.forEach(s => {
+      sel.innerHTML += `<option value="${s}" ${s === prev ? 'selected' : ''}>${s}</option>`;
+    });
+  }
+
+  document.getElementById('toggleFullFormBtn').addEventListener('click', async function() {
+    const wrap = document.getElementById('adminFullFormWrapper');
+    if (wrap.style.display === 'none') {
+      await fetchAllEntries();
+      buildAdminFullFormRows();
+      populateEditFormTeams();
+      wrap.style.display = 'block';
+    } else {
+      wrap.style.display = 'none';
+    }
+  });
+
+  // দল নির্বাচন করলে পুরো ফর্মে ডেটা বসিয়ে দেওয়া
+  document.getElementById('editFormTeamSelect').addEventListener('change', function() {
+    const chosenSchool = this.value;
+    buildAdminFullFormRows();
+    document.getElementById('admFormSchool').value = chosenSchool;
+    document.getElementById('admFormHm').value = '';
+    document.getElementById('admFormPhone').value = '';
+    if (!chosenSchool) return;
+
+    const teamEntries = allEntries.filter(e => (e.school || '').trim() === chosenSchool.trim());
+    if (teamEntries.length > 0) {
+      document.getElementById('admFormHm').value = teamEntries[0].hmName || '';
+      document.getElementById('admFormPhone').value = teamEntries[0].hmPhone || '';
+    }
+
+    const rows = document.querySelectorAll('#admFullFormBody tr');
+    rows.forEach(tr => {
+      const match = teamEntries.find(e => e.section === tr.dataset.sec && e.eventName === tr.dataset.ev);
+      if (match) {
+        tr.dataset.entryKey = match.key;
+        tr.querySelector('.adm-f-name').value = match.name || '';
+        tr.querySelector('.adm-f-father').value = match.fatherName || '';
+        tr.querySelector('.adm-f-class').value = match.studentClass || '';
+        tr.querySelector('.adm-f-dob').value = match.dob || '';
+        tr.querySelector('.adm-f-id').value = match.studentId || '';
+      }
+    });
+  });
+
+  // এডিট করা সম্পূর্ণ ফর্মের ডেটা ডাটাবেসে সেভ করা
+  document.getElementById('saveAdmFullFormBtn').addEventListener('click', async function() {
+    const schoolVal = document.getElementById('admFormSchool').value.trim().toUpperCase();
+    if (!schoolVal) return alert("বিদ্যালয়/ক্লাবের নাম ফাঁকা রাখা যাবে না!");
+
+    const hmVal = document.getElementById('admFormHm').value.trim().toUpperCase();
+    const phoneVal = document.getElementById('admFormPhone').value.trim();
+    const rows = document.querySelectorAll('#admFullFormBody tr');
+
+    this.innerText = "সেভ হচ্ছে...";
+    this.disabled = true;
+
+    try {
+      for (let i = 0; i < rows.length; i++) {
+        const tr = rows[i];
+        const existingKey = tr.dataset.entryKey;
+        const stName = tr.querySelector('.adm-f-name').value.trim().toUpperCase();
+        const fName = tr.querySelector('.adm-f-father').value.trim().toUpperCase();
+        const stClass = tr.querySelector('.adm-f-class').value.trim().toUpperCase();
+        const dobVal = tr.querySelector('.adm-f-dob').value;
+        const stId = tr.querySelector('.adm-f-id').value.trim().toUpperCase();
+
+        if (stName !== '') {
+          const payload = {
+            school: schoolVal,
+            hmName: hmVal,
+            hmPhone: phoneVal,
+            section: tr.dataset.sec,
+            eventName: tr.dataset.ev,
+            name: stName,
+            fatherName: fName,
+            studentClass: stClass,
+            dob: dobVal,
+            studentId: stId
+          };
+          if (existingKey) {
+            await fetch(DB_URL + "/entries/" + adminData.sportsId + "/" + existingKey + ".json", {
+              method: 'PATCH',
+              body: JSON.stringify(payload)
+            });
+          } else {
+            await fetch(DB_URL + "/entries/" + adminData.sportsId + ".json", {
+              method: 'POST',
+              body: JSON.stringify(payload)
+            });
+          }
+        } else if (existingKey) {
+          // নাম মুছে ফাঁকা করে দিলে ওই এন্ট্রিটি ডিলিট হবে
+          await fetch(DB_URL + "/entries/" + adminData.sportsId + "/" + existingKey + ".json", {
+            method: 'DELETE'
+          });
+        }
+      }
+
+      alert("✅ ফর্মের সমস্ত পরিবর্তন সফলভাবে সেভ হয়েছে!");
+      await fetchAllEntries();
+      populateEditFormTeams();
+      document.getElementById('editFormTeamSelect').value = schoolVal;
+      document.getElementById('editFormTeamSelect').dispatchEvent(new Event('change'));
+    } catch (err) {
+      alert("সমস্যা হয়েছে: " + err.message);
+    } finally {
+      this.innerText = "💾 Save & Update Form Data";
+      this.disabled = false;
+    }
+  });
   fetchAllEntries();
 });
 </script>
