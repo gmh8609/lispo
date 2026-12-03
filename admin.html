@@ -92,10 +92,10 @@ body.print-sheet-mode .screen-only-title{display:none!important}
       <div id="sheetPrintArea" class="sheet-print-area">
         <div class="sheet-header-info">
           <h2 id="pdfSportsTitle">Sports Title</h2>
-          <p>Organised by - <span id="pdfOrganiserName"></span></p>
+          <p>Organized by - <span id="pdfOrganiserName"></span></p>
           <div class="sheet-meta-row">
-            <span>Bivag - <span id="pdfBivagName"></span></span>
-            <span>Event - <span id="pdfEventName"></span></span>
+            <span> বিভাগ - <span id="pdfBivagName"></span></span>
+            <span> ইভেন্ট - <span id="pdfEventName"></span></span>
           </div>
         </div>
         <div class="screen-only-title" style="text-align:center;font-weight:bold;font-size:16px;margin-bottom:8px;">List of competitors</div>
@@ -105,7 +105,7 @@ body.print-sheet-mode .screen-only-title{display:none!important}
               <tr><th style="width:45px;">sl</th><th>name</th><th>F. Name</th><th>S. Name</th><th style="width:105px;">DoB</th></tr>
             </thead>
             <tbody id="dashSheetTableBody">
-              <tr><td colspan="5" style="text-align:center;color:#666;">উপরে Bivag এবং Event নির্বাচন করুন</td></tr>
+              <tr><td colspan="5" style="text-align:center;color:#666;">উপরে Bবিভাগ এবং ইভেন্ট নির্বাচন করুন</td></tr>
             </tbody>
           </table>
         </div>
@@ -241,7 +241,7 @@ document.addEventListener("DOMContentLoaded", function() {
   }
 
   document.getElementById('adminSportTitle').innerText = adminData.title || 'Admin Dashboard';
-  document.getElementById('adminSubInfo').innerText = "Organiser: " + (adminData.organiser || '') + " | ID: " + adminData.sportsId + " | Venue: " + (adminData.venue || 'NA') + " | Date: " + (adminData.date || '');
+  document.getElementById('adminSubInfo').innerText = "Organzer: " + (adminData.organiser || '') + " | ID: " + adminData.sportsId + " | Venue: " + (adminData.venue || 'NA') + " | Date: " + (adminData.date || '');
 
   const baseUrl = window.location.href.substring(0, window.location.href.lastIndexOf('/'));
   document.getElementById('shareFormUrl').value = baseUrl + "/entry_form.html?sportsId=" + adminData.sportsId;
@@ -388,7 +388,7 @@ document.addEventListener("DOMContentLoaded", function() {
           <p><strong>নাম:</strong> ${c.name}</p>
           <p><strong>পিতার নাম:</strong> ${c.fatherName || 'N/A'}</p>
           <p><strong>বর্তমান দল:</strong> ${c.school}</p>
-          <p><strong>1st Level School:</strong> ${permSch}</p>
+          <p><strong>School:</strong> ${permSch}</p>
           <p><strong>বিভাগ:</strong> ${c.section}</p>
           <p><strong>ইভেন্ট:</strong> ${c.eventName}</p>
           <p><strong>জন্ম-তারিখ:</strong> ${c.dob || 'N/A'}</p>
@@ -465,9 +465,9 @@ document.addEventListener("DOMContentLoaded", function() {
   document.getElementById('downloadSheetPdfBtn').addEventListener('click', function() {
     const sec = document.getElementById('dashBivagSelect').value;
     const evName = document.getElementById('dashEventSelect').value;
-    if (!sec || !evName) return alert("আগে Bivag এবং Event নির্বাচন করুন!");
+    if (!sec || !evName) return alert("আগে বিভাগ এবং ইভেন্ট নির্বাচন করুন!");
     document.getElementById('pdfSportsTitle').innerText = adminData.title || 'Sports Title';
-    document.getElementById('pdfOrganiserName').innerText = adminData.organiser || 'Organiser';
+    document.getElementById('pdfOrganiserName').innerText = adminData.organiser || 'Organizer';
     document.getElementById('pdfBivagName').innerText = sec;
     document.getElementById('pdfEventName').innerText = evName;
     document.body.classList.add('print-sheet-mode');
