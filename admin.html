@@ -28,23 +28,26 @@ body{font-family:sans-serif;margin:0;background:#f0f4f8;color:#222}
 .modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.6);justify-content:center;align-items:center;z-index:1000}
 .modal-content{background:#fff;padding:20px;border-radius:8px;width:90%;max-width:420px;position:relative;max-height:90vh;overflow-y:auto}
 .close-btn{position:absolute;top:10px;right:15px;font-size:24px;cursor:pointer}
+@page{size:A4 portrait;margin:6mm}
 .comp-sheet-box{margin-top:22px;background:#fff;border:2px solid #222;padding:16px;border-radius:6px}
 .sheet-controls{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
 .sheet-controls select{border:2px solid #222;font-weight:bold;min-width:170px}
-.sheet-print-area{border:2px solid #000;padding:16px;background:#fff}
-.sheet-header-info{display:none;text-align:center;margin-bottom:12px;line-height:1.7}
-.sheet-header-info h2{margin:0;font-size:22px;color:#000}
-.sheet-header-info p{margin:2px 0;font-size:15px;font-weight:bold}
-.sheet-meta-row{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-top:8px;font-weight:bold;font-size:15px}
-.sheet-table{width:100%;border-collapse:collapse;margin-top:8px}
-.sheet-table th,.sheet-table td{border:1.5px solid #000;padding:7px 8px;font-size:14px;text-align:left}
+.sheet-print-area{border:2px solid #000;padding:14px;background:#fff}
+.sheet-header-info{display:none;text-align:center;margin-bottom:6px;line-height:1.35}
+.sheet-motto{font-size:14px;font-weight:bold;color:#000;margin-bottom:2px}
+.sheet-header-info h2{margin:0;font-size:18px;color:#000}
+.sheet-header-info p{margin:2px 0;font-size:13.5px;font-weight:bold}
+.sheet-meta-row{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-top:5px;font-weight:bold;font-size:13.5px;border-top:1px solid #000;padding-top:4px}
+.sheet-table{width:100%;border-collapse:collapse;margin-top:4px}
+.sheet-table th,.sheet-table td{border:1.2px solid #000;padding:4px 6px;font-size:12px;text-align:left;line-height:1.2}
 .sheet-table th{background:#f0f0f0;font-weight:bold;text-align:center}
-.sheet-sig{display:none;text-align:right;margin-top:110px;padding-bottom:10px;font-weight:bold;font-size:16px;padding-right:15px}
+.sheet-sig{display:none;text-align:right;margin-top:42px;font-weight:bold;font-size:14px;padding-right:15px}
 body.print-sheet-mode *{visibility:hidden}
 body.print-sheet-mode #sheetPrintArea,body.print-sheet-mode #sheetPrintArea *{visibility:visible}
-body.print-sheet-mode #sheetPrintArea{position:fixed;left:0;top:0;width:100%;border:2px solid #000;padding:20px;box-sizing:border-box}
+body.print-sheet-mode #sheetPrintArea{position:absolute;left:0;top:0;width:100%;border:1.5px solid #000;padding:10px 12px;box-sizing:border-box}
 body.print-sheet-mode .sheet-header-info,body.print-sheet-mode .sheet-sig{display:block!important}
 body.print-sheet-mode .screen-only-title{display:none!important}
+body.print-sheet-mode .sheet-table th,body.print-sheet-mode .sheet-table td{padding:3.5px 5px;font-size:11px}
 </style>
 </head>
 <body>
@@ -63,8 +66,8 @@ body.print-sheet-mode .screen-only-title{display:none!important}
 <div class="nav-tabs">
   <button type="button" class="nav-btn active" data-tab="dashboardTab">Dashboard</button>
   <button type="button" class="nav-btn" data-tab="createEvents">Create Events</button>
-  <button type="button" class="nav-btn" data-tab="showTeams">Show Teams</button>
-  <button type="button" class="nav-btn" data-tab="showCompetitors">Show Competitors</button>
+  <button type="button" class="nav-btn" data-tab="showTeams">View Teams</button>
+  <button type="button" class="nav-btn" data-tab="showCompetitors">View Competitors</button>
   <button type="button" class="nav-btn" data-tab="startEvents">Start Events</button>
 </div>
 
@@ -89,28 +92,37 @@ body.print-sheet-mode .screen-only-title{display:none!important}
         <select id="dashEventSelect"><option value="">Select Event</option></select>
       </div>
 
-      <div id="sheetPrintArea" class="sheet-print-area">
+           <div id="sheetPrintArea" class="sheet-print-area">
         <div class="sheet-header-info">
+          <div class="sheet-motto">“শরীরমাদ্যং খলু ধর্মসাধনম্”</div>
           <h2 id="pdfSportsTitle">Sports Title</h2>
-          <p>Organized by - <span id="pdfOrganiserName"></span></p>
+          <p> ব্যবস্থাপনায় - <span id="pdfOrganiserName"></span></p>
           <div class="sheet-meta-row">
-            <span> বিভাগ - <span id="pdfBivagName"></span></span>
-            <span> ইভেন্ট - <span id="pdfEventName"></span></span>
+            <span>বিভাগ - <span id="pdfBivagName"></span></span>
+            <span>ইভেন্ট - <span id="pdfEventName"></span></span> 
           </div>
         </div>
-        <div class="screen-only-title" style="text-align:center;font-weight:bold;font-size:16px;margin-bottom:8px;">List of competitors</div>
+        <div class="screen-only-title" style="text-align:center;font-weight:bold;font-size:16px;margin-bottom:8px;">List of Competitors</div>
         <div style="overflow-x:auto;">
           <table class="sheet-table">
             <thead>
-              <tr><th style="width:45px;">sl</th><th>name</th><th>F. Name</th><th>S. Name</th><th style="width:105px;">DoB</th></tr>
+              <tr>
+                <th style="width:36px;">SL</th>
+                <th>Competitor Name</th>
+                <th>Father's Name</th>
+                <th>School Name</th>
+                <th style="width:82px;">Date of Birth</th>
+                <th style="width:85px;">Remarks</th>
+              </tr>
             </thead>
             <tbody id="dashSheetTableBody">
-              <tr><td colspan="5" style="text-align:center;color:#666;">উপরে বিভাগ এবং ইভেন্ট নির্বাচন করুন</td></tr>
+              <tr><td colspan="6" style="text-align:center;color:#666;">উপরে বিভাগ এবং ইভেন্ট নির্বাচন করুন</td></tr>
             </tbody>
           </table>
         </div>
         <div class="sheet-sig">Signature- ______________________</div>
       </div>
+
 
       <div style="text-align:right;margin-top:12px;">
         <button type="button" id="downloadSheetPdfBtn" style="background:#fff;color:#000;border:2px solid #000;padding:8px 16px;font-weight:bold;font-size:14px;cursor:pointer;">Download PDF</button>
@@ -457,8 +469,19 @@ document.addEventListener("DOMContentLoaded", function() {
       tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;">কোনো প্রতিযোগী নেই।</td></tr>';
       return;
     }
+        if (filtered.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">কোনো প্রতিযোগী নেই।</td></tr>';
+      return;
+    }
     filtered.forEach((c, idx) => {
-      tbody.innerHTML += `<tr><td style="text-align:center;">${idx + 1}</td><td><strong>${c.name || ''}</strong></td><td>${c.fatherName || ''}</td><td>${c.originalSchool || c.school || ''}</td><td>${c.dob || ''}</td></tr>`;
+      tbody.innerHTML += `<tr>
+        <td style="text-align:center;">${idx + 1}</td>
+        <td><strong>${c.name || ''}</strong></td>
+        <td>${c.fatherName || ''}</td>
+        <td>${c.originalSchool || c.school || ''}</td>
+        <td style="text-align:center;">${c.dob || ''}</td>
+        <td></td>
+      </tr>`;
     });
   });
 
