@@ -105,7 +105,7 @@ body.print-sheet-mode .screen-only-title{display:none!important}
               <tr><th style="width:45px;">sl</th><th>name</th><th>F. Name</th><th>S. Name</th><th style="width:105px;">DoB</th></tr>
             </thead>
             <tbody id="dashSheetTableBody">
-              <tr><td colspan="5" style="text-align:center;color:#666;">উপরে Bবিভাগ এবং ইভেন্ট নির্বাচন করুন</td></tr>
+              <tr><td colspan="5" style="text-align:center;color:#666;">উপরে বিভাগ এবং ইভেন্ট নির্বাচন করুন</td></tr>
             </tbody>
           </table>
         </div>
@@ -127,13 +127,13 @@ body.print-sheet-mode .screen-only-title{display:none!important}
   </div>
 
   <div id="showTeams" class="section">
-    <h3>🏆 বিদ্যালয় / ক্লাব / সংস্থার পদক তালিকা (Rank অনুযায়ী)</h3>
+    <h3>🏆 বিদ্যালয় পদক তালিকা (Rank অনুযায়ী)</h3>
     <div style="overflow-x:auto;">
       <table class="official-table" style="min-width:520px;text-align:center;">
         <thead>
           <tr>
             <th style="width:65px;">Rank</th>
-            <th style="text-align:left;">বিদ্যালয় / ক্লাব / সংস্থার নাম</th>
+            <th style="text-align:left;">বিদ্যালয়ের নাম</th>
             <th style="width:65px;">🥇 1st</th>
             <th style="width:65px;">🥈 2nd</th>
             <th style="width:65px;">🥉 3rd</th>
@@ -148,7 +148,7 @@ body.print-sheet-mode .screen-only-title{display:none!important}
   <div id="showCompetitors" class="section">
     <h3>প্রতিযোগীদের তালিকা</h3>
     <select id="teamFilterSelect" style="width:100%;max-width:350px;margin-bottom:15px;">
-      <option value="">-- বিদ্যালয়/ক্লাব/সংস্থা নির্বাচন করুন --</option>
+      <option value="">-- বিদ্যালয় নির্বাচন করুন --</option>
     </select>
     <div style="overflow-x:auto;">
       <table class="official-table" style="min-width:650px;">
@@ -156,7 +156,7 @@ body.print-sheet-mode .screen-only-title{display:none!important}
           <tr>
             <th style="width:70px;">Rank</th>
             <th>প্রতিযোগীর নাম</th>
-            <th>1st Level School (স্থায়ী)</th>
+            <th> School Name</th>
             <th>বিভাগ</th>
             <th>প্রতিযোগিতার নাম</th>
             <th style="width:120px;">Action</th>
@@ -183,7 +183,7 @@ body.print-sheet-mode .screen-only-title{display:none!important}
     </div>
     <div style="overflow-x:auto;">
       <table class="official-table" style="min-width:580px;">
-        <thead><tr><th>প্রতিযোগীর নাম</th><th>পিতার নাম</th><th>বিদ্যালয়/দল</th><th>Rank ও Certificate</th></tr></thead>
+        <thead><tr><th>প্রতিযোগীর নাম</th><th>পিতার নাম</th><th>বিদ্যালয়</th><th>Rank ও Certificate</th></tr></thead>
         <tbody id="rankingTableBody"></tbody>
       </table>
     </div>
@@ -305,7 +305,7 @@ document.addEventListener("DOMContentLoaded", function() {
       const teamSelect = document.getElementById('teamFilterSelect');
       const cur = teamSelect.value;
 
-      teamSelect.innerHTML = '<option value="">-- বিদ্যালয়/ক্লাব/সংস্থা নির্বাচন করুন --</option>';
+      teamSelect.innerHTML = '<option value="">-- বিদ্যালয় নির্বাচন করুন --</option>';
       teams.forEach(t => {
         teamSelect.innerHTML += `<option value="${t}" ${t === cur ? 'selected' : ''}>${t}</option>`;
       });
