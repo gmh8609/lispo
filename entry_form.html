@@ -133,43 +133,98 @@ document.getElementById('downloadExcelBtn').addEventListener('click', function()
 });
 
 // Excel / CSV ফাইল ফর্মে লোড করা (কমা ও সেমিকোলন উভয়ই সাপোর্ট করবে)
+// স্মার্ট CSV / Excel আপলোডার (যেকোনো ফরম্যাটের CSV ও তারিখ অটোমেটিক চিনে নেবে)
 document.getElementById('uploadExcelBtn').addEventListener('click', function() {
   const fileInput = document.getElementById('uploadExcelInput');
-  const selectedFile = fileInput.files.item(0);
-  if (!selectedFile) return alert("আগে পূরণ করা ফাইলটি সিলেক্ট করুন!");
+  const selectedFile = fileInput.files[0];
+  if (!selectedFile) return alert("আগে পূরণ করা CSV ফাইলটি সিলেক্ট করুন!");
 
   const reader = new FileReader();
   reader.onload = function(e) {
-    const lines = e.target.result.split(/\r?\n/);
+    const rawText = e.target.result;
+    if (rawText.includes('???')) {
+      return alert("❌ ফাইলটির বাংলা লেখা ভেঙে গেছে (Encoding Error)! Excel থেকে সেভ করার সময় 'CSV UTF-8 (Comma delimited)' ফরম্যাটে সেভ করুন।");
+    }
+
+    const lines = rawText.split(/\r?\n/).filter(l => l.trim() !== '');
+    if (lines.length < 2) return alert("ফাইলে কোনো ডেটা পাওয়া যায়নি!");
+
+    const sep = lines[0].includes(';') ? ';' : ',';
+    const parseRow = (rowStr) => {
+      const res = [];
+      let cur = '', inQ = false;
+      for (let ch of rowStr) {
+        if (ch === '"') { inQ = !inQ; }
+        else if (ch === sep && !inQ) { res.push(cur.trim()); cur = ''; }
+        else { cur += ch; }
+      }
+      res.push(cur.trim());
+      return res;
+    };
+
+    const headers = parseRow(lines[0]).map(h => h.replace(/^\uFEFF/, '').trim());
+    // কলামের অবস্থান (Index) অটোমেটিক খুঁজে বের করা
+    let idxSec = headers.findIndex(h => h.includes('বিভাগ'));
+    let idxEv = headers.findIndex(h => h.includes('প্রতিযোগিতা') || h.includes('ইভেন্ট'));
+    let idxName = headers.findIndex(h => h.includes('শিক্ষার্থীর নাম') || h === 'নাম');
+    let idxFather = headers.findIndex(h => h.includes('পিতা'));
+    let idxClass = headers.findIndex(h => h.includes('শ্রেণি'));
+    let idxDob = headers.findIndex(h => h.includes('জন্ম'));
+    let idxId = headers.findIndex(h => h.includes('ID') || h.includes('Id'));
+    let idxTeam = headers.findIndex(h => h.includes('Team') || h.includes('বিদ্যালয়') || h.includes('School'));
+
+    // হেডার না মিললে ডিফল্ট কলাম ধরা
+    if (idxSec === -1) idxSec = 0;
+    if (idxEv === -1) idxEv = 1;
+    if (idxName === -1) idxName = 2;
+    if (idxFather === -1) idxFather = 3;
+    if (idxDob === -1) idxDob = 4;
+    if (idxId === -1) idxId = 5;
+
+    const cleanTxt = (s) => (s || '').replace(/[‘’`]/g, "'").replace(/\s+/g, ' ').trim();
+    const fixDate = (d) => {
+      if (!d) return '';
+      const p = d.trim().split(/[-\/]/);
+      if (p.length === 3 && p[2].length === 4) {
+        return p[2] + '-' + p[1].padStart(2, '0') + '-' + p[0].padStart(2, '0');
+      }
+      return d.trim();
+    };
+
     const tableRows = document.querySelectorAll('#publicFormBody tr');
     let filled = 0;
 
     for (let i = 1; i < lines.length; i++) {
-      const lineText = lines.at(i);
-      if (!lineText || !lineText.trim()) continue;
-      const sep = lineText.includes(';') ? ';' : ',';
-      const cols = lineText.split(sep).map(item => item.replace(/^"|"$/g, '').trim());
-      const secName = cols.at(0);
-      const evName = cols.at(1);
-      const stName = cols.at(2);
+      const cols = parseRow(lines[i]);
+      const secName = cleanTxt(cols[idxSec]);
+      const evName = cleanTxt(cols[idxEv]);
+      const stName = (cols[idxName] || '').trim();
+
+      if (idxTeam !== -1 && cols[idxTeam] && !document.getElementById('schoolName').value.trim()) {
+        document.getElementById('schoolName').value = cols[idxTeam].trim().toUpperCase();
+      }
 
       if (stName) {
         tableRows.forEach(tr => {
           const nameIn = tr.querySelector('input[data-field="name"]');
-          if (nameIn && nameIn.dataset.sec === secName && nameIn.dataset.ev === evName) {
+          if (nameIn && cleanTxt(nameIn.dataset.sec) === secName && cleanTxt(nameIn.dataset.ev) === evName) {
             nameIn.value = stName.toUpperCase();
-            tr.querySelector('input[data-field="fatherName"]').value = (cols.at(3) || '').toUpperCase();
-            tr.querySelector('input[data-field="dob"]').value = cols.at(4) || '';
-            tr.querySelector('input[data-field="studentId"]').value = (cols.at(5) || '').toUpperCase();
+            if (idxFather !== -1) tr.querySelector('input[data-field="fatherName"]').value = (cols[idxFather] || '').toUpperCase();
+            if (idxClass !== -1 && tr.querySelector('input[data-field="studentClass"]')) {
+              tr.querySelector('input[data-field="studentClass"]').value = (cols[idxClass] || '').toUpperCase();
+            }
+            if (idxDob !== -1) tr.querySelector('input[data-field="dob"]').value = fixDate(cols[idxDob]);
+            if (idxId !== -1) tr.querySelector('input[data-field="studentId"]').value = (cols[idxId] || '').toUpperCase();
             filled++;
           }
         });
       }
     }
-    alert("ফাইল থেকে " + filled + " জন শিক্ষার্থীর তথ্য ফর্মে বসে গেছে!");
+    alert("✅ ফাইল থেকে " + filled + " জন শিক্ষার্থীর তথ্য ফর্মে বসে গেছে!");
   };
   reader.readAsText(selectedFile);
 });
+
 
 // ফর্ম সাবমিট (DOB যাচাইকরণ ও ডাটাবেসে ক্যাপিটাল লেটারে সেভ)
 document.getElementById('subBtn').addEventListener('click', async function() {
