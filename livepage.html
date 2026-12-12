@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>LiSpo Live Broadcast</title>
+  
 <link rel="preconnect" href="https://googleapis.com">
 <link rel="preconnect" href="https://gstatic.com" crossorigin>
 <link href="https://googleapis.com" rel="stylesheet">
@@ -14,31 +15,31 @@
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
-    background: #0a0a0a;
+    background: #0f0f0f;
     display: flex;
     justify-content: center;
     align-items: center;
     min-height: 100vh;
+    padding: 12px;
     font-family: 'Hind Siliguri', sans-serif;
     overflow: hidden;
   }
   .broadcast-frame {
-    width: 100vw;
-    height: 100vh;
-    max-width: 177.78vh;
-    max-height: 56.25vw;
+    width: 100%;
+    max-width: 960px;
+    aspect-ratio: 16 / 9;
+    max-height: 85vh;
     background: radial-gradient(circle at 50% 45%, #ff8c00 0%, #e65100 48%, #7f1d00 100%);
     position: relative;
     overflow: hidden;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    box-shadow: 0 0 50px rgba(255, 111, 0, 0.7);
+    border-radius: 14px;
+    box-shadow: 0 10px 35px rgba(255, 111, 0, 0.5);
     border: 3px solid #ffd700;
   }
-  @media (max-width: 768px) {
-    .broadcast-frame { max-width: 100vw; max-height: 100vh; border: none; }
-  }
+
 
   /* উন্নত ব্যাকগ্রাউন্ড লাইট বিম ও গ্রিড গ্রাফিক্স */
   .bg-grid {
