@@ -54,36 +54,109 @@ body{font-family:sans-serif;background:radial-gradient(circle at center,#0d1b2a 
 
 <div class="progress-bar-wrap"><div id="slideProgress" class="progress-bar-fill"></div></div>
 
-<script>
-const DB_URL = "https://lispo-us-default-rtdb.firebaseio.com";
-let sportsId = new URLSearchParams(window.location.search).get('sportsId');
-
-if (!sportsId) {
-  try {
-    const adm = JSON.parse(localStorage.getItem('lispoAdmin'));
-    if (adm && adm.sportsId) sportsId = adm.sportsId;
-  } catch (e) {}
-}
+    <script>
+const DB_URL = "https://firebaseio.com";
+let activeSportsId = new URLSearchParams(window.location.search).get('sportsId') || "";
 
 let sportInfo = { title: "বার্ষিক ক্রীড়া প্রতিযোগিতা", organiser: "আয়োজক সংস্থা", venue: "খেলার মাঠ" };
 let latestEventGroup = null;
 let lastKnownSignature = "";
+let previousEventStates = {};
 let slideTimer = null;
 let progressTimer = null;
 
-// কারো মুখ ছাড়া কমন ক্রীড়া/পদক প্রতীক (SVG)
+function getTodayStr() {
+  const now = new Date();
+  return now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+}
+
 function getCommonSportGraphic(rankNum) {
   const medalEmoji = rankNum === 1 ? "🥇" : rankNum === 2 ? "🥈" : "🥉";
   return '<div class="common-avatar">' + medalEmoji + '</div>';
 }
 
+// সার্ভার থেকে আজ কোন কোন স্পোর্টস লাইভ চলছে তা অটোমেটিক খুঁজে বের করা
+async function autoDetectLiveSports() {
+  try {
+    const [reqRes, entRes] = await Promise.all([
+      fetch(DB_URL + "/sports_requests.json?t=" + Date.now()),
+      fetch(DB_URL + "/entries.json?t=" + Date.now())
+    ]);
+
+    const allSports = (await reqRes.json()) || {};
+    const allEntries = (await entRes.json()) || {};
+    const today = getTodayStr();
+
+    const liveCandidates = [];
+    Object.keys(allSports).forEach(function(k) {
+      const sp = allSports[k];
+      if (!sp) return;
+      const sId = sp.sportsId || k;
+      // আজকের তারিখের স্পোর্টস অথবা যেটিতে আজ র‍্যাংক আপডেট হয়েছে
+      if (sp.date === today) {
+        liveCandidates.push({ sId: sId, ...sp });
+      }
+    });
+
+    // আজকের তারিখে না পেলে যে স্পোর্টসগুলোতে র‍্যাংক দেওয়া আছে সেগুলো চেক করা
+    if (liveCandidates.length === 0) {
+      Object.keys(allSports).forEach(function(k) {
+        const sp = allSports[k];
+        if (!sp) return;
+        const sId = sp.sportsId || k;
+        const comps = Object.values(allEntries[sId] || {});
+        const hasAnyRank = comps.some(function(c) { return c && (c.rank == "1" || c.rank == "2" || c.rank == "3"); });
+        if (hasAnyRank) {
+          liveCandidates.push({ sId: sId, ...sp });
+        }
+      });
+    }
+
+    if (liveCandidates.length === 0) {
+      document.getElementById('animationStage').innerHTML =
+        '<div class="slide-card"><h2 style="color:#ffd700;">🏆 LiSpo Live Broadcast</h2><p style="margin-top:10px;font-size:18px;color:#ccc;">বর্তমানে সার্ভারে কোনো লাইভ স্পোর্টস চলছে না।</p></div>';
+      return;
+    }
+
+    // যদি ১টি মাত্র স্পোর্টস লাইভ চলে, তবে সরাসরি সেটিই চালু হয়ে যাবে
+    if (liveCandidates.length === 1) {
+      activeSportsId = liveCandidates[0].sId;
+      fetchLiveUpdate();
+      setInterval(fetchLiveUpdate, 4000);
+      return;
+    }
+
+    // যদি ২টি বা তার বেশি স্পোর্টস একসাথে লাইভ চলে, তবে স্পোর্টস নামের তালিকা দেখাবে
+    let listHtml = '<div class="setup-box" style="max-width:480px;">' +
+      '<h3 style="color:#d32f2f;margin-bottom:6px;">🔴 একাধিক স্পোর্টস লাইভ চলছে!</h3>' +
+      '<p style="font-size:13.5px;color:#444;margin-bottom:14px;">লাইভ অ্যানিমেশন দেখতে যেকোনো একটি স্পোর্টসের নামের ওপর ক্লিক করুন:</p>';
+
+    liveCandidates.forEach(function(sp) {
+      listHtml += '<button type="button" class="pick-live-btn" data-id="' + sp.sId + '" style="margin-bottom:10px;text-align:left;padding:12px 14px;background:#1b5e20;">' +
+        '🏆 ' + (sp.title || sp.sId) + '<br><small style="font-weight:normal;opacity:0.9;">Organiser: ' + (sp.organiser || '') + ' | Venue: ' + (sp.venue || '') + '</small>' +
+      '</button>';
+    });
+    listHtml += '</div>';
+
+    document.getElementById('animationStage').innerHTML = listHtml;
+    document.querySelectorAll('.pick-live-btn').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        activeSportsId = this.getAttribute('data-id');
+        document.getElementById('animationStage').innerHTML = '<div class="slide-card"><h2 style="color:#ffd700;">Loading Live Stream...</h2></div>';
+        fetchLiveUpdate();
+        setInterval(fetchLiveUpdate, 4000);
+      });
+    });
+  } catch (e) {}
+}
+
 async function fetchLiveUpdate() {
-  if (!sportsId) return;
+  if (!activeSportsId) return;
 
   try {
-    const [infoRes, evRes] = await Promise.all([
-      fetch(DB_URL + "/sports_requests/" + sportsId + ".json?t=" + Date.now()),
-      fetch(DB_URL + "/events.json?t=" + Date.now())
+    const [infoRes, entRes] = await Promise.all([
+      fetch(DB_URL + "/sports_requests/" + activeSportsId + ".json?t=" + Date.now()),
+      fetch(DB_URL + "/entries/" + activeSportsId + ".json?t=" + Date.now())
     ]);
 
     const infoData = await infoRes.json();
@@ -95,36 +168,54 @@ async function fetchLiveUpdate() {
       };
     }
 
-    const allEvents = (await evRes.json()) || {};
-    const matchingEvents = Object.values(allEvents).filter(function(ev) {
-      return ev && ev.sportsId === sportsId && Array.isArray(ev.competitors);
+    const entData = (await entRes.json()) || {};
+    const allComps = Object.values(entData).filter(Boolean);
+
+    const eventGroups = {};
+    allComps.forEach(function(c) {
+      if (c.rank == "1" || c.rank == "2" || c.rank == "3") {
+        const grpKey = (c.section || '') + "___" + (c.eventName || '');
+        if (!eventGroups[grpKey]) {
+          eventGroups[grpKey] = { section: c.section || '', eventName: c.eventName || '', winners: [] };
+        }
+        eventGroups[grpKey].winners.push(c);
+      }
     });
 
-    if (matchingEvents.length === 0) return;
+    const groupKeys = Object.keys(eventGroups);
+    if (groupKeys.length === 0) {
+      document.getElementById('animationStage').innerHTML =
+        '<div class="slide-card">' +
+          '<div class="banner-title">' + sportInfo.title + '</div>' +
+          '<div class="banner-org">ব্যবস্থাপনায়: ' + sportInfo.organiser + '</div>' +
+          '<p style="margin-top:12px;font-size:18px;color:#81c784;">খেলা চলছে — প্রথম ফলাফলের জন্য অপেক্ষা করা হচ্ছে...</p>' +
+        '</div>';
+      return;
+    }
 
-    // সর্বশেষ আপডেট হওয়া ইভেন্টটি খুঁজে বের করা
-    let newestEv = matchingEvents[matchingEvents.length - 1];
-    const winners = (newestEv.competitors || []).filter(function(c) {
-      return c && (c.rank == "1" || c.rank == "2" || c.rank == "3");
+    let targetGroup = null;
+    groupKeys.forEach(function(k) {
+      const grp = eventGroups[k];
+      grp.winners.sort(function(a, b) { return Number(a.rank) - Number(b.rank); });
+      const sig = grp.winners.map(function(w) { return w.rank + ":" + w.name; }).join("|");
+      if (previousEventStates[k] !== sig) {
+        previousEventStates[k] = sig;
+        targetGroup = grp;
+      }
     });
 
-    if (winners.length === 0) return;
-    winners.sort(function(a, b) { return Number(a.rank) - Number(b.rank); });
+    if (!targetGroup) targetGroup = eventGroups[groupKeys[groupKeys.length - 1]];
 
-    const newSignature = newestEv.section + "_" + newestEv.eventName + "_" + winners.map(function(w) { return w.rank + ":" + w.name; }).join("|");
+    const finalSig = targetGroup.section + "_" + targetGroup.eventName + "_" + targetGroup.winners.map(function(w) { return w.rank + ":" + w.name; }).join("|");
 
-    // নতুন কোনো ইভেন্ট বা র‍্যাংক আপডেট হলে সাথে সাথে ১ম স্থান থেকে অ্যানিমেশন শুরু হবে
-    if (newSignature !== lastKnownSignature) {
-      lastKnownSignature = newSignature;
-      latestEventGroup = {
-        section: newestEv.section || "",
-        eventName: newestEv.eventName || "",
-        winners: winners
-      };
+    if (finalSig !== lastKnownSignature) {
+      lastKnownSignature = finalSig;
+      latestEventGroup = targetGroup;
       startBroadcastLoop();
     }
   } catch (e) {}
 }
+
 function runProgressBar(durationMs) {
   clearInterval(progressTimer);
   const bar = document.getElementById('slideProgress');
@@ -141,7 +232,6 @@ function startBroadcastLoop() {
   clearTimeout(slideTimer);
   if (!latestEventGroup) return;
 
-  // স্লাইড তালিকা তৈরি: ১ম (৬ সেকেন্ড), ২য় (৬ সেকেন্ড), ৩য় (৬ সেকেন্ড) + ব্যানার (১০ সেকেন্ড)
   const slides = [];
   const w1 = latestEventGroup.winners.find(function(w) { return w.rank == "1"; });
   const w2 = latestEventGroup.winners.find(function(w) { return w.rank == "2"; });
@@ -151,7 +241,6 @@ function startBroadcastLoop() {
   if (w2) slides.push({ type: 'winner', rank: 2, label: '2nd POSITION (দ্বিতীয় স্থান)', cls: 'rank-2', data: w2, duration: 6000 });
   if (w3) slides.push({ type: 'winner', rank: 3, label: '3rd POSITION (তৃতীয় স্থান)', cls: 'rank-3', data: w3, duration: 6000 });
 
-  // ১০ সেকেন্ডের জন্য টুর্নামেন্ট, আয়োজক ও স্থানের ব্যানার
   slides.push({ type: 'banner', duration: 10000 });
 
   let currentIdx = 0;
@@ -191,26 +280,12 @@ function startBroadcastLoop() {
 }
 
 document.addEventListener("DOMContentLoaded", function() {
-  if (!sportsId) {
-    document.getElementById('animationStage').innerHTML =
-      '<div class="setup-box">' +
-        '<h3 style="color:#1b5e20;">📺 Live Display Setup</h3>' +
-        '<p style="font-size:13px;color:#555;margin-top:6px;">লাইভ অ্যানিমেশন চালু করতে Sports ID দিন:</p>' +
-        '<input type="text" id="manualLiveId" placeholder="যেমন: LISPO3726">' +
-        '<button type="button" id="startLiveScreenBtn">Start Live Screen</button>' +
-      '</div>';
-
-    document.getElementById('startLiveScreenBtn').addEventListener('click', function() {
-      const val = document.getElementById('manualLiveId').value.trim().toUpperCase();
-      if (!val) return alert("Sports ID লিখুন!");
-      window.location.href = 'livepage.html?sportsId=' + val;
-    });
-    return;
+  if (activeSportsId) {
+    fetchLiveUpdate();
+    setInterval(fetchLiveUpdate, 4000);
+  } else {
+    autoDetectLiveSports();
   }
-
-  fetchLiveUpdate();
-  // প্রতি ৪ সেকেন্ড পরপর ডাটাবেস চেক করবে নতুন কোনো ইভেন্ট আপডেট হলো কি না
-  setInterval(fetchLiveUpdate, 4000);
 });
 </script>
 </body>
