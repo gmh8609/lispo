@@ -474,7 +474,7 @@ async function startBroadcastLoop(runId) {
     // নতুন লাইভ আপডেট (Breaking Result) এলে: ৬ বার -> ব্যানার -> ৩ বার -> ব্যানার -> ২ বার -> ব্যানার -> ২ বার
     if (liveUpdateQueue.length > 0) {
       let currentBreaking = liveUpdateQueue.shift();
-      const pattern =;
+      const pattern = new Array(6, 3, 2, 2);
       let step = 0;
 
       while (step < pattern.length && runId === activeRunId) {
