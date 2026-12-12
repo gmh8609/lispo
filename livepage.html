@@ -19,7 +19,7 @@
     justify-content: center;
     align-items: center;
     min-height: 100vh;
-    padding: 6px;
+    padding: 4px;
     font-family: 'Hind Siliguri', sans-serif;
     overflow: hidden;
   }
@@ -27,7 +27,7 @@
     width: 100%;
     max-width: 960px;
     aspect-ratio: 16 / 9;
-    max-height: 94vh;
+    max-height: 96vh;
     background: radial-gradient(circle at 50% 45%, #ff8c00 0%, #e65100 48%, #7f1d00 100%);
     position: relative;
     overflow: hidden;
@@ -38,8 +38,6 @@
     box-shadow: 0 10px 35px rgba(255, 111, 0, 0.55);
     border: 2.5px solid #ffd700;
   }
-
-  /* ব্যাকগ্রাউন্ড লাইট বিম ও গ্রিড গ্রাফিক্স */
   .bg-grid {
     position: absolute; inset: 0;
     background-image: 
@@ -66,49 +64,46 @@
     0% { transform: translateX(-50%) rotate(-12deg); }
     100% { transform: translateX(-50%) rotate(12deg); }
   }
-
-  /* টপ হেডার ও স্থায়ী মনোলিপি */
   .top-header {
     position: relative; z-index: 10;
     background: linear-gradient(90deg, #4a0000 0%, #991b00 50%, #4a0000 100%);
     border-bottom: 2px solid #ffd700;
-    padding: 4px 12px;
+    padding: 4px 10px;
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 6px;
     flex-shrink: 0;
   }
   .monolipi {
     font-family: 'Galada', cursive;
-    font-size: clamp(1rem, 4.2vh, 2.1rem);
+    font-size: clamp(0.85rem, 2.2vw, 1.8rem);
     color: #fff200;
-    text-shadow: 2px 2px 4px #000, 0 0 12px #ffaa00;
+    text-shadow: 1px 1px 3px #000, 0 0 10px #ffaa00;
     flex: 1;
     text-align: center;
     white-space: nowrap;
-    line-height: 1.2;
+    overflow: hidden;
+    text-overflow: ellipsis;
     animation: pulseMonolipi 3s infinite ease-in-out;
   }
   @keyframes pulseMonolipi {
-    0%, 100% { transform: scale(1); text-shadow: 2px 2px 4px #000, 0 0 10px #ffaa00; }
-    50% { transform: scale(1.04); text-shadow: 2px 2px 6px #000, 0 0 22px #ffffff; }
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.03); text-shadow: 1px 1px 5px #000, 0 0 18px #fff; }
   }
   .live-badge {
     background: #d90429; color: #fff;
-    font-weight: 700; font-size: clamp(0.6rem, 2.2vh, 0.9rem);
-    padding: 2px 9px; border-radius: 20px;
+    font-weight: 700; font-size: clamp(0.55rem, 1.1vw, 0.85rem);
+    padding: 2px 8px; border-radius: 20px;
     border: 1.5px solid #fff;
     display: flex; align-items: center; gap: 4px;
     flex-shrink: 0;
-    box-shadow: 0 0 10px #ff0000;
   }
   .live-dot {
-    width: 7px; height: 7px; background: #fff; border-radius: 50%;
+    width: 6px; height: 6px; background: #fff; border-radius: 50%;
     animation: blink 1s infinite;
   }
   @keyframes blink { 50% { opacity: 0; } }
-
-  /* মেইন স্টেজ */
   .stage {
     position: relative; z-index: 5;
     flex: 1;
@@ -121,136 +116,128 @@
     text-align: center;
     overflow: hidden;
   }
-
-  /* ব্যানার টেক্সট ও অ্যানিমেশন */
   .sports-title {
     font-family: 'Galada', cursive;
-    font-size: clamp(1.5rem, 8.5vh, 3.6rem);
+    font-size: clamp(1.2rem, 3.4vw, 3rem);
     color: #ffffff;
-    line-height: 1.25;
-    text-shadow: 0 3px 0 #7a1c00, 0 6px 15px rgba(0,0,0,0.7), 0 0 25px #ffe600;
-    animation: titleEntrance 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    line-height: 1.2;
+    max-width: 95%;
+    text-shadow: 0 2px 0 #7a1c00, 0 4px 12px rgba(0,0,0,0.7), 0 0 20px #ffe600;
+    animation: titleEntrance 0.7s ease-out;
   }
   @keyframes titleEntrance {
-    0% { opacity: 0; transform: scale(0.5) translateY(20px); }
-    100% { opacity: 1; transform: scale(1) translateY(0); }
+    0% { opacity: 0; transform: scale(0.6); }
+    100% { opacity: 1; transform: scale(1); }
   }
   .sub-label {
     background: linear-gradient(90deg, #ffe600, #ffaa00);
     color: #4a0000;
     font-weight: 700;
-    font-size: clamp(0.75rem, 3.2vh, 1.2rem);
-    padding: 2px 16px;
+    font-size: clamp(0.65rem, 1.3vw, 1rem);
+    padding: 2px 14px;
     border-radius: 30px;
-    margin-bottom: 8px;
-    border: 1.5px solid #fff;
-    box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+    margin-bottom: 6px;
+    border: 1px solid #fff;
   }
   .sonar-bold {
     font-family: 'Sonar Bangla', 'Hind Siliguri', sans-serif;
     font-weight: 700;
-    font-size: clamp(1.3rem, 7vh, 3rem);
+    font-size: clamp(1rem, 2.7vw, 2.4rem);
     color: #ffffff;
-    text-shadow: 2px 3px 8px rgba(0,0,0,0.85);
+    max-width: 94%;
+    text-shadow: 1px 2px 6px rgba(0,0,0,0.85);
     line-height: 1.25;
   }
   .char-anim {
     display: inline-block;
     opacity: 0;
-    transform: translateY(20px) scale(0.7);
-    animation: letterPop 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    transform: translateY(12px);
+    animation: letterPop 0.25s forwards;
   }
   @keyframes letterPop {
-    to { opacity: 1; transform: translateY(0) scale(1); }
+    to { opacity: 1; transform: translateY(0); }
   }
   .venue-anim {
     background: rgba(74, 0, 0, 0.45);
-    padding: 6px 22px;
-    border-radius: 14px;
-    border: 2px solid rgba(255, 215, 0, 0.7);
-    animation: venueReveal 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    padding: 6px 18px;
+    border-radius: 12px;
+    border: 1.5px solid rgba(255, 215, 0, 0.7);
+    animation: venueReveal 0.7s ease-out;
   }
   @keyframes venueReveal {
-    0% { opacity: 0; transform: perspective(600px) rotateX(-45deg) scale(0.8); }
-    100% { opacity: 1; transform: perspective(600px) rotateX(0deg) scale(1); }
+    0% { opacity: 0; transform: scale(0.8); }
+    100% { opacity: 1; transform: scale(1); }
   }
-
-  /* কম্প্যাক্ট রেজাল্ট কার্ড (কখনোই উপর-নিচ কাটবে না) */
   .result-box {
     width: 92%;
-    max-width: 820px;
-    max-height: 96%;
+    max-width: 780px;
     background: linear-gradient(145deg, #ffffff 0%, #fff4e0 100%);
-    border-radius: 14px;
-    border: 3px solid #ffd700;
-    padding: 1.6vh 18px;
+    border-radius: 12px;
+    border: 2.5px solid #ffd700;
+    padding: 6px 14px;
     display: flex;
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    box-shadow: 0 10px 25px rgba(0,0,0,0.6);
-    animation: cardSlideIn 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.55);
+    animation: cardSlideIn 0.45s ease-out;
   }
   @keyframes cardSlideIn {
-    0% { opacity: 0; transform: translateY(20px) scale(0.95); }
-    100% { opacity: 1; transform: translateY(0) scale(1); }
+    0% { opacity: 0; transform: translateY(15px); }
+    100% { opacity: 1; transform: translateY(0); }
   }
   .breaking-tag {
-    background: linear-gradient(90deg, #b80000, #ff1e1e, #b80000);
+    background: #d90429;
     color: #fff;
-    padding: 1px 12px;
-    border-radius: 6px;
+    padding: 1px 10px;
+    border-radius: 5px;
     font-weight: 700;
-    font-size: clamp(0.65rem, 2.4vh, 0.95rem);
-    margin-bottom: 0.6vh;
+    font-size: clamp(0.55rem, 1.1vw, 0.85rem);
+    margin-bottom: 2px;
     animation: blink 0.9s infinite;
   }
   .event-header {
     width: 100%;
-    font-size: clamp(0.85rem, 3.6vh, 1.55rem);
+    font-size: clamp(0.75rem, 1.6vw, 1.35rem);
     color: #7f1d00;
     font-weight: 700;
     border-bottom: 1.5px dashed #ff7b00;
-    padding-bottom: 0.6vh;
-    margin-bottom: 1vh;
+    padding-bottom: 3px;
+    margin-bottom: 4px;
     line-height: 1.15;
   }
   .rank-badge {
     display: inline-block;
-    padding: 0.4vh 20px;
+    padding: 2px 16px;
     border-radius: 50px;
-    font-size: clamp(0.9rem, 3.8vh, 1.65rem);
+    font-size: clamp(0.8rem, 1.7vw, 1.4rem);
     font-weight: 700;
-    margin-bottom: 0.8vh;
-    line-height: 1.2;
-    box-shadow: 0 3px 8px rgba(0,0,0,0.22);
+    margin-bottom: 3px;
+    line-height: 1.15;
   }
-  .rank-1 { background: linear-gradient(45deg, #ffd700, #ff9900); color: #3d1c00; border: 1.5px solid #fff; }
-  .rank-2 { background: linear-gradient(45deg, #e2e8f0, #94a3b8); color: #0f172a; border: 1.5px solid #fff; }
-  .rank-3 { background: linear-gradient(45deg, #d97706, #92400e); color: #fff; border: 1.5px solid #fff; }
-
+  .rank-1 { background: linear-gradient(45deg, #ffd700, #ff9900); color: #3d1c00; }
+  .rank-2 { background: linear-gradient(45deg, #e2e8f0, #94a3b8); color: #0f172a; }
+  .rank-3 { background: linear-gradient(45deg, #d97706, #92400e); color: #fff; }
   .winner-name {
-    font-size: clamp(1.15rem, 5.6vh, 2.4rem);
+    font-size: clamp(0.95rem, 2.3vw, 2rem);
     font-weight: 700;
     color: #111827;
     line-height: 1.15;
-    margin: 0.4vh 0;
+    margin: 2px 0;
   }
   .winner-school {
-    font-size: clamp(0.85rem, 3.6vh, 1.45rem);
+    font-size: clamp(0.72rem, 1.5vw, 1.25rem);
     font-weight: 700;
     color: #b91c1c;
     line-height: 1.15;
   }
   .orig-school {
-    font-size: clamp(0.7rem, 2.7vh, 1.05rem);
+    font-size: clamp(0.6rem, 1.2vw, 0.95rem);
     color: #4b5563;
     font-weight: 600;
-    margin-top: 0.3vh;
+    margin-top: 1px;
     line-height: 1.1;
   }
-
-  /* বটম বার */
   .bottom-bar {
     position: relative; z-index: 10;
     background: rgba(50, 8, 0, 0.92);
@@ -260,7 +247,7 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    font-size: clamp(0.65rem, 2.2vh, 0.9rem);
+    font-size: clamp(0.6rem, 1.1vw, 0.85rem);
     font-weight: 600;
     flex-shrink: 0;
   }
@@ -273,7 +260,6 @@
   }
 </style>
 </head>
-
 <body>
 
 <div class="broadcast-frame">
@@ -427,7 +413,7 @@ function createLetterAnimHTML(text) {
     segments = Array.from(text);
   }
   return segments.map((ch, i) => 
-    `<span class="char-anim" style="animation-delay:${i * 0.06}s">${ch === ' ' ? '&nbsp;' : ch}</span>`
+    `<span class="char-anim" style="animation-delay:${i * 0.03}s">${ch === ' ' ? '&nbsp;' : ch}</span>`
   ).join('');
 }
 
@@ -529,9 +515,6 @@ initLive();
 </script>
 </body>
 </html>
-
-
-
 
   
 
