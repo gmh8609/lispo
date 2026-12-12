@@ -4,15 +4,17 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>LiSpo Live Broadcast</title>
+<link rel="preconnect" href="https://googleapis.com">
+<link rel="preconnect" href="https://gstatic.com" crossorigin>
 <link href="https://googleapis.com" rel="stylesheet">
 <style>
   @font-face {
     font-family: 'Sonar Bangla';
-    src: local('Sonar Bangla'), local('SolaimanLipi');
+    src: local('Sonar Bangla'), local('SolaimanLipi'), local('Hind Siliguri');
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
-    background: #111;
+    background: #0a0a0a;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -25,60 +27,85 @@
     height: 100vh;
     max-width: 177.78vh;
     max-height: 56.25vw;
-    background: radial-gradient(circle at center, #ff7b00 0%, #d9480f 55%, #8f2500 100%);
+    background: radial-gradient(circle at 50% 45%, #ff8c00 0%, #e65100 48%, #7f1d00 100%);
     position: relative;
     overflow: hidden;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    box-shadow: 0 0 40px rgba(255, 102, 0, 0.6);
+    box-shadow: 0 0 50px rgba(255, 111, 0, 0.7);
     border: 3px solid #ffd700;
   }
   @media (max-width: 768px) {
     .broadcast-frame { max-width: 100vw; max-height: 100vh; border: none; }
   }
-  .bg-rays {
-    position: absolute; inset: -50%;
-    background: repeating-conic-gradient(from 0deg, rgba(255,255,255,0.06) 0deg 10deg, transparent 10deg 20deg);
-    animation: spinRays 30s linear infinite;
+
+  /* উন্নত ব্যাকগ্রাউন্ড লাইট বিম ও গ্রিড গ্রাফিক্স */
+  .bg-grid {
+    position: absolute; inset: 0;
+    background-image: 
+      linear-gradient(rgba(255, 215, 0, 0.08) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 215, 0, 0.08) 1px, transparent 1px);
+    background-size: 45px 45px;
+    transform: perspective(500px) rotateX(25deg) scale(1.2);
+    animation: gridMove 12s linear infinite;
     pointer-events: none;
   }
-  @keyframes spinRays { 100% { transform: rotate(360deg); } }
+  @keyframes gridMove {
+    0% { background-position: 0 0; }
+    100% { background-position: 0 45px; }
+  }
+  .bg-spotlight {
+    position: absolute; top: -30%; left: 50%;
+    width: 140%; height: 140%;
+    transform: translateX(-50%);
+    background: conic-gradient(from 160deg at 50% 0%, transparent 0deg, rgba(255, 240, 150, 0.16) 20deg, transparent 40deg, rgba(255, 255, 255, 0.12) 60deg, transparent 80deg);
+    animation: beamSweep 8s ease-in-out infinite alternate;
+    pointer-events: none;
+  }
+  @keyframes beamSweep {
+    0% { transform: translateX(-50%) rotate(-12deg); }
+    100% { transform: translateX(-50%) rotate(12deg); }
+  }
+
+  /* টপ হেডার ও স্থায়ী মনোলিপি */
   .top-header {
     position: relative; z-index: 10;
-    background: linear-gradient(90deg, #5c0000, #a61c00, #5c0000);
+    background: linear-gradient(90deg, #4a0000 0%, #991b00 50%, #4a0000 100%);
     border-bottom: 3px solid #ffd700;
-    padding: 8px 15px;
+    padding: 8px 16px;
     display: flex;
-    justify-content: space-between;
+    justify-content: center;
     align-items: center;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.5);
   }
   .monolipi {
     font-family: 'Galada', 'Tiro Bangla', cursive;
-    font-size: clamp(1.3rem, 3.2vw, 2.6rem);
+    font-size: clamp(1.35rem, 3.3vw, 2.7rem);
     color: #fff200;
-    text-shadow: 2px 2px 6px #000, 0 0 15px #ffae00;
-    margin: 0 auto;
+    text-shadow: 2px 2px 5px #000, 0 0 18px #ffaa00;
     animation: pulseMonolipi 3s infinite ease-in-out;
   }
   @keyframes pulseMonolipi {
-    0%, 100% { transform: scale(1); filter: brightness(1); }
-    50% { transform: scale(1.07); filter: brightness(1.3); text-shadow: 0 0 25px #fff; }
+    0%, 100% { transform: scale(1); text-shadow: 2px 2px 5px #000, 0 0 12px #ffaa00; }
+    50% { transform: scale(1.06); text-shadow: 2px 2px 8px #000, 0 0 28px #ffffff; }
   }
   .live-badge {
     position: absolute; right: 15px;
-    background: #e60000; color: #fff;
-    font-weight: 700; font-size: clamp(0.75rem, 1.5vw, 1.1rem);
+    background: #d90429; color: #fff;
+    font-weight: 700; font-size: clamp(0.75rem, 1.4vw, 1.05rem);
     padding: 4px 12px; border-radius: 20px;
     border: 2px solid #fff;
     display: flex; align-items: center; gap: 6px;
-    box-shadow: 0 0 12px #ff0000;
+    box-shadow: 0 0 15px #ff0000;
   }
   .live-dot {
-    width: 10px; height: 10px; background: #fff; border-radius: 50%;
+    width: 9px; height: 9px; background: #fff; border-radius: 50%;
     animation: blink 1s infinite;
   }
   @keyframes blink { 50% { opacity: 0; } }
+
+  /* মেইন স্টেজ */
   .stage {
     position: relative; z-index: 5;
     flex: 1;
@@ -86,127 +113,157 @@
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    padding: 20px;
+    padding: 15px 25px;
     text-align: center;
   }
+
+  /* ব্যানার টেক্সট ও অ্যানিমেশন */
   .sports-title {
     font-family: 'Galada', cursive;
-    font-size: clamp(2.2rem, 5.5vw, 4.8rem);
+    font-size: clamp(2.4rem, 6vw, 5.2rem);
     color: #ffffff;
-    text-shadow: 3px 4px 0px #7a1c00, 0 0 25px rgba(255, 230, 0, 0.8);
-    animation: zoomBounce 0.8s ease-out;
+    line-height: 1.25;
+    text-shadow: 0 4px 0 #7a1c00, 0 8px 20px rgba(0,0,0,0.7), 0 0 30px #ffe600;
+    animation: titleEntrance 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @keyframes titleEntrance {
+    0% { opacity: 0; transform: scale(0.5) translateY(30px); }
+    100% { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  .sub-label {
+    background: linear-gradient(90deg, #ffe600, #ffaa00);
+    color: #4a0000;
+    font-weight: 700;
+    font-size: clamp(0.95rem, 1.8vw, 1.4rem);
+    padding: 5px 22px;
+    border-radius: 30px;
+    margin-bottom: 14px;
+    border: 2px solid #fff;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.4);
   }
   .sonar-bold {
     font-family: 'Sonar Bangla', 'Hind Siliguri', sans-serif;
     font-weight: 700;
-    font-size: clamp(1.8rem, 4.5vw, 3.8rem);
-    color: #fff8dc;
-    text-shadow: 2px 3px 6px rgba(0,0,0,0.8);
-  }
-  .sub-label {
-    background: #ffd700; color: #5c0000;
-    font-weight: 700; font-size: clamp(0.9rem, 1.8vw, 1.4rem);
-    padding: 4px 18px; border-radius: 30px;
-    margin-bottom: 12px; letter-spacing: 1px;
-    box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+    font-size: clamp(1.9rem, 4.8vw, 4rem);
+    color: #ffffff;
+    text-shadow: 2px 3px 8px rgba(0,0,0,0.85);
+    line-height: 1.3;
   }
   .char-anim {
     display: inline-block;
     opacity: 0;
-    transform: translateY(20px) scale(0.8);
-    animation: letterPop 0.35s forwards;
+    transform: translateY(25px) scale(0.7);
+    animation: letterPop 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
   }
   @keyframes letterPop {
     to { opacity: 1; transform: translateY(0) scale(1); }
   }
   .venue-anim {
-    animation: slideFlip 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    background: rgba(74, 0, 0, 0.45);
+    padding: 12px 32px;
+    border-radius: 16px;
+    border: 2px solid rgba(255, 215, 0, 0.7);
+    animation: venueReveal 0.8s cubic-bezier(0.16, 1, 0.3, 1);
   }
-  @keyframes slideFlip {
-    0% { opacity: 0; transform: scale(0.5) rotateX(60deg); }
-    100% { opacity: 1; transform: scale(1) rotateX(0); }
+  @keyframes venueReveal {
+    0% { opacity: 0; transform: perspective(600px) rotateX(-45deg) scale(0.8); }
+    100% { opacity: 1; transform: perspective(600px) rotateX(0deg) scale(1); }
   }
-  @keyframes zoomBounce {
-    0% { opacity: 0; transform: scale(0.4); }
-    70% { transform: scale(1.05); }
-    100% { opacity: 1; transform: scale(1); }
-  }
+
+  /* রেজাল্ট কার্ড ডিজাইন */
   .result-box {
-    width: 90%; max-width: 850px;
-    background: linear-gradient(135deg, rgba(255,255,255,0.96), rgba(255,243,224,0.96));
-    border-radius: 20px;
+    width: 92%; max-width: 880px;
+    background: linear-gradient(145deg, #ffffff 0%, #fff4e0 100%);
+    border-radius: 22px;
     border: 4px solid #ffd700;
-    padding: clamp(15px, 3vw, 30px);
-    box-shadow: 0 15px 35px rgba(0,0,0,0.6);
-    animation: cardSlideIn 0.6s ease-out;
+    padding: clamp(14px, 2.8vw, 28px);
+    box-shadow: 0 18px 40px rgba(0,0,0,0.65), inset 0 0 20px rgba(255, 165, 0, 0.25);
+    animation: cardSlideIn 0.55s cubic-bezier(0.22, 1, 0.36, 1);
   }
   @keyframes cardSlideIn {
-    0% { opacity: 0; transform: translateX(80px); }
-    100% { opacity: 1; transform: translateX(0); }
+    0% { opacity: 0; transform: translateY(40px) scale(0.92); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
   }
   .breaking-tag {
-    background: #d90429; color: #fff;
-    padding: 4px 16px; border-radius: 8px;
-    font-weight: 700; font-size: clamp(0.85rem, 1.6vw, 1.2rem);
-    display: inline-block; margin-bottom: 8px;
-    animation: blink 0.8s infinite;
+    background: linear-gradient(90deg, #b80000, #ff1e1e, #b80000);
+    color: #fff;
+    padding: 4px 18px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: clamp(0.85rem, 1.6vw, 1.2rem);
+    display: inline-block;
+    margin-bottom: 8px;
+    box-shadow: 0 3px 10px rgba(217, 4, 41, 0.5);
+    animation: blink 0.9s infinite;
   }
   .event-header {
-    font-size: clamp(1.2rem, 2.5vw, 2rem);
-    color: #8f2500; font-weight: 700;
+    font-size: clamp(1.25rem, 2.6vw, 2.1rem);
+    color: #7f1d00;
+    font-weight: 700;
     border-bottom: 2px dashed #ff7b00;
-    padding-bottom: 8px; margin-bottom: 15px;
+    padding-bottom: 8px;
+    margin-bottom: 14px;
   }
   .rank-badge {
     display: inline-block;
-    padding: 6px 28px;
+    padding: 6px 30px;
     border-radius: 50px;
-    font-size: clamp(1.4rem, 3vw, 2.4rem);
+    font-size: clamp(1.35rem, 2.9vw, 2.3rem);
     font-weight: 700;
-    margin-bottom: 12px;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    margin-bottom: 10px;
+    box-shadow: 0 5px 14px rgba(0,0,0,0.28);
   }
-  .rank-1 { background: linear-gradient(45deg, #ffd700, #ffaa00); color: #3d1c00; border: 2px solid #fff; }
-  .rank-2 { background: linear-gradient(45deg, #e0e0e0, #bdbdbd); color: #1a1a1a; border: 2px solid #fff; }
-  .rank-3 { background: linear-gradient(45deg, #cd7f32, #a0522d); color: #fff; border: 2px solid #fff; }
+  .rank-1 { background: linear-gradient(45deg, #ffd700, #ff9900); color: #3d1c00; border: 2px solid #fff; }
+  .rank-2 { background: linear-gradient(45deg, #e2e8f0, #94a3b8); color: #0f172a; border: 2px solid #fff; }
+  .rank-3 { background: linear-gradient(45deg, #d97706, #92400e); color: #fff; border: 2px solid #fff; }
+
   .winner-name {
-    font-size: clamp(1.8rem, 4.2vw, 3.4rem);
-    font-weight: 700; color: #111;
-    line-height: 1.2; margin: 8px 0;
+    font-size: clamp(1.85rem, 4.3vw, 3.5rem);
+    font-weight: 700;
+    color: #111827;
+    line-height: 1.2;
+    margin: 6px 0;
   }
   .winner-school {
-    font-size: clamp(1.1rem, 2.4vw, 1.9rem);
-    font-weight: 600; color: #b32d00;
+    font-size: clamp(1.15rem, 2.4vw, 1.95rem);
+    font-weight: 700;
+    color: #b91c1c;
   }
   .orig-school {
-    font-size: clamp(0.9rem, 1.8vw, 1.3rem);
-    color: #555; margin-top: 4px;
+    font-size: clamp(0.9rem, 1.7vw, 1.3rem);
+    color: #4b5563;
+    font-weight: 600;
+    margin-top: 4px;
   }
+
+  /* বটম বার */
   .bottom-bar {
     position: relative; z-index: 10;
-    background: rgba(60, 10, 0, 0.9);
+    background: rgba(50, 8, 0, 0.92);
     border-top: 2px solid #ffd700;
-    color: #fff;
-    padding: 6px 15px;
+    color: #fde68a;
+    padding: 6px 16px;
     display: flex;
     justify-content: space-between;
     align-items: center;
     font-size: clamp(0.8rem, 1.4vw, 1rem);
+    font-weight: 600;
   }
   select {
-    background: #ffd700; color: #5c0000;
+    background: #ffd700; color: #4a0000;
     font-weight: 700; border: none;
     padding: 4px 10px; border-radius: 6px;
     cursor: pointer;
+    font-family: 'Hind Siliguri', sans-serif;
   }
 </style>
 </head>
 
-  
 <body>
 
 <div class="broadcast-frame">
-  <div class="bg-rays"></div>
+  <div class="bg-grid"></div>
+  <div class="bg-spotlight"></div>
 
   <div class="top-header">
     <div class="monolipi">শরীরমাদ্যং খলু ধর্মসাধনম্</div>
@@ -229,15 +286,16 @@
 const DB_URL = "https://lispo-us-default-rtdb.firebaseio.com";
 let liveSports = [];
 let currentSportId = null;
-let completedEvents = [];
-let knownEventKeys = new Set();
-let liveUpdateQueue = [];
-let loopTimer = null;
-let isInitialBoot = true;
+let completedEvents = []; 
+let eventSignatures = {}; // প্রতিটি ইভেন্টের 1st, 2nd, 3rd পরিবর্তনের ট্র্যাকার
+let pendingBreakingMap = {}; // আপডেট হওয়ার পর ৩টি পজিশন একসাথে নেওয়ার বাফার
+let liveUpdateQueue = []; 
+let activeRunId = 0; // পুরনো লুপ থামানোর জন্য ইউনিক আইডি
 
 function getTodayStr() {
   const d = new Date();
-  return d.toISOString().split('T')[0];
+  const offset = d.getTimezoneOffset() * 60000;
+  return new Date(d.getTime() - offset).toISOString().split('T')[0];
 }
 
 async function initLive() {
@@ -277,15 +335,15 @@ async function initLive() {
 }
 
 async function switchSport(sportId) {
+  activeRunId++;
   currentSportId = sportId;
   completedEvents = [];
-  knownEventKeys.clear();
+  eventSignatures = {};
+  pendingBreakingMap = {};
   liveUpdateQueue = [];
-  isInitialBoot = true;
-  if (loopTimer) clearTimeout(loopTimer);
 
   await fetchEntries(true);
-  startBroadcastLoop();
+  startBroadcastLoop(activeRunId);
 }
 
 async function fetchEntries(firstLoad = false) {
@@ -297,27 +355,40 @@ async function fetchEntries(firstLoad = false) {
 
     const grouped = {};
     Object.values(entries).forEach(item => {
-      if (item.rank === "1" || item.rank === "2" || item.rank === "3") {
+      const r = String(item.rank || "").trim();
+      if (r === "1" || r === "2" || r === "3") {
         const key = `${item.section}__${item.eventName}`;
         if (!grouped[key]) grouped[key] = { key, section: item.section, eventName: item.eventName };
-        if (item.rank === "1") grouped[key].first = item;
-        if (item.rank === "2") grouped[key].second = item;
-        if (item.rank === "3") grouped[key].third = item;
+        if (r === "1") grouped[key].first = item;
+        if (r === "2") grouped[key].second = item;
+        if (r === "3") grouped[key].third = item;
       }
     });
 
     const validList = Object.values(grouped).filter(ev => ev.first || ev.second || ev.third);
 
     validList.forEach(ev => {
-      if (!knownEventKeys.has(ev.key)) {
-        knownEventKeys.add(ev.key);
-        completedEvents.push(ev);
-        if (!firstLoad) {
-          liveUpdateQueue.push(ev);
-        }
+      const sig = `${ev.first?.name || ''}|${ev.second?.name || ''}|${ev.third?.name || ''}`;
+      const oldSig = eventSignatures[ev.key];
+
+      const existingIdx = completedEvents.findIndex(x => x.key === ev.key);
+      if (existingIdx !== -1) {
+        completedEvents[existingIdx] = ev;
       } else {
-        const idx = completedEvents.findIndex(x => x.key === ev.key);
-        if (idx !== -1) completedEvents[idx] = ev;
+        completedEvents.push(ev);
+      }
+
+      if (oldSig !== sig) {
+        eventSignatures[ev.key] = sig;
+        if (!firstLoad) {
+          // ৮ সেকেন্ড অপেক্ষা করবে যাতে 1st, 2nd, 3rd তিনটিই একসাথে তৈরি হয়
+          if (pendingBreakingMap[ev.key]) clearTimeout(pendingBreakingMap[ev.key]);
+          pendingBreakingMap[ev.key] = setTimeout(() => {
+            const latestEv = completedEvents.find(x => x.key === ev.key);
+            if (latestEv) liveUpdateQueue.push(latestEv);
+            delete pendingBreakingMap[ev.key];
+          }, 8000);
+        }
       }
     });
   } catch (e) {
@@ -325,109 +396,119 @@ async function fetchEntries(firstLoad = false) {
   }
 }
 
-setInterval(() => fetchEntries(false), 5000);
+setInterval(() => fetchEntries(false), 3000);
+
+
+  function wait(ms, runId) {
+  return new Promise(resolve => {
+    setTimeout(() => resolve(runId === activeRunId), ms);
+  });
+}
 
 function createLetterAnimHTML(text) {
-  return text.split('').map((ch, i) => 
+  return Array.from(text).map((ch, i) => 
     `<span class="char-anim" style="animation-delay:${i * 0.05}s">${ch === ' ' ? '&nbsp;' : ch}</span>`
   ).join('');
 }
 
-function showBannerOnce() {
-  return new Promise(resolve => {
-    const sport = liveSports.find(s => s.id === currentSportId);
-    const stage = document.getElementById('stage');
+async function showBannerOnce(runId) {
+  if (runId !== activeRunId) return;
+  const sport = liveSports.find(s => s.id === currentSportId);
+  const stage = document.getElementById('stage');
 
-    stage.innerHTML = `<div class="sports-title">${sport.title}</div>`;
+  // ১. Sports Name (Galada Font - 3s)
+  stage.innerHTML = `<div class="sports-title">${sport.title}</div>`;
+  if (!(await wait(3000, runId))) return;
 
-    loopTimer = setTimeout(() => {
-      stage.innerHTML = `<div class="sub-label">আয়োজক (ORGANISER)</div>
-                         <div class="sonar-bold">${createLetterAnimHTML(sport.organiser || '')}</div>`;
+  // ২. Organiser Name (Sonar Bangla Bold - Letter by letter - 3s)
+  stage.innerHTML = `
+    <div class="sub-label">আয়োজক </div>
+    <div class="sonar-bold">${createLetterAnimHTML(sport.organiser || '')}</div>`;
+  if (!(await wait(3000, runId))) return;
 
-      loopTimer = setTimeout(() => {
-        stage.innerHTML = `<div class="sub-label">স্থান (VENUE)</div>
-                           <div class="sonar-bold venue-anim">${sport.venue || ''}</div>`;
-
-        loopTimer = setTimeout(resolve, 3000);
-      }, 3000);
-    }, 3000);
-  });
+  // ৩. Venue Name (Sonar Bangla Bold - Animated - 3s)
+  stage.innerHTML = `
+    <div class="sub-label">স্থান </div>
+    <div class="sonar-bold venue-anim">${sport.venue || ''}</div>`;
+  await wait(3000, runId);
 }
 
-function showEventResults(ev, isBreaking = false) {
-  return new Promise(resolve => {
-    const stage = document.getElementById('stage');
-    const ranks = [
-      { pos: "1", label: "🥇 ১ম স্থান (1st)", cls: "rank-1", data: ev.first, time: 4000 },
-      { pos: "2", label: "🥈 ২য় স্থান (2nd)", cls: "rank-2", data: ev.second, time: 3000 },
-      { pos: "3", label: "🥉 ৩য় স্থান (3rd)", cls: "rank-3", data: ev.third, time: 3000 }
-    ].filter(r => r.data);
+async function showEventResults(ev, runId, isBreaking = false) {
+  if (!ev || runId !== activeRunId) return;
+  const stage = document.getElementById('stage');
+  const ranks = [
+    { label: "🥇 ১ম স্থান (1st)", cls: "rank-1", data: ev.first, time: 4000 },
+    { label: "🥈 ২য় স্থান (2nd)", cls: "rank-2", data: ev.second, time: 3000 },
+    { label: "🥉 ৩য় স্থান (3rd)", cls: "rank-3", data: ev.third, time: 3000 }
+  ].filter(r => r.data);
 
-    let idx = 0;
-    function nextRank() {
-      if (idx >= ranks.length) return resolve();
-      const r = ranks[idx++];
-      const origNote = (r.data.originalSchool && r.data.originalSchool !== r.data.school)
-        ? `<div class="orig-school">মূল বিদ্যালয়: ${r.data.originalSchool}</div>` : '';
+  for (const r of ranks) {
+    if (runId !== activeRunId) return;
+    const origNote = (r.data.originalSchool && r.data.originalSchool !== r.data.school)
+      ? `<div class="orig-school"> বিদ্যালয়: ${r.data.originalSchool}</div>` : '';
 
-      stage.innerHTML = `
-        <div class="result-box">
-          ${isBreaking ? `<div class="breaking-tag">⚡ LIVE UPDATE RESULT ⚡</div>` : ''}
-          <div class="event-header">${ev.section} — ${ev.eventName}</div>
-          <div class="rank-badge ${r.cls}">${r.label}</div>
-          <div class="winner-name">${r.data.name}</div>
-          <div class="winner-school">${r.data.school}</div>
-          ${origNote}
-        </div>`;
-      loopTimer = setTimeout(nextRank, r.time);
-    }
-    nextRank();
-  });
+    stage.innerHTML = `
+      <div class="result-box">
+        ${isBreaking ? `<div class="breaking-tag">⚡ LIVE UPDATE RESULT ⚡</div>` : ''}
+        <div class="event-header">${ev.section} — ${ev.eventName}</div>
+        <div class="rank-badge ${r.cls}">${r.label}</div>
+        <div class="winner-name">${r.data.name}</div>
+        <div class="winner-school">${r.data.school}</div>
+        ${origNote}
+      </div>`;
+    if (!(await wait(r.time, runId))) return;
+  }
 }
 
-async function startBroadcastLoop() {
-  let eventIndex = 0;
+async function startBroadcastLoop(runId) {
+  let isFirstCycle = true;
+  let nextEventIdx = 0;
 
-  await showBannerOnce();
-  await showBannerOnce();
+  // শুরুতে ২ বার ব্যানার চলবে
+  await showBannerOnce(runId);
+  await showBannerOnce(runId);
 
-  while (true) {
+  while (runId === activeRunId) {
+    // ১. লাইভ ব্রেকিং রেজাল্ট আপডেট হলে পরপর ২ বার দেখাবে
     if (liveUpdateQueue.length > 0) {
       const breakingEv = liveUpdateQueue.shift();
-      await showEventResults(breakingEv, true);
-      await showEventResults(breakingEv, true);
+      await showEventResults(breakingEv, runId, true);
+      await showEventResults(breakingEv, runId, true);
       continue;
     }
 
+    // ২. এখনো কোনো ইভেন্টের রেজাল্ট না থাকলে শুধু ব্যানার চলবে
     if (completedEvents.length === 0) {
-      await showBannerOnce();
+      await showBannerOnce(runId);
       continue;
     }
 
-    if (isInitialBoot) {
-      await showEventResults(completedEvents[0]);
-      if (liveUpdateQueue.length > 0) continue;
+    // ৩. প্রথম সাইকেল: ইভেন্ট ১ -> ব্যানার -> ইভেন্ট ২ -> ইভেন্ট ১
+    if (isFirstCycle) {
+      await showEventResults(completedEvents[0], runId);
+      if (liveUpdateQueue.length > 0 || runId !== activeRunId) continue;
 
       if (completedEvents.length >= 2) {
-        await showBannerOnce();
-        if (liveUpdateQueue.length > 0) continue;
+        await showBannerOnce(runId);
+        if (liveUpdateQueue.length > 0 || runId !== activeRunId) continue;
 
-        await showEventResults(completedEvents[1]);
-        if (liveUpdateQueue.length > 0) continue;
+        await showEventResults(completedEvents[1], runId);
+        if (liveUpdateQueue.length > 0 || runId !== activeRunId) continue;
 
-        await showEventResults(completedEvents[0]);
-        eventIndex = 2;
+        await showEventResults(completedEvents[0], runId);
+        nextEventIdx = 2; // এরপর ৩য় ইভেন্ট থেকে শুরু হবে
       } else {
-        eventIndex = 0;
+        nextEventIdx = 0;
       }
-      isInitialBoot = false;
+      isFirstCycle = false;
     } else {
-      await showBannerOnce();
-      if (liveUpdateQueue.length > 0) continue;
+      // ৪. পরবর্তী সাইকেল: ব্যানার -> পরবর্তী ইভেন্ট (সবগুলো পর্যায়ক্রমে)
+      await showBannerOnce(runId);
+      if (liveUpdateQueue.length > 0 || runId !== activeRunId) continue;
 
-      if (eventIndex >= completedEvents.length) eventIndex = 0;
-      await showEventResults(completedEvents[eventIndex]);
-      eventIndex++;
+      if (nextEventIdx >= completedEvents.length) nextEventIdx = 0;
+      await showEventResults(completedEvents[nextEventIdx], runId);
+      nextEventIdx++;
     }
   }
 }
@@ -436,6 +517,8 @@ initLive();
 </script>
 </body>
 </html>
+
+
 
 
 
