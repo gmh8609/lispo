@@ -1,1 +1,217 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LiSpo Live Broadcast Display</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:sans-serif;background:radial-gradient(circle at center,#0d1b2a 0%,#050a10 100%);color:#fff;height:100vh;overflow:hidden;display:flex;flex-direction:column}
+.bg-particles{position:fixed;inset:0;background-image:radial-gradient(rgba(255,215,0,0.12) 1px,transparent 1px);background-size:36px 36px;animation:moveBg 25s linear infinite;pointer-events:none}
+@keyframes moveBg{0%{background-position:0 0}100%{background-position:360px 360px}}
+.top-monoline{background:linear-gradient(90deg,#1b5e20,#2e7d32,#1b5e20);border-bottom:3px solid #ffd700;padding:12px 16px;text-align:center;font-size:24px;font-weight:bold;color:#ffeb3b;letter-spacing:1px;text-shadow:0 2px 6px rgba(0,0,0,0.6);z-index:10;box-shadow:0 4px 15px rgba(0,0,0,0.5)}
+.live-tag{position:fixed;top:64px;right:18px;background:#d32f2f;color:#fff;padding:5px 14px;border-radius:20px;font-size:13px;font-weight:bold;letter-spacing:1px;display:flex;align-items:center;gap:6px;z-index:10;box-shadow:0 0 12px rgba(211,47,47,0.8)}
+.dot{width:9px;height:9px;background:#fff;border-radius:50%;animation:blink 1s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.2}}
+.stage{flex:1;display:flex;justify-content:center;align-items:center;padding:20px;position:relative;z-index:5}
+.slide-card{width:100%;max-width:920px;background:linear-gradient(145deg,rgba(255,255,255,0.08),rgba(255,255,255,0.02));border:2px solid rgba(255,215,0,0.45);border-radius:18px;padding:34px 28px;text-align:center;backdrop-filter:blur(10px);box-shadow:0 15px 45px rgba(0,0,0,0.65);animation:slideEnter 0.85s cubic-bezier(0.22,1,0.36,1) forwards}
+@keyframes slideEnter{
+  0%{opacity:0;transform:translateY(45px) scale(0.92)}
+  100%{opacity:1;transform:translateY(0) scale(1)}
+}
+.event-pill{display:inline-block;background:linear-gradient(90deg,#1565c0,#0d47a1);border:1.5px solid #64b5f6;color:#fff;padding:8px 24px;border-radius:30px;font-size:21px;font-weight:bold;margin-bottom:18px;box-shadow:0 4px 15px rgba(21,101,192,0.5)}
+.common-avatar{width:115px;height:115px;margin:0 auto 14px;border-radius:50%;display:flex;justify-content:center;align-items:center;font-size:58px;background:radial-gradient(circle,#ffd700 0%,#b8860b 100%);border:4px solid #fff;box-shadow:0 0 28px rgba(255,215,0,0.75);animation:floatIcon 2.5s ease-in-out infinite}
+@keyframes floatIcon{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.rank-title{font-size:28px;font-weight:900;letter-spacing:2px;margin-bottom:10px;text-transform:uppercase}
+.rank-1{color:#ffd700;text-shadow:0 0 15px rgba(255,215,0,0.6)}
+.rank-2{color:#e0e0e0;text-shadow:0 0 15px rgba(224,224,224,0.6)}
+.rank-3{color:#ffab91;text-shadow:0 0 15px rgba(255,171,145,0.6)}
+.comp-name{font-size:42px;font-weight:900;color:#fff;margin:8px 0;text-shadow:0 3px 10px rgba(0,0,0,0.7);letter-spacing:0.5px}
+.comp-meta{font-size:21px;color:#b2dfdb;margin-top:8px;font-weight:bold}
+.comp-school{font-size:23px;color:#ffeb3b;margin-top:10px;font-weight:bold;background:rgba(0,0,0,0.35);display:inline-block;padding:7px 22px;border-radius:8px;border:1px solid rgba(255,235,59,0.3)}
+.banner-title{font-size:38px;font-weight:900;color:#ffd700;margin:14px 0;line-height:1.35;text-shadow:0 3px 12px rgba(0,0,0,0.8)}
+.banner-org{font-size:25px;font-weight:bold;color:#81c784;margin-bottom:12px}
+.banner-venue{font-size:21px;color:#e3f2fd;background:rgba(21,101,192,0.35);display:inline-block;padding:8px 24px;border-radius:25px;border:1px solid #64b5f6}
+.progress-bar-wrap{position:fixed;bottom:0;left:0;width:100%;height:6px;background:rgba(255,255,255,0.15)}
+.progress-bar-fill{height:100%;background:linear-gradient(90deg,#ffd700,#ff6f00);width:0%}
+.setup-box{background:#fff;color:#222;padding:24px;border-radius:10px;max-width:380px;width:100%;text-align:center}
+.setup-box input{width:100%;padding:10px;border:1.5px solid #1b5e20;border-radius:5px;margin:12px 0;font-size:15px}
+.setup-box button{width:100%;background:#1b5e20;color:#fff;border:none;padding:11px;border-radius:5px;font-size:15px;font-weight:bold;cursor:pointer}
+</style>
+</head>
+<body>
 
+<div class="bg-particles"></div>
+<div class="top-monoline">“শরীরমাদ্যং খলু ধর্মসাধনম্”</div>
+<div class="live-tag"><span class="dot"></span> LIVE RESULT</div>
+
+<div id="animationStage" class="stage">
+  <div class="slide-card">
+    <h2 style="color:#ffd700;">🏆 LiSpo Live Broadcast</h2>
+    <p style="margin-top:10px;font-size:18px;color:#ccc;">ফলাফলের জন্য অপেক্ষা করা হচ্ছে...</p>
+  </div>
+</div>
+
+<div class="progress-bar-wrap"><div id="slideProgress" class="progress-bar-fill"></div></div>
+
+<script>
+const DB_URL = "https://firebaseio.com";
+let sportsId = new URLSearchParams(window.location.search).get('sportsId');
+
+if (!sportsId) {
+  try {
+    const adm = JSON.parse(localStorage.getItem('lispoAdmin'));
+    if (adm && adm.sportsId) sportsId = adm.sportsId;
+  } catch (e) {}
+}
+
+let sportInfo = { title: "বার্ষিক ক্রীড়া প্রতিযোগিতা", organiser: "আয়োজক সংস্থা", venue: "খেলার মাঠ" };
+let latestEventGroup = null;
+let lastKnownSignature = "";
+let slideTimer = null;
+let progressTimer = null;
+
+// কারো মুখ ছাড়া কমন ক্রীড়া/পদক প্রতীক (SVG)
+function getCommonSportGraphic(rankNum) {
+  const medalEmoji = rankNum === 1 ? "🥇" : rankNum === 2 ? "🥈" : "🥉";
+  return '<div class="common-avatar">' + medalEmoji + '</div>';
+}
+
+async function fetchLiveUpdate() {
+  if (!sportsId) return;
+
+  try {
+    const [infoRes, evRes] = await Promise.all([
+      fetch(DB_URL + "/sports_requests/" + sportsId + ".json?t=" + Date.now()),
+      fetch(DB_URL + "/events.json?t=" + Date.now())
+    ]);
+
+    const infoData = await infoRes.json();
+    if (infoData) {
+      sportInfo = {
+        title: infoData.title || "বার্ষিক ক্রীড়া প্রতিযোগিতা",
+        organiser: infoData.organiser || infoData.organizer || "আয়োজক সংস্থা",
+        venue: infoData.venue || "খেলার মাঠ"
+      };
+    }
+
+    const allEvents = (await evRes.json()) || {};
+    const matchingEvents = Object.values(allEvents).filter(function(ev) {
+      return ev && ev.sportsId === sportsId && Array.isArray(ev.competitors);
+    });
+
+    if (matchingEvents.length === 0) return;
+
+    // সর্বশেষ আপডেট হওয়া ইভেন্টটি খুঁজে বের করা
+    let newestEv = matchingEvents[matchingEvents.length - 1];
+    const winners = (newestEv.competitors || []).filter(function(c) {
+      return c && (c.rank == "1" || c.rank == "2" || c.rank == "3");
+    });
+
+    if (winners.length === 0) return;
+    winners.sort(function(a, b) { return Number(a.rank) - Number(b.rank); });
+
+    const newSignature = newestEv.section + "_" + newestEv.eventName + "_" + winners.map(function(w) { return w.rank + ":" + w.name; }).join("|");
+
+    // নতুন কোনো ইভেন্ট বা র‍্যাংক আপডেট হলে সাথে সাথে ১ম স্থান থেকে অ্যানিমেশন শুরু হবে
+    if (newSignature !== lastKnownSignature) {
+      lastKnownSignature = newSignature;
+      latestEventGroup = {
+        section: newestEv.section || "",
+        eventName: newestEv.eventName || "",
+        winners: winners
+      };
+      startBroadcastLoop();
+    }
+  } catch (e) {}
+}
+function runProgressBar(durationMs) {
+  clearInterval(progressTimer);
+  const bar = document.getElementById('slideProgress');
+  bar.style.width = '0%';
+  const startTime = Date.now();
+  progressTimer = setInterval(function() {
+    const pct = Math.min(100, ((Date.now() - startTime) / durationMs) * 100);
+    bar.style.width = pct + '%';
+    if (pct >= 100) clearInterval(progressTimer);
+  }, 50);
+}
+
+function startBroadcastLoop() {
+  clearTimeout(slideTimer);
+  if (!latestEventGroup) return;
+
+  // স্লাইড তালিকা তৈরি: ১ম (৬ সেকেন্ড), ২য় (৬ সেকেন্ড), ৩য় (৬ সেকেন্ড) + ব্যানার (১০ সেকেন্ড)
+  const slides = [];
+  const w1 = latestEventGroup.winners.find(function(w) { return w.rank == "1"; });
+  const w2 = latestEventGroup.winners.find(function(w) { return w.rank == "2"; });
+  const w3 = latestEventGroup.winners.find(function(w) { return w.rank == "3"; });
+
+  if (w1) slides.push({ type: 'winner', rank: 1, label: '1st POSITION (প্রথম স্থান)', cls: 'rank-1', data: w1, duration: 6000 });
+  if (w2) slides.push({ type: 'winner', rank: 2, label: '2nd POSITION (দ্বিতীয় স্থান)', cls: 'rank-2', data: w2, duration: 6000 });
+  if (w3) slides.push({ type: 'winner', rank: 3, label: '3rd POSITION (তৃতীয় স্থান)', cls: 'rank-3', data: w3, duration: 6000 });
+
+  // ১০ সেকেন্ডের জন্য টুর্নামেন্ট, আয়োজক ও স্থানের ব্যানার
+  slides.push({ type: 'banner', duration: 10000 });
+
+  let currentIdx = 0;
+
+  function showNextSlide() {
+    const stage = document.getElementById('animationStage');
+    const slide = slides[currentIdx];
+
+    if (slide.type === 'winner') {
+      const c = slide.data;
+      const permSchool = c.originalSchool || c.school || '';
+      stage.innerHTML =
+        '<div class="slide-card">' +
+          '<div class="event-pill">বিভাগ: ' + latestEventGroup.section + ' &nbsp;|&nbsp; ইভেন্ট: ' + latestEventGroup.eventName + '</div>' +
+          getCommonSportGraphic(slide.rank) +
+          '<div class="rank-title ' + slide.cls + '">' + slide.label + '</div>' +
+          '<div class="comp-name">' + (c.name || '') + '</div>' +
+          '<div class="comp-meta">পিতা/মাতা: ' + (c.fatherName || '-') + (c.studentId ? ' &nbsp;|&nbsp; ID: ' + c.studentId : '') + '</div>' +
+          '<div class="comp-school">🏫 ' + permSchool + '</div>' +
+        '</div>';
+    } else {
+      stage.innerHTML =
+        '<div class="slide-card">' +
+          '<div style="font-size:52px;margin-bottom:8px;">🏆</div>' +
+          '<div class="banner-title">' + sportInfo.title + '</div>' +
+          '<div class="banner-org">ব্যবস্থাপনায় ও পরিচালনায়: ' + sportInfo.organiser + '</div>' +
+          '<div class="banner-venue">📍 স্থান: ' + sportInfo.venue + '</div>' +
+        '</div>';
+    }
+
+    runProgressBar(slide.duration);
+    currentIdx = (currentIdx + 1) % slides.length;
+    slideTimer = setTimeout(showNextSlide, slide.duration);
+  }
+
+  showNextSlide();
+}
+
+document.addEventListener("DOMContentLoaded", function() {
+  if (!sportsId) {
+    document.getElementById('animationStage').innerHTML =
+      '<div class="setup-box">' +
+        '<h3 style="color:#1b5e20;">📺 Live Display Setup</h3>' +
+        '<p style="font-size:13px;color:#555;margin-top:6px;">লাইভ অ্যানিমেশন চালু করতে Sports ID দিন:</p>' +
+        '<input type="text" id="manualLiveId" placeholder="যেমন: LISPO3726">' +
+        '<button type="button" id="startLiveScreenBtn">Start Live Screen</button>' +
+      '</div>';
+
+    document.getElementById('startLiveScreenBtn').addEventListener('click', function() {
+      const val = document.getElementById('manualLiveId').value.trim().toUpperCase();
+      if (!val) return alert("Sports ID লিখুন!");
+      window.location.href = 'livepage.html?sportsId=' + val;
+    });
+    return;
+  }
+
+  fetchLiveUpdate();
+  // প্রতি ৪ সেকেন্ড পরপর ডাটাবেস চেক করবে নতুন কোনো ইভেন্ট আপডেট হলো কি না
+  setInterval(fetchLiveUpdate, 4000);
+});
+</script>
+</body>
+</html>
