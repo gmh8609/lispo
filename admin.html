@@ -179,6 +179,8 @@ body.print-sheet-mode .sheet-table tbody td{height:31px;max-height:31px;padding:
         </div>
 
         <button type="button" id="saveAdmFullFormBtn" class="btn-primary" style="width:100%;margin-top:15px;padding:11px;font-size:15px;">💾 Save & Update Form Data</button>
+        <button type="button" id="downloadFullFormPdfBtn" class="btn-blue" style="width:100%;margin-top:10px;padding:11px;font-size:15px;">📥 Download Official PDF With Data</button>
+
       </div>
     </div>
 
@@ -748,6 +750,107 @@ document.addEventListener("DOMContentLoaded", function() {
       this.disabled = false;
     }
   });
+  // সম্পূর্ণ এন্ট্রি ফর্মটি ডেটাসহ হুবহু অফিশিয়াল ডিজাইনে ১টি A4 পেজে PDF ডাউনলোড
+  document.getElementById('downloadFullFormPdfBtn').addEventListener('click', function() {
+    const schoolVal = document.getElementById('admFormSchool').value.trim().toUpperCase();
+    if (!schoolVal) return alert("আগে একটি বিদ্যালয় / দল নির্বাচন করুন!");
+
+    const hmVal = document.getElementById('admFormHm').value.trim().toUpperCase();
+    const phoneVal = document.getElementById('admFormPhone').value.trim();
+    const rows = document.querySelectorAll('#admFullFormBody tr');
+
+    let tableRowsHtml = '';
+    rows.forEach(tr => {
+      const tds = tr.querySelectorAll('td');
+      const hasRowspan = tds[0].hasAttribute('rowspan');
+      const evCellIndex = hasRowspan ? 1 : 0;
+
+      const stName = tr.querySelector('.adm-f-name').value.trim().toUpperCase();
+      const fName = tr.querySelector('.adm-f-father').value.trim().toUpperCase();
+      const stClass = tr.querySelector('.adm-f-class').value.trim().toUpperCase();
+      const dobRaw = tr.querySelector('.adm-f-dob').value;
+      const stId = tr.querySelector('.adm-f-id').value.trim().toUpperCase();
+
+      // তারিখ DD/MM/YYYY ফরম্যাটে দেখানো
+      let dobFmt = '';
+      if (dobRaw) {
+        const p = dobRaw.split('-');
+        dobFmt = p.length === 3 ? (p[2] + '/' + p[1] + '/' + p[0]) : dobRaw;
+      }
+
+      tableRowsHtml += '<tr>';
+      if (hasRowspan) {
+        tableRowsHtml += `<td rowspan="${tds[0].getAttribute('rowspan')}" class="cat-cell">${tds[0].innerHTML}</td>`;
+      }
+      tableRowsHtml += `
+        <td>${tds[evCellIndex].innerText}</td>
+        <td><strong>${stName}</strong></td>
+        <td>${fName}</td>
+        <td style="text-align:center;">${stClass}</td>
+        <td style="text-align:center;">${dobFmt}</td>
+        <td style="text-align:center;">${stId}</td>
+      </tr>`;
+    });
+
+    const printWin = window.open('', '', 'height=850,width=900');
+    printWin.document.write(`<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<title>${schoolVal} - Entry Form</title>
+<style>
+  @page { size: A4 portrait; margin: 5mm; }
+  body { font-family: sans-serif; margin: 0; padding: 0; color: #000; }
+  .form-box { border: 1.8px solid #000; padding: 7px 10px; box-sizing: border-box; }
+  .header-area { text-align: center; border-bottom: 1.5px solid #000; padding-bottom: 4px; margin-bottom: 5px; }
+  .header-area h2 { margin: 0; font-size: 14.5px; }
+  .header-area p { margin: 2px 0 0; font-size: 11px; font-weight: bold; }
+  .school-line { font-size: 11.5px; font-weight: bold; margin-bottom: 5px; }
+  .school-line span { border-bottom: 1px dotted #000; padding: 0 8px; }
+  table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  th, td { border: 1px solid #000; padding: 1.8px 4px; font-size: 9.2px; line-height: 1.15; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  th { background: #e8e8e8; text-align: center; font-weight: bold; height: 18px; }
+  td { height: 18.5px; }
+  .cat-cell { text-align: center; font-weight: bold; background: #f9f9f9; white-space: normal; font-size: 8.8px; }
+  .footer-area { margin-top: 8px; display: flex; justify-content: space-between; align-items: flex-end; font-size: 11px; font-weight: bold; }
+  .sig-box { text-align: center; border-top: 1px solid #000; padding-top: 3px; width: 190px; margin-top: 22px; }
+</style>
+</head>
+<body>
+  <div class="form-box">
+    <div class="header-area">
+      <h2>${adminData.title || 'বার্ষিক ক্রীড়া প্রতিযোগিতা'}</h2>
+      <p>Organised By: ${adminData.organiser || ''} | Venue: ${adminData.venue || ''} | Date: ${adminData.date || ''}</p>
+    </div>
+    <div class="school-line">বিদ্যালয়/ক্লাব/সংস্থার নাম :- <span>${schoolVal}</span></div>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:13%;">বিভাগ</th>
+          <th style="width:17%;">প্রতিযোগিতার নাম</th>
+          <th style="width:22%;">শিক্ষার্থীর নাম</th>
+          <th style="width:20%;">পিতার নাম</th>
+          <th style="width:6%;">শ্রেণি</th>
+          <th style="width:10%;">জন্ম-তারিখ</th>
+          <th style="width:12%;">Student ID</th>
+        </tr>
+      </thead>
+      <tbody>${tableRowsHtml}</tbody>
+    </table>
+    <div class="footer-area">
+      <div>
+        <div>প্রধান শিক্ষকের নাম :- ${hmVal || '________________________'}</div>
+        <div style="margin-top:4px;">যোগাযোগ নম্বর :- ${phoneVal || '________________________'}</div>
+      </div>
+      <div class="sig-box">প্রধান শিক্ষকের স্বাক্ষর ও সিলমোহর</div>
+    </div>
+  </div>
+</body>
+</html>`);
+    printWin.document.close();
+    setTimeout(() => { printWin.print(); }, 400);
+  });
+  
   fetchAllEntries();
 });
 </script>
