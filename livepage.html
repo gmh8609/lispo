@@ -3,290 +3,440 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>LiSpo Live Broadcast Display</title>
+<title>LiSpo Live Broadcast</title>
+<link href="https://googleapis.com" rel="stylesheet">
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:sans-serif;background:radial-gradient(circle at center,#0d1b2a 0%,#050a10 100%);color:#fff;height:100vh;overflow:hidden;display:flex;flex-direction:column}
-.bg-particles{position:fixed;inset:0;background-image:radial-gradient(rgba(255,215,0,0.12) 1px,transparent 1px);background-size:36px 36px;animation:moveBg 25s linear infinite;pointer-events:none}
-@keyframes moveBg{0%{background-position:0 0}100%{background-position:360px 360px}}
-.top-monoline{background:linear-gradient(90deg,#1b5e20,#2e7d32,#1b5e20);border-bottom:3px solid #ffd700;padding:12px 16px;text-align:center;font-size:24px;font-weight:bold;color:#ffeb3b;letter-spacing:1px;text-shadow:0 2px 6px rgba(0,0,0,0.6);z-index:10;box-shadow:0 4px 15px rgba(0,0,0,0.5)}
-.live-tag{position:fixed;top:64px;right:18px;background:#d32f2f;color:#fff;padding:5px 14px;border-radius:20px;font-size:13px;font-weight:bold;letter-spacing:1px;display:flex;align-items:center;gap:6px;z-index:10;box-shadow:0 0 12px rgba(211,47,47,0.8)}
-.dot{width:9px;height:9px;background:#fff;border-radius:50%;animation:blink 1s infinite}
-@keyframes blink{0%,100%{opacity:1}50%{opacity:0.2}}
-.stage{flex:1;display:flex;justify-content:center;align-items:center;padding:20px;position:relative;z-index:5}
-.slide-card{width:100%;max-width:920px;background:linear-gradient(145deg,rgba(255,255,255,0.08),rgba(255,255,255,0.02));border:2px solid rgba(255,215,0,0.45);border-radius:18px;padding:34px 28px;text-align:center;backdrop-filter:blur(10px);box-shadow:0 15px 45px rgba(0,0,0,0.65);animation:slideEnter 0.85s cubic-bezier(0.22,1,0.36,1) forwards}
-@keyframes slideEnter{
-  0%{opacity:0;transform:translateY(45px) scale(0.92)}
-  100%{opacity:1;transform:translateY(0) scale(1)}
-}
-.event-pill{display:inline-block;background:linear-gradient(90deg,#1565c0,#0d47a1);border:1.5px solid #64b5f6;color:#fff;padding:8px 24px;border-radius:30px;font-size:21px;font-weight:bold;margin-bottom:18px;box-shadow:0 4px 15px rgba(21,101,192,0.5)}
-.common-avatar{width:115px;height:115px;margin:0 auto 14px;border-radius:50%;display:flex;justify-content:center;align-items:center;font-size:58px;background:radial-gradient(circle,#ffd700 0%,#b8860b 100%);border:4px solid #fff;box-shadow:0 0 28px rgba(255,215,0,0.75);animation:floatIcon 2.5s ease-in-out infinite}
-@keyframes floatIcon{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
-.rank-title{font-size:28px;font-weight:900;letter-spacing:2px;margin-bottom:10px;text-transform:uppercase}
-.rank-1{color:#ffd700;text-shadow:0 0 15px rgba(255,215,0,0.6)}
-.rank-2{color:#e0e0e0;text-shadow:0 0 15px rgba(224,224,224,0.6)}
-.rank-3{color:#ffab91;text-shadow:0 0 15px rgba(255,171,145,0.6)}
-.comp-name{font-size:42px;font-weight:900;color:#fff;margin:8px 0;text-shadow:0 3px 10px rgba(0,0,0,0.7);letter-spacing:0.5px}
-.comp-meta{font-size:21px;color:#b2dfdb;margin-top:8px;font-weight:bold}
-.comp-school{font-size:23px;color:#ffeb3b;margin-top:10px;font-weight:bold;background:rgba(0,0,0,0.35);display:inline-block;padding:7px 22px;border-radius:8px;border:1px solid rgba(255,235,59,0.3)}
-.banner-title{font-size:38px;font-weight:900;color:#ffd700;margin:14px 0;line-height:1.35;text-shadow:0 3px 12px rgba(0,0,0,0.8)}
-.banner-org{font-size:25px;font-weight:bold;color:#81c784;margin-bottom:12px}
-.banner-venue{font-size:21px;color:#e3f2fd;background:rgba(21,101,192,0.35);display:inline-block;padding:8px 24px;border-radius:25px;border:1px solid #64b5f6}
-.progress-bar-wrap{position:fixed;bottom:0;left:0;width:100%;height:6px;background:rgba(255,255,255,0.15)}
-.progress-bar-fill{height:100%;background:linear-gradient(90deg,#ffd700,#ff6f00);width:0%}
-.setup-box{background:#fff;color:#222;padding:24px;border-radius:10px;max-width:380px;width:100%;text-align:center}
-.setup-box input{width:100%;padding:10px;border:1.5px solid #1b5e20;border-radius:5px;margin:12px 0;font-size:15px}
-.setup-box button{width:100%;background:#1b5e20;color:#fff;border:none;padding:11px;border-radius:5px;font-size:15px;font-weight:bold;cursor:pointer}
+  @font-face {
+    font-family: 'Sonar Bangla';
+    src: local('Sonar Bangla'), local('SolaimanLipi');
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #111;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    font-family: 'Hind Siliguri', sans-serif;
+    overflow: hidden;
+  }
+  .broadcast-frame {
+    width: 100vw;
+    height: 100vh;
+    max-width: 177.78vh;
+    max-height: 56.25vw;
+    background: radial-gradient(circle at center, #ff7b00 0%, #d9480f 55%, #8f2500 100%);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: 0 0 40px rgba(255, 102, 0, 0.6);
+    border: 3px solid #ffd700;
+  }
+  @media (max-width: 768px) {
+    .broadcast-frame { max-width: 100vw; max-height: 100vh; border: none; }
+  }
+  .bg-rays {
+    position: absolute; inset: -50%;
+    background: repeating-conic-gradient(from 0deg, rgba(255,255,255,0.06) 0deg 10deg, transparent 10deg 20deg);
+    animation: spinRays 30s linear infinite;
+    pointer-events: none;
+  }
+  @keyframes spinRays { 100% { transform: rotate(360deg); } }
+  .top-header {
+    position: relative; z-index: 10;
+    background: linear-gradient(90deg, #5c0000, #a61c00, #5c0000);
+    border-bottom: 3px solid #ffd700;
+    padding: 8px 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .monolipi {
+    font-family: 'Galada', 'Tiro Bangla', cursive;
+    font-size: clamp(1.3rem, 3.2vw, 2.6rem);
+    color: #fff200;
+    text-shadow: 2px 2px 6px #000, 0 0 15px #ffae00;
+    margin: 0 auto;
+    animation: pulseMonolipi 3s infinite ease-in-out;
+  }
+  @keyframes pulseMonolipi {
+    0%, 100% { transform: scale(1); filter: brightness(1); }
+    50% { transform: scale(1.07); filter: brightness(1.3); text-shadow: 0 0 25px #fff; }
+  }
+  .live-badge {
+    position: absolute; right: 15px;
+    background: #e60000; color: #fff;
+    font-weight: 700; font-size: clamp(0.75rem, 1.5vw, 1.1rem);
+    padding: 4px 12px; border-radius: 20px;
+    border: 2px solid #fff;
+    display: flex; align-items: center; gap: 6px;
+    box-shadow: 0 0 12px #ff0000;
+  }
+  .live-dot {
+    width: 10px; height: 10px; background: #fff; border-radius: 50%;
+    animation: blink 1s infinite;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+  .stage {
+    position: relative; z-index: 5;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    text-align: center;
+  }
+  .sports-title {
+    font-family: 'Galada', cursive;
+    font-size: clamp(2.2rem, 5.5vw, 4.8rem);
+    color: #ffffff;
+    text-shadow: 3px 4px 0px #7a1c00, 0 0 25px rgba(255, 230, 0, 0.8);
+    animation: zoomBounce 0.8s ease-out;
+  }
+  .sonar-bold {
+    font-family: 'Sonar Bangla', 'Hind Siliguri', sans-serif;
+    font-weight: 700;
+    font-size: clamp(1.8rem, 4.5vw, 3.8rem);
+    color: #fff8dc;
+    text-shadow: 2px 3px 6px rgba(0,0,0,0.8);
+  }
+  .sub-label {
+    background: #ffd700; color: #5c0000;
+    font-weight: 700; font-size: clamp(0.9rem, 1.8vw, 1.4rem);
+    padding: 4px 18px; border-radius: 30px;
+    margin-bottom: 12px; letter-spacing: 1px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+  }
+  .char-anim {
+    display: inline-block;
+    opacity: 0;
+    transform: translateY(20px) scale(0.8);
+    animation: letterPop 0.35s forwards;
+  }
+  @keyframes letterPop {
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .venue-anim {
+    animation: slideFlip 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+  @keyframes slideFlip {
+    0% { opacity: 0; transform: scale(0.5) rotateX(60deg); }
+    100% { opacity: 1; transform: scale(1) rotateX(0); }
+  }
+  @keyframes zoomBounce {
+    0% { opacity: 0; transform: scale(0.4); }
+    70% { transform: scale(1.05); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+  .result-box {
+    width: 90%; max-width: 850px;
+    background: linear-gradient(135deg, rgba(255,255,255,0.96), rgba(255,243,224,0.96));
+    border-radius: 20px;
+    border: 4px solid #ffd700;
+    padding: clamp(15px, 3vw, 30px);
+    box-shadow: 0 15px 35px rgba(0,0,0,0.6);
+    animation: cardSlideIn 0.6s ease-out;
+  }
+  @keyframes cardSlideIn {
+    0% { opacity: 0; transform: translateX(80px); }
+    100% { opacity: 1; transform: translateX(0); }
+  }
+  .breaking-tag {
+    background: #d90429; color: #fff;
+    padding: 4px 16px; border-radius: 8px;
+    font-weight: 700; font-size: clamp(0.85rem, 1.6vw, 1.2rem);
+    display: inline-block; margin-bottom: 8px;
+    animation: blink 0.8s infinite;
+  }
+  .event-header {
+    font-size: clamp(1.2rem, 2.5vw, 2rem);
+    color: #8f2500; font-weight: 700;
+    border-bottom: 2px dashed #ff7b00;
+    padding-bottom: 8px; margin-bottom: 15px;
+  }
+  .rank-badge {
+    display: inline-block;
+    padding: 6px 28px;
+    border-radius: 50px;
+    font-size: clamp(1.4rem, 3vw, 2.4rem);
+    font-weight: 700;
+    margin-bottom: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+  }
+  .rank-1 { background: linear-gradient(45deg, #ffd700, #ffaa00); color: #3d1c00; border: 2px solid #fff; }
+  .rank-2 { background: linear-gradient(45deg, #e0e0e0, #bdbdbd); color: #1a1a1a; border: 2px solid #fff; }
+  .rank-3 { background: linear-gradient(45deg, #cd7f32, #a0522d); color: #fff; border: 2px solid #fff; }
+  .winner-name {
+    font-size: clamp(1.8rem, 4.2vw, 3.4rem);
+    font-weight: 700; color: #111;
+    line-height: 1.2; margin: 8px 0;
+  }
+  .winner-school {
+    font-size: clamp(1.1rem, 2.4vw, 1.9rem);
+    font-weight: 600; color: #b32d00;
+  }
+  .orig-school {
+    font-size: clamp(0.9rem, 1.8vw, 1.3rem);
+    color: #555; margin-top: 4px;
+  }
+  .bottom-bar {
+    position: relative; z-index: 10;
+    background: rgba(60, 10, 0, 0.9);
+    border-top: 2px solid #ffd700;
+    color: #fff;
+    padding: 6px 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: clamp(0.8rem, 1.4vw, 1rem);
+  }
+  select {
+    background: #ffd700; color: #5c0000;
+    font-weight: 700; border: none;
+    padding: 4px 10px; border-radius: 6px;
+    cursor: pointer;
+  }
 </style>
 </head>
+
+  
 <body>
 
-<div class="bg-particles"></div>
-<div class="top-monoline">“শরীরমাদ্যং খলু ধর্মসাধনম্”</div>
-<div class="live-tag"><span class="dot"></span> LIVE RESULT</div>
+<div class="broadcast-frame">
+  <div class="bg-rays"></div>
 
-<div id="animationStage" class="stage">
-  <div class="slide-card">
-    <h2 style="color:#ffd700;">🏆 LiSpo Live Broadcast</h2>
-    <p style="margin-top:10px;font-size:18px;color:#ccc;">ফলাফলের জন্য অপেক্ষা করা হচ্ছে...</p>
+  <div class="top-header">
+    <div class="monolipi">শরীরমাদ্যং খলু ধর্মসাধনম্</div>
+    <div class="live-badge"><span class="live-dot"></span> LIVE</div>
+  </div>
+
+  <div class="stage" id="stage">
+    <div class="sonar-bold">লাইভ স্পোর্টস লোড হচ্ছে...</div>
+  </div>
+
+  <div class="bottom-bar">
+    <div>LiSpo Live Sports Broadcast</div>
+    <div id="sportSelectorBox" style="display:none;">
+      স্পোর্টস পরিবর্তন: <select id="sportSelect" onchange="switchSport(this.value)"></select>
+    </div>
   </div>
 </div>
 
-<div class="progress-bar-wrap"><div id="slideProgress" class="progress-bar-fill"></div></div>
-
-    <script>
+<script>
 const DB_URL = "https://lispo-us-default-rtdb.firebaseio.com";
-let activeSportsId = new URLSearchParams(window.location.search).get('sportsId') || "";
-
-let sportInfo = { title: "বার্ষিক ক্রীড়া প্রতিযোগিতা", organiser: "আয়োজক সংস্থা", venue: "খেলার মাঠ" };
-let latestEventGroup = null;
-let lastKnownSignature = "";
-let previousEventStates = {};
-let slideTimer = null;
-let progressTimer = null;
+let liveSports = [];
+let currentSportId = null;
+let completedEvents = [];
+let knownEventKeys = new Set();
+let liveUpdateQueue = [];
+let loopTimer = null;
+let isInitialBoot = true;
 
 function getTodayStr() {
-  const now = new Date();
-  return now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+  const d = new Date();
+  return d.toISOString().split('T')[0];
 }
 
-function getCommonSportGraphic(rankNum) {
-  const medalEmoji = rankNum === 1 ? "🥇" : rankNum === 2 ? "🥈" : "🥉";
-  return '<div class="common-avatar">' + medalEmoji + '</div>';
-}
-
-// সার্ভার থেকে আজ কোন কোন স্পোর্টস লাইভ চলছে তা অটোমেটিক খুঁজে বের করা
-async function autoDetectLiveSports() {
+async function initLive() {
   try {
-    const [reqRes, entRes] = await Promise.all([
-      fetch(DB_URL + "/sports_requests.json?t=" + Date.now()),
-      fetch(DB_URL + "/entries.json?t=" + Date.now())
-    ]);
+    const res = await fetch(`${DB_URL}/sports_requests.json`);
+    const data = await res.json();
+    if (!data) return;
 
-    const allSports = (await reqRes.json()) || {};
-    const allEntries = (await entRes.json()) || {};
     const today = getTodayStr();
+    liveSports = Object.entries(data)
+      .filter(([id, s]) => s.status === 'Approved' && s.date === today)
+      .map(([id, s]) => ({ id, ...s }));
 
-    const liveCandidates = [];
-    Object.keys(allSports).forEach(function(k) {
-      const sp = allSports[k];
-      if (!sp) return;
-      const sId = sp.sportsId || k;
-      // আজকের তারিখের স্পোর্টস অথবা যেটিতে আজ র‍্যাংক আপডেট হয়েছে
-      if (sp.date === today) {
-        liveCandidates.push({ sId: sId, ...sp });
-      }
-    });
-
-    // আজকের তারিখে না পেলে যে স্পোর্টসগুলোতে র‍্যাংক দেওয়া আছে সেগুলো চেক করা
-    if (liveCandidates.length === 0) {
-      Object.keys(allSports).forEach(function(k) {
-        const sp = allSports[k];
-        if (!sp) return;
-        const sId = sp.sportsId || k;
-        const comps = Object.values(allEntries[sId] || {});
-        const hasAnyRank = comps.some(function(c) { return c && (c.rank == "1" || c.rank == "2" || c.rank == "3"); });
-        if (hasAnyRank) {
-          liveCandidates.push({ sId: sId, ...sp });
-        }
-      });
+    if (liveSports.length === 0) {
+      liveSports = Object.entries(data)
+        .filter(([id, s]) => s.status === 'Approved')
+        .map(([id, s]) => ({ id, ...s }))
+        .slice(-3);
     }
 
-    if (liveCandidates.length === 0) {
-      document.getElementById('animationStage').innerHTML =
-        '<div class="slide-card"><h2 style="color:#ffd700;">🏆 LiSpo Live Broadcast</h2><p style="margin-top:10px;font-size:18px;color:#ccc;">বর্তমানে সার্ভারে কোনো লাইভ স্পোর্টস চলছে না।</p></div>';
+    if (liveSports.length === 0) {
+      document.getElementById('stage').innerHTML = `<div class="sonar-bold">বর্তমানে কোনো লাইভ স্পোর্টস চলছে না</div>`;
       return;
     }
 
-    // যদি ১টি মাত্র স্পোর্টস লাইভ চলে, তবে সরাসরি সেটিই চালু হয়ে যাবে
-    if (liveCandidates.length === 1) {
-      activeSportsId = liveCandidates[0].sId;
-      fetchLiveUpdate();
-      setInterval(fetchLiveUpdate, 4000);
-      return;
+    if (liveSports.length > 1) {
+      const selBox = document.getElementById('sportSelectorBox');
+      const sel = document.getElementById('sportSelect');
+      selBox.style.display = 'block';
+      sel.innerHTML = liveSports.map(s => `<option value="${s.id}">${s.title}</option>`).join('');
     }
 
-    // যদি ২টি বা তার বেশি স্পোর্টস একসাথে লাইভ চলে, তবে স্পোর্টস নামের তালিকা দেখাবে
-    let listHtml = '<div class="setup-box" style="max-width:480px;">' +
-      '<h3 style="color:#d32f2f;margin-bottom:6px;">🔴 একাধিক স্পোর্টস লাইভ চলছে!</h3>' +
-      '<p style="font-size:13.5px;color:#444;margin-bottom:14px;">লাইভ অ্যানিমেশন দেখতে যেকোনো একটি স্পোর্টসের নামের ওপর ক্লিক করুন:</p>';
-
-    liveCandidates.forEach(function(sp) {
-      listHtml += '<button type="button" class="pick-live-btn" data-id="' + sp.sId + '" style="margin-bottom:10px;text-align:left;padding:12px 14px;background:#1b5e20;">' +
-        '🏆 ' + (sp.title || sp.sId) + '<br><small style="font-weight:normal;opacity:0.9;">Organiser: ' + (sp.organiser || '') + ' | Venue: ' + (sp.venue || '') + '</small>' +
-      '</button>';
-    });
-    listHtml += '</div>';
-
-    document.getElementById('animationStage').innerHTML = listHtml;
-    document.querySelectorAll('.pick-live-btn').forEach(function(btn) {
-      btn.addEventListener('click', function() {
-        activeSportsId = this.getAttribute('data-id');
-        document.getElementById('animationStage').innerHTML = '<div class="slide-card"><h2 style="color:#ffd700;">Loading Live Stream...</h2></div>';
-        fetchLiveUpdate();
-        setInterval(fetchLiveUpdate, 4000);
-      });
-    });
-  } catch (e) {}
+    switchSport(liveSports[0].id);
+  } catch (e) {
+    console.error(e);
+  }
 }
 
-async function fetchLiveUpdate() {
-  if (!activeSportsId) return;
+async function switchSport(sportId) {
+  currentSportId = sportId;
+  completedEvents = [];
+  knownEventKeys.clear();
+  liveUpdateQueue = [];
+  isInitialBoot = true;
+  if (loopTimer) clearTimeout(loopTimer);
 
+  await fetchEntries(true);
+  startBroadcastLoop();
+}
+
+async function fetchEntries(firstLoad = false) {
+  if (!currentSportId) return;
   try {
-    const [infoRes, entRes] = await Promise.all([
-      fetch(DB_URL + "/sports_requests/" + activeSportsId + ".json?t=" + Date.now()),
-      fetch(DB_URL + "/entries/" + activeSportsId + ".json?t=" + Date.now())
-    ]);
+    const res = await fetch(`${DB_URL}/entries/${currentSportId}.json`);
+    const entries = await res.json();
+    if (!entries) return;
 
-    const infoData = await infoRes.json();
-    if (infoData) {
-      sportInfo = {
-        title: infoData.title || "বার্ষিক ক্রীড়া প্রতিযোগিতা",
-        organiser: infoData.organiser || infoData.organizer || "আয়োজক সংস্থা",
-        venue: infoData.venue || "খেলার মাঠ"
-      };
-    }
+    const grouped = {};
+    Object.values(entries).forEach(item => {
+      if (item.rank === "1" || item.rank === "2" || item.rank === "3") {
+        const key = `${item.section}__${item.eventName}`;
+        if (!grouped[key]) grouped[key] = { key, section: item.section, eventName: item.eventName };
+        if (item.rank === "1") grouped[key].first = item;
+        if (item.rank === "2") grouped[key].second = item;
+        if (item.rank === "3") grouped[key].third = item;
+      }
+    });
 
-    const entData = (await entRes.json()) || {};
-    const allComps = Object.values(entData).filter(Boolean);
+    const validList = Object.values(grouped).filter(ev => ev.first || ev.second || ev.third);
 
-    const eventGroups = {};
-    allComps.forEach(function(c) {
-      if (c.rank == "1" || c.rank == "2" || c.rank == "3") {
-        const grpKey = (c.section || '') + "___" + (c.eventName || '');
-        if (!eventGroups[grpKey]) {
-          eventGroups[grpKey] = { section: c.section || '', eventName: c.eventName || '', winners: [] };
+    validList.forEach(ev => {
+      if (!knownEventKeys.has(ev.key)) {
+        knownEventKeys.add(ev.key);
+        completedEvents.push(ev);
+        if (!firstLoad) {
+          liveUpdateQueue.push(ev);
         }
-        eventGroups[grpKey].winners.push(c);
+      } else {
+        const idx = completedEvents.findIndex(x => x.key === ev.key);
+        if (idx !== -1) completedEvents[idx] = ev;
       }
     });
+  } catch (e) {
+    console.error(e);
+  }
+}
 
-    const groupKeys = Object.keys(eventGroups);
-    if (groupKeys.length === 0) {
-      document.getElementById('animationStage').innerHTML =
-        '<div class="slide-card">' +
-          '<div class="banner-title">' + sportInfo.title + '</div>' +
-          '<div class="banner-org">ব্যবস্থাপনায়: ' + sportInfo.organiser + '</div>' +
-          '<p style="margin-top:12px;font-size:18px;color:#81c784;">খেলা চলছে — প্রথম ফলাফলের জন্য অপেক্ষা করা হচ্ছে...</p>' +
-        '</div>';
-      return;
+setInterval(() => fetchEntries(false), 5000);
+
+function createLetterAnimHTML(text) {
+  return text.split('').map((ch, i) => 
+    `<span class="char-anim" style="animation-delay:${i * 0.05}s">${ch === ' ' ? '&nbsp;' : ch}</span>`
+  ).join('');
+}
+
+function showBannerOnce() {
+  return new Promise(resolve => {
+    const sport = liveSports.find(s => s.id === currentSportId);
+    const stage = document.getElementById('stage');
+
+    stage.innerHTML = `<div class="sports-title">${sport.title}</div>`;
+
+    loopTimer = setTimeout(() => {
+      stage.innerHTML = `<div class="sub-label">আয়োজক (ORGANISER)</div>
+                         <div class="sonar-bold">${createLetterAnimHTML(sport.organiser || '')}</div>`;
+
+      loopTimer = setTimeout(() => {
+        stage.innerHTML = `<div class="sub-label">স্থান (VENUE)</div>
+                           <div class="sonar-bold venue-anim">${sport.venue || ''}</div>`;
+
+        loopTimer = setTimeout(resolve, 3000);
+      }, 3000);
+    }, 3000);
+  });
+}
+
+function showEventResults(ev, isBreaking = false) {
+  return new Promise(resolve => {
+    const stage = document.getElementById('stage');
+    const ranks = [
+      { pos: "1", label: "🥇 ১ম স্থান (1st)", cls: "rank-1", data: ev.first, time: 4000 },
+      { pos: "2", label: "🥈 ২য় স্থান (2nd)", cls: "rank-2", data: ev.second, time: 3000 },
+      { pos: "3", label: "🥉 ৩য় স্থান (3rd)", cls: "rank-3", data: ev.third, time: 3000 }
+    ].filter(r => r.data);
+
+    let idx = 0;
+    function nextRank() {
+      if (idx >= ranks.length) return resolve();
+      const r = ranks[idx++];
+      const origNote = (r.data.originalSchool && r.data.originalSchool !== r.data.school)
+        ? `<div class="orig-school">মূল বিদ্যালয়: ${r.data.originalSchool}</div>` : '';
+
+      stage.innerHTML = `
+        <div class="result-box">
+          ${isBreaking ? `<div class="breaking-tag">⚡ LIVE UPDATE RESULT ⚡</div>` : ''}
+          <div class="event-header">${ev.section} — ${ev.eventName}</div>
+          <div class="rank-badge ${r.cls}">${r.label}</div>
+          <div class="winner-name">${r.data.name}</div>
+          <div class="winner-school">${r.data.school}</div>
+          ${origNote}
+        </div>`;
+      loopTimer = setTimeout(nextRank, r.time);
+    }
+    nextRank();
+  });
+}
+
+async function startBroadcastLoop() {
+  let eventIndex = 0;
+
+  await showBannerOnce();
+  await showBannerOnce();
+
+  while (true) {
+    if (liveUpdateQueue.length > 0) {
+      const breakingEv = liveUpdateQueue.shift();
+      await showEventResults(breakingEv, true);
+      await showEventResults(breakingEv, true);
+      continue;
     }
 
-    let targetGroup = null;
-    groupKeys.forEach(function(k) {
-      const grp = eventGroups[k];
-      grp.winners.sort(function(a, b) { return Number(a.rank) - Number(b.rank); });
-      const sig = grp.winners.map(function(w) { return w.rank + ":" + w.name; }).join("|");
-      if (previousEventStates[k] !== sig) {
-        previousEventStates[k] = sig;
-        targetGroup = grp;
+    if (completedEvents.length === 0) {
+      await showBannerOnce();
+      continue;
+    }
+
+    if (isInitialBoot) {
+      await showEventResults(completedEvents[0]);
+      if (liveUpdateQueue.length > 0) continue;
+
+      if (completedEvents.length >= 2) {
+        await showBannerOnce();
+        if (liveUpdateQueue.length > 0) continue;
+
+        await showEventResults(completedEvents[1]);
+        if (liveUpdateQueue.length > 0) continue;
+
+        await showEventResults(completedEvents[0]);
+        eventIndex = 2;
+      } else {
+        eventIndex = 0;
       }
-    });
-
-    if (!targetGroup) targetGroup = eventGroups[groupKeys[groupKeys.length - 1]];
-
-    const finalSig = targetGroup.section + "_" + targetGroup.eventName + "_" + targetGroup.winners.map(function(w) { return w.rank + ":" + w.name; }).join("|");
-
-    if (finalSig !== lastKnownSignature) {
-      lastKnownSignature = finalSig;
-      latestEventGroup = targetGroup;
-      startBroadcastLoop();
-    }
-  } catch (e) {}
-}
-
-function runProgressBar(durationMs) {
-  clearInterval(progressTimer);
-  const bar = document.getElementById('slideProgress');
-  bar.style.width = '0%';
-  const startTime = Date.now();
-  progressTimer = setInterval(function() {
-    const pct = Math.min(100, ((Date.now() - startTime) / durationMs) * 100);
-    bar.style.width = pct + '%';
-    if (pct >= 100) clearInterval(progressTimer);
-  }, 50);
-}
-
-function startBroadcastLoop() {
-  clearTimeout(slideTimer);
-  if (!latestEventGroup) return;
-
-  const slides = [];
-  const w1 = latestEventGroup.winners.find(function(w) { return w.rank == "1"; });
-  const w2 = latestEventGroup.winners.find(function(w) { return w.rank == "2"; });
-  const w3 = latestEventGroup.winners.find(function(w) { return w.rank == "3"; });
-
-  if (w1) slides.push({ type: 'winner', rank: 1, label: '1st POSITION (প্রথম স্থান)', cls: 'rank-1', data: w1, duration: 6000 });
-  if (w2) slides.push({ type: 'winner', rank: 2, label: '2nd POSITION (দ্বিতীয় স্থান)', cls: 'rank-2', data: w2, duration: 6000 });
-  if (w3) slides.push({ type: 'winner', rank: 3, label: '3rd POSITION (তৃতীয় স্থান)', cls: 'rank-3', data: w3, duration: 6000 });
-
-  slides.push({ type: 'banner', duration: 10000 });
-
-  let currentIdx = 0;
-
-  function showNextSlide() {
-    const stage = document.getElementById('animationStage');
-    const slide = slides[currentIdx];
-
-    if (slide.type === 'winner') {
-      const c = slide.data;
-      const permSchool = c.originalSchool || c.school || '';
-      stage.innerHTML =
-        '<div class="slide-card">' +
-          '<div class="event-pill">বিভাগ: ' + latestEventGroup.section + ' &nbsp;|&nbsp; ইভেন্ট: ' + latestEventGroup.eventName + '</div>' +
-          getCommonSportGraphic(slide.rank) +
-          '<div class="rank-title ' + slide.cls + '">' + slide.label + '</div>' +
-          '<div class="comp-name">' + (c.name || '') + '</div>' +
-          '<div class="comp-meta">পিতা/মাতা: ' + (c.fatherName || '-') + (c.studentId ? ' &nbsp;|&nbsp; ID: ' + c.studentId : '') + '</div>' +
-          '<div class="comp-school">🏫 ' + permSchool + '</div>' +
-        '</div>';
+      isInitialBoot = false;
     } else {
-      stage.innerHTML =
-        '<div class="slide-card">' +
-          '<div style="font-size:52px;margin-bottom:8px;">🏆</div>' +
-          '<div class="banner-title">' + sportInfo.title + '</div>' +
-          '<div class="banner-org">ব্যবস্থাপনায় ও পরিচালনায়: ' + sportInfo.organiser + '</div>' +
-          '<div class="banner-venue">📍 স্থান: ' + sportInfo.venue + '</div>' +
-        '</div>';
+      await showBannerOnce();
+      if (liveUpdateQueue.length > 0) continue;
+
+      if (eventIndex >= completedEvents.length) eventIndex = 0;
+      await showEventResults(completedEvents[eventIndex]);
+      eventIndex++;
     }
-
-    runProgressBar(slide.duration);
-    currentIdx = (currentIdx + 1) % slides.length;
-    slideTimer = setTimeout(showNextSlide, slide.duration);
   }
-
-  showNextSlide();
 }
 
-document.addEventListener("DOMContentLoaded", function() {
-  if (activeSportsId) {
-    fetchLiveUpdate();
-    setInterval(fetchLiveUpdate, 4000);
-  } else {
-    autoDetectLiveSports();
-  }
-});
+initLive();
 </script>
 </body>
 </html>
+
+
+
+  
