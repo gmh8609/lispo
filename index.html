@@ -56,10 +56,12 @@ body{font-family:sans-serif;margin:0;background:#f0f4f8;color:#222;display:flex;
       <h1>🏆 LiSpo</h1>
       <span>Live Sports Management & Results Portal</span>
     </div>
-    <div class="top-switch-bar">
+        <div class="top-switch-bar">
       <button type="button" class="main-tab-btn active" data-view="viewResults">🔴 Results & Upcoming Sports</button>
+      <a href="livepage.html" target="_blank" class="main-tab-btn" style="text-decoration:none;background:#d32f2f;border-color:#ffeb3b;">📺 Live Screen</a>
       <button type="button" class="main-tab-btn" data-view="viewAuth">🔐 Register & Login</button>
     </div>
+
   </div>
 </div>
 
@@ -165,7 +167,7 @@ function getTodayStr() {
   const d = String(now.getDate()).padStart(2, '0');
   return y + '-' + m + '-' + d;
 }
-
+    
 document.addEventListener("DOMContentLoaded", function() {
   document.querySelectorAll('.main-tab-btn').forEach(function(btn) {
     btn.addEventListener('click', function() {
@@ -271,6 +273,7 @@ document.addEventListener("DOMContentLoaded", function() {
             '<h3>🏆 ' + (sp.title || 'Live Sports') + '</h3>' +
             '<p>Organised By: ' + (sp.organiser || '') + '</p>' +
             '<p style="font-size:12.5px;color:#1565c0;">Venue: ' + (sp.venue || '') + ' | Date: ' + sp.date + ' | ID: ' + sp.sId + '</p>' +
+            '<a href="livepage.html?sportsId=' + sp.sId + '" target="_blank" style="display:inline-block;margin-top:8px;background:#d32f2f;color:#fff;padding:7px 16px;border-radius:20px;text-decoration:none;font-size:13px;font-weight:bold;">📺 Watch Full-Screen Live Animation</a>' +
           '</div>' +
           '<h4 style="margin:10px 0 5px;color:#1b5e20;">🏅 School-wise Ranking Table</h4>' +
           '<div class="table-wrap"><table class="data-table"><thead><tr><th style="width:60px;">Rank</th><th>School / Team Name</th><th style="width:55px;">1st</th><th style="width:55px;">2nd</th><th style="width:55px;">3rd</th><th style="width:65px;">Total</th></tr></thead><tbody>' + rankRows + '</tbody></table></div>' +
