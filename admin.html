@@ -140,6 +140,8 @@ body.print-sheet-mode .sheet-table tbody td{height:31px;max-height:31px;padding:
       <input type="text" id="shareFormUrl" readonly class="std-input" style="flex:1;min-width:220px;background:#f9f9f9;">
       <button type="button" id="copyLinkBtn" class="btn-blue">📋 Copy Link</button>
       <button type="button" id="toggleFullFormBtn" class="btn-primary" style="background:#e65100;">📝 Edit Entry Form (ডেটা সহ ফর্ম এডিট)</button>
+      <button type="button" onclick="window.open('school_competitors.html?sportsId=' + JSON.parse(localStorage.getItem('lispoAdmin')).sportsId, '_blank')" class="btn-primary" style="background:#00695c;">📊 School Wise Total Competitor</button>
+
     </div>
 
     <!-- সম্পূর্ণ এন্ট্রি ফর্ম এডিটর বক্স -->
@@ -179,13 +181,6 @@ body.print-sheet-mode .sheet-table tbody td{height:31px;max-height:31px;padding:
         <button type="button" id="saveAdmFullFormBtn" class="btn-primary" style="width:100%;margin-top:15px;padding:11px;font-size:15px;">💾 Save & Update Form Data</button>
       </div>
     </div>
-
-          <button type="button" id="copyLinkBtn" class="btn-blue">📋 Copy Link</button>
-      <button type="button" id="toggleFullFormBtn" class="btn-primary" style="background:#e65100;">📝 Edit Entry Form (ডেটা সহ ফর্ম এডিট)</button>
-      <button type="button" onclick="window.open('school_competitors.html?sportsId=' + JSON.parse(localStorage.getItem('lispoAdmin')).sportsId, '_blank')" class="btn-primary" style="background:#00695c;">📊 School Wise Total Competitor</button>
-    </div>
-
-</div>
 
 
   <div id="showTeams" class="section">
