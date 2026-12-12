@@ -471,10 +471,44 @@ async function startBroadcastLoop(runId) {
   await showBannerOnce(runId);
 
   while (runId === activeRunId) {
+    // নতুন লাইভ আপডেট (Breaking Result) এলে: ৬ বার -> ব্যানার -> ৩ বার -> ব্যানার -> ২ বার -> ব্যানার -> ২ বার
     if (liveUpdateQueue.length > 0) {
-      const breakingEv = liveUpdateQueue.shift();
-      await showEventResults(breakingEv, runId, true);
-      await showEventResults(breakingEv, runId, true);
+      let currentBreaking = liveUpdateQueue.shift();
+      const pattern =;
+      let step = 0;
+
+      while (step < pattern.length && runId === activeRunId) {
+        // ২য় ধাপ থেকে প্রতিটি ধাপের আগে ১ বার ব্যানার দেখাবে
+        if (step > 0) {
+          await showBannerOnce(runId);
+          if (runId !== activeRunId) return;
+          // ব্যানার চলাকালীন আরও নতুন ব্রেকিং আপডেট এলে নতুনটির জন্য শুরু (৬ বার) থেকে শুরু হবে
+          if (liveUpdateQueue.length > 0) {
+            currentBreaking = liveUpdateQueue.shift();
+            step = 0;
+            continue;
+          }
+        }
+
+        const repeatCount = pattern[step];
+        let interruptedByNew = false;
+
+        for (let r = 0; r < repeatCount; r++) {
+          if (runId !== activeRunId) return;
+          // ব্রেকিং রেজাল্ট দেখানোর মাঝখানে আরও নতুন আপডেট এলে সাথে সাথে সেটি নিয়ে নতুন করে ৬-৩-২-২ শুরু হবে
+          if (liveUpdateQueue.length > 0) {
+            currentBreaking = liveUpdateQueue.shift();
+            step = 0;
+            interruptedByNew = true;
+            break;
+          }
+          await showEventResults(currentBreaking, runId, true);
+        }
+
+        if (!interruptedByNew) {
+          step++;
+        }
+      }
       continue;
     }
 
@@ -510,6 +544,7 @@ async function startBroadcastLoop(runId) {
     }
   }
 }
+
 
 initLive();
 </script>
