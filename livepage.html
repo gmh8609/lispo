@@ -425,14 +425,17 @@ async function showBannerOnce(runId) {
   const sport = liveSports.find(s => s.id === currentSportId);
   const stage = document.getElementById('stage');
 
+  playSoundEffect('banner');
   stage.innerHTML = `<div class="sports-title">${sport.title}</div>`;
   if (!(await wait(3000, runId))) return;
 
+  playSoundEffect('banner');
   stage.innerHTML = `
     <div class="sub-label">আয়োজক</div>
     <div class="sonar-bold">${createLetterAnimHTML(sport.organiser || '')}</div>`;
   if (!(await wait(3000, runId))) return;
 
+  playSoundEffect('banner');
   stage.innerHTML = `
     <div class="sub-label">স্থান</div>
     <div class="sonar-bold venue-anim">${sport.venue || ''}</div>`;
@@ -443,17 +446,17 @@ async function showEventResults(ev, runId, isBreaking = false) {
   if (!ev || runId !== activeRunId) return;
   const stage = document.getElementById('stage');
   const ranks = [
-    { label: "🥇 ১ম স্থান (1st)", cls: "rank-1", data: ev.first, time: 5000 },
-    { label: "🥈 ২য় স্থান (2nd)", cls: "rank-2", data: ev.second, time: 4000 },
+    { label: "🥇 ১ম স্থান (1st)", cls: "rank-1", data: ev.first, time: 4000 },
+    { label: "🥈 ২য় স্থান (2nd)", cls: "rank-2", data: ev.second, time: 3000 },
     { label: "🥉 ৩য় স্থান (3rd)", cls: "rank-3", data: ev.third, time: 3000 }
   ].filter(r => r.data);
 
   for (const r of ranks) {
     if (runId !== activeRunId) return;
     const origNote = (r.data.originalSchool && r.data.originalSchool !== r.data.school)
-      ? `<div class="orig-school">বিদ্যালয়: ${r.data.originalSchool}</div>` : '';
+      ? `<div class="orig-school">মূল বিদ্যালয়: ${r.data.originalSchool}</div>` : '';
 
-        stage.innerHTML = `
+    stage.innerHTML = `
       <div class="result-box">
         ${isBreaking ? `<div class="breaking-tag">⚡ LIVE UPDATE ⚡</div>` : ''}
         <div class="event-header">${ev.section} — ${ev.eventName}</div>
@@ -462,7 +465,11 @@ async function showEventResults(ev, runId, isBreaking = false) {
         <div class="winner-school">${r.data.school}</div>
         ${origNote}
       </div>`;
-    if (isBreaking || r.label.includes('১ম')) playFanfare(isBreaking);
+
+    if (isBreaking && r.label.includes('১ম')) playSoundEffect('breaking');
+    else if (r.label.includes('১ম')) playSoundEffect('first');
+    else if (r.label.includes('২য়')) playSoundEffect('second');
+    else playSoundEffect('third');
 
     if (!(await wait(r.time, runId))) return;
   }
@@ -476,18 +483,15 @@ async function startBroadcastLoop(runId) {
   await showBannerOnce(runId);
 
   while (runId === activeRunId) {
-    // নতুন লাইভ আপডেট (Breaking Result) এলে: ৬ বার -> ব্যানার -> ৩ বার -> ব্যানার -> ২ বার -> ব্যানার -> ২ বার
     if (liveUpdateQueue.length > 0) {
       let currentBreaking = liveUpdateQueue.shift();
       const pattern = new Array(6, 3, 2, 2);
       let step = 0;
 
       while (step < pattern.length && runId === activeRunId) {
-        // ২য় ধাপ থেকে প্রতিটি ধাপের আগে ১ বার ব্যানার দেখাবে
         if (step > 0) {
           await showBannerOnce(runId);
           if (runId !== activeRunId) return;
-          // ব্যানার চলাকালীন আরও নতুন ব্রেকিং আপডেট এলে নতুনটির জন্য শুরু (৬ বার) থেকে শুরু হবে
           if (liveUpdateQueue.length > 0) {
             currentBreaking = liveUpdateQueue.shift();
             step = 0;
@@ -500,7 +504,6 @@ async function startBroadcastLoop(runId) {
 
         for (let r = 0; r < repeatCount; r++) {
           if (runId !== activeRunId) return;
-          // ব্রেকিং রেজাল্ট দেখানোর মাঝখানে আরও নতুন আপডেট এলে সাথে সাথে সেটি নিয়ে নতুন করে ৬-৩-২-২ শুরু হবে
           if (liveUpdateQueue.length > 0) {
             currentBreaking = liveUpdateQueue.shift();
             step = 0;
@@ -549,72 +552,143 @@ async function startBroadcastLoop(runId) {
     }
   }
 }
+
+// === সাউন্ড সিস্টেম (Auto-ON, Exit Auto-OFF & 5 Variations) ===
 let audioCtx = null;
-let isSoundOn = false;
+let isSoundOn = true;
 let bgBeatTimer = null;
 
-function toggleAudio() {
+function initAudioSystem() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === 'suspended') {
+    audioCtx.resume().then(() => updateSoundBtnUI());
+  } else {
+    updateSoundBtnUI();
+  }
+  startBgPulse();
+}
+
+function updateSoundBtnUI() {
   const btn = document.getElementById('soundToggleBtn');
-  if (!isSoundOn) {
-    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    if (audioCtx.state === 'suspended') audioCtx.resume();
-    isSoundOn = true;
+  if (!btn) return;
+  if (isSoundOn && audioCtx && audioCtx.state === 'running') {
     btn.innerHTML = '🔊 Sound ON';
     btn.style.background = '#16a34a';
-    startBgPulse();
+  } else if (isSoundOn) {
+    btn.innerHTML = '🔈 Tap for Sound';
+    btn.style.background = '#d97706';
   } else {
-    isSoundOn = false;
     btn.innerHTML = '🔇 Sound OFF';
     btn.style.background = '#ff3b30';
-    if (bgBeatTimer) clearInterval(bgBeatTimer);
   }
 }
 
-// হালকা স্পোর্টস ব্যাকগ্রাউন্ড রিদম
+function toggleAudio() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === 'suspended') {
+    audioCtx.resume();
+    isSoundOn = true;
+  } else {
+    isSoundOn = !isSoundOn;
+  }
+  updateSoundBtnUI();
+  if (isSoundOn) startBgPulse();
+  else if (bgBeatTimer) clearInterval(bgBeatTimer);
+}
+
+window.addEventListener('load', initAudioSystem);
+document.addEventListener('click', () => {
+  if (isSoundOn && audioCtx && audioCtx.state === 'suspended') {
+    audioCtx.resume().then(() => updateSoundBtnUI());
+  }
+});
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    if (audioCtx && audioCtx.state === 'running') audioCtx.suspend();
+    if (bgBeatTimer) clearInterval(bgBeatTimer);
+  } else if (isSoundOn && audioCtx) {
+    audioCtx.resume().then(() => {
+      updateSoundBtnUI();
+      startBgPulse();
+    });
+  }
+});
+window.addEventListener('pagehide', () => {
+  if (bgBeatTimer) clearInterval(bgBeatTimer);
+  if (audioCtx) audioCtx.close();
+});
+
 function startBgPulse() {
   if (bgBeatTimer) clearInterval(bgBeatTimer);
   let step = 0;
-  const notes = [130.81, 130.81, 164.81, 196.00]; // C3, C3, E3, G3
+  const bassNotes = new Array(110.00, 110.00, 130.81, 146.83, 110.00, 110.00, 164.81, 146.83);
   bgBeatTimer = setInterval(() => {
-    if (!isSoundOn || !audioCtx) return;
+    if (!isSoundOn || !audioCtx || audioCtx.state !== 'running' || document.hidden) return;
+    const now = audioCtx.currentTime;
+    
     const osc = audioCtx.createOscillator();
     const gain = audioCtx.createGain();
     osc.type = 'triangle';
-    osc.frequency.setValueAtTime(notes[step % notes.length], audioCtx.currentTime);
-    gain.gain.setValueAtTime(0.04, audioCtx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.35);
+    osc.frequency.setValueAtTime(bassNotes[step % bassNotes.length], now);
+    gain.gain.setValueAtTime(0.045, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
     osc.connect(gain);
     gain.connect(audioCtx.destination);
-    osc.start();
-    osc.stop(audioCtx.currentTime + 0.35);
+    osc.start(now);
+    osc.stop(now + 0.35);
+
+    if (step % 2 === 1) {
+      const tick = audioCtx.createOscillator();
+      const tGain = audioCtx.createGain();
+      tick.type = 'sine';
+      tick.frequency.setValueAtTime(880, now);
+      tGain.gain.setValueAtTime(0.015, now);
+      tGain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+      tick.connect(tGain);
+      tGain.connect(audioCtx.destination);
+      tick.start(now);
+      tick.stop(now + 0.08);
+    }
     step++;
-  }, 500);
+  }, 420);
 }
 
-// ব্রেকিং রেজাল্ট ও ১ম স্থানের ফ্যানফেয়ার সাউন্ড
-function playFanfare(isBreaking) {
-  if (!isSoundOn || !audioCtx) return;
-  const freqs = isBreaking ? [523.25, 659.25, 783.99, 1046.50] : [440, 554.37, 659.25];
-  freqs.forEach((f, idx) => {
+function playSoundEffect(type) {
+  if (!isSoundOn || !audioCtx || audioCtx.state !== 'running') return;
+  const now = audioCtx.currentTime;
+
+  const patterns = {
+    breaking: { freqs: new Array(587.33, 880, 587.33, 880, 1174.66), gap: 0.08, dur: 0.35, wave: 'sawtooth', vol: 0.09 },
+    first:    { freqs: new Array(523.25, 659.25, 783.99, 1046.50), gap: 0.10, dur: 0.45, wave: 'triangle', vol: 0.10 },
+    second:   { freqs: new Array(440.00, 554.37, 659.25), gap: 0.11, dur: 0.35, wave: 'sine', vol: 0.08 },
+    third:    { freqs: new Array(392.00, 493.88, 587.33), gap: 0.11, dur: 0.35, wave: 'sine', vol: 0.07 },
+    banner:   { freqs: new Array(329.63, 440.00), gap: 0.07, dur: 0.25, wave: 'sine', vol: 0.04 }
+  };
+
+  const p = patterns[type] || patterns.banner;
+  p.freqs.forEach((f, idx) => {
     const osc = audioCtx.createOscillator();
     const gain = audioCtx.createGain();
-    osc.type = 'sawtooth';
-    const startTime = audioCtx.currentTime + (idx * 0.09);
-    osc.frequency.setValueAtTime(f, startTime);
-    gain.gain.setValueAtTime(0.08, startTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.35);
+    osc.type = p.wave;
+    const t = now + (idx * p.gap);
+    osc.frequency.setValueAtTime(f, t);
+    gain.gain.setValueAtTime(p.vol, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + p.dur);
     osc.connect(gain);
     gain.connect(audioCtx.destination);
-    osc.start(startTime);
-    osc.stop(startTime + 0.35);
+    osc.start(t);
+    osc.stop(t + p.dur);
   });
 }
-
 
 initLive();
 </script>
 </body>
 </html>
+
+
+
 
   
 
