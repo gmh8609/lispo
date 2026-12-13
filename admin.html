@@ -587,9 +587,19 @@ document.addEventListener("DOMContentLoaded", function() {
       });
 
       tr.querySelector('.rank-dropdown').addEventListener('change', async function() {
+             if (isSportLocked) {
+          alert("🔒 এই টুর্নামেন্টের ফলাফল LOCK করা আছে! আপনি আর কোনো পরিবর্তন করতে পারবেন না।");
+          await fetchAllEntries();
+          return;
+        }
         const rankVal = this.value;
         c.rank = rankVal;
-        await fetch(DB_URL + "/entries/" + adminData.sportsId + "/" + c.key + ".json", { method: 'PATCH', body: JSON.stringify({ rank: rankVal }) });
+        const patchRes = await fetch(DB_URL + "/entries/" + adminData.sportsId + "/" + c.key + ".json", { method: 'PATCH', body: JSON.stringify({ rank: rankVal }) });
+        if (!patchRes.ok) {
+          alert("🔒 ডাটাবেস লক করা আছে! পরিবর্তন সেভ হয়নি।");
+          return;
+        }
+
         await fetchAllEntries();
         const matchingComps = allEntries.filter(e => e.section === sec && e.eventName === evName);
         const eventId = (adminData.sportsId + "_" + sec + "_" + evName).replace(/[^a-zA-Z0-9_]/g, '');
@@ -858,11 +868,13 @@ document.addEventListener("DOMContentLoaded", function() {
     // অ্যাডমিন প্যানেল থেকে রেজাল্ট লক করা (একবার লক হলে অ্যাডমিন আর খুলতে পারবেন না)
   const adminLockBtn = document.getElementById('adminLockBtn');
 
+   let isSportLocked = false;
   async function checkAdminLockState() {
     try {
       const res = await fetch(DB_URL + "/sports_requests/" + adminData.sportsId + "/isLocked.json?t=" + Date.now());
       const locked = await res.json();
       if (locked === true) {
+        isSportLocked = true;
         adminLockBtn.innerText = "🔒 Result Locked";
         adminLockBtn.style.background = "#b71c1c";
         adminLockBtn.disabled = true;
@@ -870,6 +882,7 @@ document.addEventListener("DOMContentLoaded", function() {
       }
     } catch (e) {}
   }
+
   checkAdminLockState();
 
   adminLockBtn.addEventListener('click', async function() {
