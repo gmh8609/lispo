@@ -454,6 +454,8 @@ async function showEventResults(ev, runId, isBreaking = false) {
       ? `<div class="orig-school">বিদ্যালয়: ${r.data.originalSchool}</div>` : '';
 
     stage.innerHTML = `
+        if (isBreaking || r.label.includes('১ম')) playFanfare(isBreaking);
+
       <div class="result-box">
         ${isBreaking ? `<div class="breaking-tag">⚡ LIVE UPDATE ⚡</div>` : ''}
         <div class="event-header">${ev.section} — ${ev.eventName}</div>
