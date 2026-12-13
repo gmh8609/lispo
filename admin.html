@@ -62,6 +62,7 @@ body.print-sheet-mode .sheet-table tbody td{height:31px;max-height:31px;padding:
   </div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;">
     <button type="button" id="pubFinalBtn" style="background:#ff9800;color:#fff;border:none;padding:8px 14px;border-radius:4px;cursor:pointer;font-weight:bold;">🏆 Publish Final Result</button>
+    <button type="button" id="adminLockBtn" style="background:#37474f;color:#fff;border:none;padding:8px 14px;border-radius:4px;cursor:pointer;font-weight:bold;">🔓 Lock Result</button>
     <button type="button" id="logoutBtn" style="background:#d32f2f;color:#fff;border:none;padding:8px 14px;border-radius:4px;cursor:pointer;font-weight:bold">Logout</button>
   </div>
 </div>
@@ -853,6 +854,50 @@ document.addEventListener("DOMContentLoaded", function() {
     printWin.document.close();
     setTimeout(() => { printWin.print(); }, 400);
   });
+
+    // অ্যাডমিন প্যানেল থেকে রেজাল্ট লক করা (একবার লক হলে অ্যাডমিন আর খুলতে পারবেন না)
+  const adminLockBtn = document.getElementById('adminLockBtn');
+
+  async function checkAdminLockState() {
+    try {
+      const res = await fetch(DB_URL + "/sports_requests/" + adminData.sportsId + "/isLocked.json?t=" + Date.now());
+      const locked = await res.json();
+      if (locked === true) {
+        adminLockBtn.innerText = "🔒 Result Locked";
+        adminLockBtn.style.background = "#b71c1c";
+        adminLockBtn.disabled = true;
+        document.getElementById('adminSubInfo').innerHTML += ' <span style="background:#d32f2f;padding:2px 8px;border-radius:4px;margin-left:6px;">🔒 LOCKED</span>';
+      }
+    } catch (e) {}
+  }
+  checkAdminLockState();
+
+  adminLockBtn.addEventListener('click', async function() {
+    if (!confirm("⚠️ চূড়ান্ত সতর্কতা:\n\nআপনি কি এই টুর্নামেন্টের (" + adminData.sportsId + ") সমস্ত ফলাফল ও ডেটা স্থায়ীভাবে LOCK করতে চান?\n\nএকবার লক করলে আপনি আর কোনো তথ্য বা র‍্যাংক পরিবর্তন করতে পারবেন না!")) return;
+
+    const pass = prompt("🔐 লক নিশ্চিত করতে আপনার Admin Password লিখুন:");
+    if (pass === null) return;
+    if (pass !== adminData.adminPass) {
+      return alert("❌ ভুল Admin Password! লক বাতিল করা হয়েছে।");
+    }
+
+    this.innerText = "Locking...";
+    this.disabled = true;
+
+    try {
+      await fetch(DB_URL + "/sports_requests/" + adminData.sportsId + ".json", {
+        method: 'PATCH',
+        body: JSON.stringify({ isLocked: true })
+      });
+      alert("✅ টুর্নামেন্টের সমস্ত রেজাল্ট স্থায়ীভাবে LOCK করা হয়েছে! এখন আর কেউ কোনো তথ্য পরিবর্তন করতে পারবে না।");
+      checkAdminLockState();
+    } catch (e) {
+      alert("সমস্যা হয়েছে: " + e.message);
+      this.innerText = "🔓 Lock Result";
+      this.disabled = false;
+    }
+  });
+
   
   fetchAllEntries();
 });
