@@ -260,11 +260,12 @@
   }
 
     /* বটম র‍্যাংকিং মার্কুই (Marquee) প্যানেল */
+    /* বটম র‍্যাংকিং মার্কুই (Marquee) প্যানেল - বড় সাইজ ও স্লো স্পিড */
   .rank-marquee-bar {
     position: relative; z-index: 10;
     background: linear-gradient(90deg, #1a0300, #3d0a00, #1a0300);
-    border-top: 1.5px solid #ffd700;
-    padding: 3px 0;
+    border-top: 2px solid #ffd700;
+    padding: 7px 0;
     display: flex;
     align-items: center;
     overflow: hidden;
@@ -274,16 +275,16 @@
     background: #ffd700;
     color: #4a0000;
     font-weight: 700;
-    font-size: clamp(0.6rem, 1.1vw, 0.85rem);
-    padding: 2px 10px;
+    font-size: clamp(0.85rem, 1.8vw, 1.3rem);
+    padding: 5px 14px;
     white-space: nowrap;
     z-index: 2;
-    box-shadow: 3px 0 8px rgba(0,0,0,0.6);
+    box-shadow: 4px 0 10px rgba(0,0,0,0.7);
   }
   .marquee-track {
     display: flex;
     width: max-content;
-    animation: scrollMarquee 28s linear infinite;
+    animation: scrollMarquee 55s linear infinite;
   }
   .marquee-track:hover { animation-play-state: paused; }
   @keyframes scrollMarquee {
@@ -293,21 +294,22 @@
   .rank-cell {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    background: rgba(255, 255, 255, 0.12);
-    border: 1px solid rgba(255, 215, 0, 0.45);
-    border-radius: 6px;
-    padding: 2px 10px;
-    margin: 0 8px;
+    gap: 10px;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1.5px solid rgba(255, 215, 0, 0.6);
+    border-radius: 8px;
+    padding: 5px 16px;
+    margin: 0 12px;
     color: #fff;
-    font-size: clamp(0.62rem, 1.15vw, 0.88rem);
+    font-size: clamp(0.9rem, 1.9vw, 1.35rem);
     white-space: nowrap;
   }
-  .rc-pos { background: #ffd700; color: #3d1c00; font-weight: 700; padding: 0 6px; border-radius: 4px; }
+  .rc-pos { background: #ffd700; color: #3d1c00; font-weight: 700; padding: 1px 9px; border-radius: 5px; }
   .rc-school { font-weight: 700; color: #fff8dc; }
   .rc-m1 { color: #ffd700; font-weight: 700; }
   .rc-m2 { color: #e2e8f0; font-weight: 700; }
   .rc-m3 { color: #f59e0b; font-weight: 700; }
+
 
 </style>
 </head>
