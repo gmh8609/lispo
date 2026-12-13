@@ -464,7 +464,9 @@ async function fetchEntries(firstLoad = false) {
   }
 }
 
-  function updateTeamRankingMarquee(entries) {
+ let lastMarqueeSignature = "";
+
+function updateTeamRankingMarquee(entries) {
   const track = document.getElementById('rankMarqueeTrack');
   if (!track || !entries) return;
 
@@ -472,22 +474,29 @@ async function fetchEntries(firstLoad = false) {
   Object.values(entries).forEach(item => {
     const team = (item.school || '').trim();
     if (!team) return;
-    if (!stats[team]) stats[team] = { name: team, m1: 0, m2: 0, m3: 0, pts: 0 };
+    if (!stats[team]) stats[team] = { name: team, m1: 0, m2: 0, m3: 0 };
     const r = String(item.rank || '').trim();
-    if (r === '1') { stats[team].m1++; stats[team].pts += 5; }
-    else if (r === '2') { stats[team].m2++; stats[team].pts += 3; }
-    else if (r === '3') { stats[team].m3++; stats[team].pts += 1; }
+    if (r === '1') stats[team].m1++;
+    else if (r === '2') stats[team].m2++;
+    else if (r === '3') stats[team].m3++;
   });
 
-  // ১ম, ২য়, ৩য় পদক ও পয়েন্ট অনুযায়ী র‍্যাংকিং সাজানো
   const ranked = Object.values(stats)
     .filter(t => t.m1 + t.m2 + t.m3 > 0)
     .sort((a, b) => (b.m1 - a.m1) || (b.m2 - a.m2) || (b.m3 - a.m3));
 
   if (ranked.length === 0) {
-    track.innerHTML = `<div class="rank-cell">এখনো কোনো দলের পদক তালিকা তৈরি হয়নি</div>`;
+    if (lastMarqueeSignature !== "EMPTY") {
+      lastMarqueeSignature = "EMPTY";
+      track.innerHTML = `<div class="rank-cell">এখনো কোনো দলের পদক তালিকা তৈরি হয়নি</div>`;
+    }
     return;
   }
+
+  // পদক তালিকায় পরিবর্তন না হলে অ্যানিমেশন রিসেট হবে না
+  const currentSig = JSON.stringify(ranked);
+  if (currentSig === lastMarqueeSignature) return;
+  lastMarqueeSignature = currentSig;
 
   const cellsHTML = ranked.map((t, idx) => `
     <div class="rank-cell">
@@ -500,9 +509,12 @@ async function fetchEntries(firstLoad = false) {
     </div>
   `).join('');
 
-  // বিরতিহীন লুপের জন্য ২ বার বসানো হলো
+  // প্রতিটি দলের জন্য ৬ সেকেন্ড করে সময় (যত দলই থাকুক স্পিড একদম ধীর ও সমান থাকবে)
+  const durationSec = Math.max(40, ranked.length * 6);
+  track.style.animationDuration = `${durationSec}s`;
   track.innerHTML = cellsHTML + cellsHTML;
 }
+
 
 setInterval(() => fetchEntries(false), 3000);
 
