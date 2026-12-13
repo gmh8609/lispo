@@ -258,6 +258,57 @@
     cursor: pointer;
     font-family: 'Hind Siliguri', sans-serif;
   }
+
+    /* বটম র‍্যাংকিং মার্কুই (Marquee) প্যানেল */
+  .rank-marquee-bar {
+    position: relative; z-index: 10;
+    background: linear-gradient(90deg, #1a0300, #3d0a00, #1a0300);
+    border-top: 1.5px solid #ffd700;
+    padding: 3px 0;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+  .marquee-title {
+    background: #ffd700;
+    color: #4a0000;
+    font-weight: 700;
+    font-size: clamp(0.6rem, 1.1vw, 0.85rem);
+    padding: 2px 10px;
+    white-space: nowrap;
+    z-index: 2;
+    box-shadow: 3px 0 8px rgba(0,0,0,0.6);
+  }
+  .marquee-track {
+    display: flex;
+    width: max-content;
+    animation: scrollMarquee 28s linear infinite;
+  }
+  .marquee-track:hover { animation-play-state: paused; }
+  @keyframes scrollMarquee {
+    0% { transform: translateX(0%); }
+    100% { transform: translateX(-50%); }
+  }
+  .rank-cell {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 215, 0, 0.45);
+    border-radius: 6px;
+    padding: 2px 10px;
+    margin: 0 8px;
+    color: #fff;
+    font-size: clamp(0.62rem, 1.15vw, 0.88rem);
+    white-space: nowrap;
+  }
+  .rc-pos { background: #ffd700; color: #3d1c00; font-weight: 700; padding: 0 6px; border-radius: 4px; }
+  .rc-school { font-weight: 700; color: #fff8dc; }
+  .rc-m1 { color: #ffd700; font-weight: 700; }
+  .rc-m2 { color: #e2e8f0; font-weight: 700; }
+  .rc-m3 { color: #f59e0b; font-weight: 700; }
+
 </style>
 </head>
 <body>
@@ -274,6 +325,17 @@
   <div class="stage" id="stage">
     <div class="sonar-bold">লাইভ স্পোর্টস লোড হচ্ছে...</div>
   </div>
+
+    <!-- র‍্যাংক ওয়াইজ স্কুল পদক তালিকা (Marquee) -->
+  <div class="rank-marquee-bar">
+    <div class="marquee-title">🏆 TEAM RANKING</div>
+    <div style="overflow:hidden; flex:1;">
+      <div class="marquee-track" id="rankMarqueeTrack">
+        <div class="rank-cell">পদক তালিকা আপডেট হচ্ছে...</div>
+      </div>
+    </div>
+  </div>
+
 
     <div class="bottom-bar">
     <div>LiSpo Live Sports Broadcast</div>
@@ -394,9 +456,50 @@ async function fetchEntries(firstLoad = false) {
         }
       }
     });
+    updateTeamRankingMarquee(entries);
   } catch (e) {
     console.error(e);
   }
+}
+
+  function updateTeamRankingMarquee(entries) {
+  const track = document.getElementById('rankMarqueeTrack');
+  if (!track || !entries) return;
+
+  const stats = {};
+  Object.values(entries).forEach(item => {
+    const team = (item.school || '').trim();
+    if (!team) return;
+    if (!stats[team]) stats[team] = { name: team, m1: 0, m2: 0, m3: 0, pts: 0 };
+    const r = String(item.rank || '').trim();
+    if (r === '1') { stats[team].m1++; stats[team].pts += 5; }
+    else if (r === '2') { stats[team].m2++; stats[team].pts += 3; }
+    else if (r === '3') { stats[team].m3++; stats[team].pts += 1; }
+  });
+
+  // ১ম, ২য়, ৩য় পদক ও পয়েন্ট অনুযায়ী র‍্যাংকিং সাজানো
+  const ranked = Object.values(stats)
+    .filter(t => t.m1 + t.m2 + t.m3 > 0)
+    .sort((a, b) => (b.m1 - a.m1) || (b.m2 - a.m2) || (b.m3 - a.m3));
+
+  if (ranked.length === 0) {
+    track.innerHTML = `<div class="rank-cell">এখনো কোনো দলের পদক তালিকা তৈরি হয়নি</div>`;
+    return;
+  }
+
+  const cellsHTML = ranked.map((t, idx) => `
+    <div class="rank-cell">
+      <span class="rc-pos">#${idx + 1}</span>
+      <span class="rc-school">${t.name}</span>
+      <span>|</span>
+      <span class="rc-m1">🥇 1st: ${t.m1}</span>
+      <span class="rc-m2">🥈 2nd: ${t.m2}</span>
+      <span class="rc-m3">🥉 3rd: ${t.m3}</span>
+    </div>
+  `).join('');
+
+  // বিরতিহীন লুপের জন্য ২ বার বসানো হলো
+  track.innerHTML = cellsHTML + cellsHTML;
 }
 
 setInterval(() => fetchEntries(false), 3000);
