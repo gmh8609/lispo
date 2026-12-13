@@ -275,13 +275,16 @@
     <div class="sonar-bold">লাইভ স্পোর্টস লোড হচ্ছে...</div>
   </div>
 
-  <div class="bottom-bar">
-    <div>LiSpo Live Sports Broadcast ©gmh </div>
-    <div id="sportSelectorBox" style="display:none;">
-      স্পোর্টস পরিবর্তন: <select id="sportSelect" onchange="switchSport(this.value)"></select>
+    <div class="bottom-bar">
+    <div>LiSpo Live Sports Broadcast</div>
+    <div style="display:flex; align-items:center; gap:8px;">
+      <button id="soundToggleBtn" onclick="toggleAudio()" style="background:#ff3b30; color:#fff; border:1px solid #fff; padding:2px 8px; border-radius:4px; font-weight:500; cursor:pointer; font-family:'Hind Siliguri',sans-serif;">🔇 Sound OFF</button>
+      <div id="sportSelectorBox" style="display:none;">
+        স্পোর্টস: <select id="sportSelect" onchange="switchSport(this.value)"></select>
+      </div>
     </div>
   </div>
-</div>
+
 
 <script>
 const DB_URL = "https://lispo-us-default-rtdb.firebaseio.com";
@@ -543,6 +546,66 @@ async function startBroadcastLoop(runId) {
       nextEventIdx++;
     }
   }
+}
+let audioCtx = null;
+let isSoundOn = false;
+let bgBeatTimer = null;
+
+function toggleAudio() {
+  const btn = document.getElementById('soundToggleBtn');
+  if (!isSoundOn) {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    isSoundOn = true;
+    btn.innerHTML = '🔊 Sound ON';
+    btn.style.background = '#16a34a';
+    startBgPulse();
+  } else {
+    isSoundOn = false;
+    btn.innerHTML = '🔇 Sound OFF';
+    btn.style.background = '#ff3b30';
+    if (bgBeatTimer) clearInterval(bgBeatTimer);
+  }
+}
+
+// হালকা স্পোর্টস ব্যাকগ্রাউন্ড রিদম
+function startBgPulse() {
+  if (bgBeatTimer) clearInterval(bgBeatTimer);
+  let step = 0;
+  const notes = [130.81, 130.81, 164.81, 196.00]; // C3, C3, E3, G3
+  bgBeatTimer = setInterval(() => {
+    if (!isSoundOn || !audioCtx) return;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(notes[step % notes.length], audioCtx.currentTime);
+    gain.gain.setValueAtTime(0.04, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.35);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + 0.35);
+    step++;
+  }, 500);
+}
+
+// ব্রেকিং রেজাল্ট ও ১ম স্থানের ফ্যানফেয়ার সাউন্ড
+function playFanfare(isBreaking) {
+  if (!isSoundOn || !audioCtx) return;
+  const freqs = isBreaking ? [523.25, 659.25, 783.99, 1046.50] : [440, 554.37, 659.25];
+  freqs.forEach((f, idx) => {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'sawtooth';
+    const startTime = audioCtx.currentTime + (idx * 0.09);
+    osc.frequency.setValueAtTime(f, startTime);
+    gain.gain.setValueAtTime(0.08, startTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.35);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(startTime);
+    osc.stop(startTime + 0.35);
+  });
 }
 
 
