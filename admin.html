@@ -42,6 +42,9 @@ body.print-sheet-mode #sheetPrintArea,body.print-sheet-mode #sheetPrintArea *{vi
 body.print-sheet-mode #sheetPrintArea{position:absolute;left:0;top:0;width:100%;border:1.5px solid #000;padding:8px 10px;box-sizing:border-box}
 body.print-sheet-mode .sheet-header-info,body.print-sheet-mode .sheet-sig{display:block!important}
 body.print-sheet-mode .screen-only-title{display:none!important}
+.cell-fixed{height:30px;max-height:30px;overflow:hidden;display:flex;align-items:center;line-height:1.15}
+.cell-fixed-center{height:30px;max-height:30px;overflow:hidden;display:flex;align-items:center;justify-content:center;line-height:1.15}
+
 </style>
 </head>
 <body>
@@ -265,17 +268,18 @@ document.addEventListener("DOMContentLoaded", function() {
       tb.innerHTML = '<tr><td colspan="7" style="text-align:center;">কোনো প্রতিযোগী নেই।</td></tr>';
       return;
     }
-    filtered.forEach((c, idx) => {
+       filtered.forEach((c, idx) => {
       tb.innerHTML += `<tr>
-        <td style="text-align:center;">${idx + 1}</td>
-        <td><strong>${c.name || ''}</strong></td>
-        <td>${c.fatherName || ''}</td>
-        <td>${c.originalSchool || c.school || ''}</td>
-        <td><strong>${c.school || ''}</strong></td>
-        <td style="text-align:center;">${c.dob || ''}</td>
-        <td></td>
+        <td><div class="cell-fixed-center">${idx + 1}</div></td>
+        <td><div class="cell-fixed"><strong>${c.name || ''}</strong></div></td>
+        <td><div class="cell-fixed">${c.fatherName || ''}</div></td>
+        <td><div class="cell-fixed">${c.originalSchool || c.school || ''}</div></td>
+        <td><div class="cell-fixed"><strong>${c.school || ''}</strong></div></td>
+        <td><div class="cell-fixed-center">${c.dob || ''}</div></td>
+        <td><div class="cell-fixed"></div></td>
       </tr>`;
     });
+
 
   };
 
