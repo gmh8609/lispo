@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://gstatic.com" crossorigin>
 <link href="https://googleapis.com" rel="stylesheet">
 <link href="https://maateen.me" rel="stylesheet">
+
 <style>
   @font-face {
     font-family: 'Sonar Bangla';
@@ -110,66 +111,67 @@
     overflow: hidden;
   }
 
-    /* ব্যানার ও Upcoming Sports স্টাইল */
+   /* ব্যানার ও Upcoming Sports স্টাইল (বড় ফন্ট) */
   .sports-title {
     font-family: 'Galada', cursive;
-    font-size: clamp(1.2rem, 3.4vw, 2.9rem);
+    font-size: clamp(1.6rem, 4.4vw, 3.8rem);
     color: #fff;
     text-align: center;
-    text-shadow: 0 2px 0 #7a1c00, 0 4px 12px rgba(0,0,0,0.7), 0 0 20px #ffe600;
+    line-height: 1.25;
+    text-shadow: 0 3px 0 #7a1c00, 0 5px 15px rgba(0,0,0,0.75), 0 0 25px #ffe600;
     animation: zoomIn 0.6s ease-out;
   }
   .sub-label {
     background: linear-gradient(90deg, #ffe600, #ffaa00);
     color: #4a0000;
     font-weight: 700;
-    font-size: clamp(0.65rem, 1.3vw, 1rem);
-    padding: 2px 14px;
+    font-size: clamp(0.85rem, 1.7vw, 1.3rem);
+    padding: 4px 18px;
     border-radius: 20px;
-    margin-bottom: 5px;
-    border: 1px solid #fff;
+    margin-bottom: 8px;
+    border: 1.5px solid #fff;
   }
   .sonar-bold {
     font-family: 'Sonar Bangla', 'Kalpurush', sans-serif;
     font-weight: 700;
-    font-size: clamp(1rem, 2.6vw, 2.3rem);
+    font-size: clamp(1.35rem, 3.5vw, 3.1rem);
     color: #fff;
     text-align: center;
-    text-shadow: 1px 2px 6px rgba(0,0,0,0.85);
+    text-shadow: 2px 3px 8px rgba(0,0,0,0.85);
   }
   .char-anim {
-    display: inline-block; opacity: 0; transform: translateY(10px);
+    display: inline-block; opacity: 0; transform: translateY(12px);
     animation: letterPop 0.25s forwards;
   }
   @keyframes letterPop { to { opacity: 1; transform: translateY(0); } }
   @keyframes zoomIn { from { opacity: 0; transform: scale(0.7); } to { opacity: 1; transform: scale(1); } }
 
-  /* ব্লুপ্রিন্ট ১ ও ২: টপ হেডার ব্যানার (Live Results / Breaking Updates) */
+  /* ব্লুপ্রিন্ট ১ ও ২: টপ হেডার ব্যানার (বড় সাইজ) */
   .bp-top-banner {
     background: linear-gradient(90deg, #7f1d00, #b91c1c, #7f1d00);
     color: #fff200;
     border: 2px solid #ffd700;
     border-radius: 8px;
-    padding: 2px 18px;
+    padding: 3px 24px;
     font-weight: 700;
-    font-size: clamp(0.75rem, 1.5vw, 1.25rem);
-    margin-bottom: 3px;
-    box-shadow: 0 3px 10px rgba(0,0,0,0.4);
+    font-size: clamp(0.95rem, 2vw, 1.65rem);
+    margin-bottom: 4px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.45);
     animation: pulseBanner 1.4s infinite alternate;
   }
   @keyframes pulseBanner {
     from { transform: scale(0.98); box-shadow: 0 0 6px #ffd700; }
-    to { transform: scale(1.03); box-shadow: 0 0 16px #fff; }
+    to { transform: scale(1.03); box-shadow: 0 0 18px #fff; }
   }
   .bp-event-banner {
     background: #fff;
     color: #b91c1c;
-    border: 2px double #7f1d00;
-    border-radius: 6px;
-    padding: 2px 16px;
+    border: 2.5px double #7f1d00;
+    border-radius: 8px;
+    padding: 3px 22px;
     font-weight: 700;
-    font-size: clamp(0.72rem, 1.45vw, 1.2rem);
-    margin-bottom: 4px;
+    font-size: clamp(0.9rem, 1.9vw, 1.55rem);
+    margin-bottom: 6px;
     animation: slideInOut 13s ease-in-out forwards;
   }
   @keyframes slideInOut {
@@ -179,76 +181,77 @@
     100% { opacity: 0; transform: translateY(-12px); }
   }
 
-  /* ব্লুপ্রিন্ট ১: ৩টি সারিবদ্ধ রেজাল্ট রো */
+  /* ব্লুপ্রিন্ট ১: ৩টি বড় ও চওড়া রেজাল্ট রো */
   .bp1-list {
-    width: 96%;
-    max-width: 860px;
+    width: 98%;
+    max-width: 940px;
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 6px;
   }
   .bp1-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
     background: linear-gradient(90deg, #ffffff 0%, #fff8eb 100%);
-    border: 2px solid #ffd700;
-    border-radius: 8px;
-    padding: 3px 8px;
-    box-shadow: 0 4px 10px rgba(0,0,0,0.45);
+    border: 2.5px solid #ffd700;
+    border-radius: 10px;
+    padding: 6px 12px;
+    box-shadow: 0 5px 12px rgba(0,0,0,0.5);
     opacity: 0;
     transform: translateX(-40px);
     transition: all 0.45s cubic-bezier(0.22, 1, 0.36, 1);
   }
   .bp1-row.show { opacity: 1; transform: translateX(0); }
   .bp1-pic {
-    width: clamp(32px, 4.2vw, 48px);
-    height: clamp(32px, 4.2vw, 48px);
-    border-radius: 6px;
-    border: 1.5px solid #ff8c00;
+    width: clamp(42px, 5.5vw, 62px);
+    height: clamp(42px, 5.5vw, 62px);
+    border-radius: 8px;
+    border: 2px solid #ff8c00;
     object-fit: cover;
     background: #ffe4c4;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: clamp(0.9rem, 1.6vw, 1.4rem);
+    font-size: clamp(1.2rem, 2.2vw, 1.8rem);
     flex-shrink: 0;
   }
   .bp1-info {
     flex: 1;
-    padding: 0 10px;
+    padding: 0 14px;
     text-align: left;
     overflow: hidden;
   }
   .bp1-name {
     font-family: 'Kalpurush', 'Hind Siliguri', sans-serif;
     font-weight: 700;
-    font-size: clamp(0.8rem, 1.65vw, 1.35rem);
+    font-size: clamp(1.05rem, 2.2vw, 1.85rem);
     color: #111827;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    line-height: 1.15;
+    line-height: 1.2;
   }
   .bp1-school {
     font-family: 'Kalpurush', 'Hind Siliguri', sans-serif;
-    font-weight: 600;
-    font-size: clamp(0.65rem, 1.25vw, 1.05rem);
+    font-weight: 700;
+    font-size: clamp(0.85rem, 1.7vw, 1.45rem);
     color: #b91c1c;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    line-height: 1.15;
+    line-height: 1.2;
+    margin-top: 2px;
   }
   .bp1-pos {
-    padding: 3px 10px;
-    border-radius: 6px;
+    padding: 6px 14px;
+    border-radius: 8px;
     font-weight: 700;
-    font-size: clamp(0.7rem, 1.4vw, 1.15rem);
+    font-size: clamp(0.9rem, 1.8vw, 1.5rem);
     text-align: center;
-    min-width: clamp(68px, 9vw, 95px);
+    min-width: clamp(85px, 11vw, 125px);
     flex-shrink: 0;
-    border: 1.5px solid #333;
+    border: 2px solid #333;
   }
   .pos-1 { background: linear-gradient(45deg, #ffd700, #ffaa00); color: #3d1c00; }
   .pos-2 { background: linear-gradient(45deg, #e2e8f0, #94a3b8); color: #0f172a; }
@@ -256,37 +259,37 @@
 
   /* ব্লুপ্রিন্ট ২: ব্রেকিং আপডেট সিঙ্গেল বড় কার্ড */
   .bp2-card {
-    width: 92%;
-    max-width: 780px;
+    width: 96%;
+    max-width: 880px;
     background: linear-gradient(145deg, #ffffff 0%, #fff4e0 100%);
-    border: 3px solid #ffd700;
-    border-radius: 14px;
-    padding: 8px 18px;
+    border: 3.5px solid #ffd700;
+    border-radius: 16px;
+    padding: 14px 24px;
     text-align: center;
-    box-shadow: 0 10px 25px rgba(0,0,0,0.6);
+    box-shadow: 0 12px 30px rgba(0,0,0,0.65);
     animation: zoomIn 0.45s ease-out;
   }
   .bp2-pos {
     display: inline-block;
-    padding: 3px 20px;
+    padding: 5px 26px;
     border-radius: 30px;
     font-weight: 700;
-    font-size: clamp(0.85rem, 1.8vw, 1.45rem);
-    margin-bottom: 5px;
+    font-size: clamp(1.1rem, 2.3vw, 1.9rem);
+    margin-bottom: 8px;
   }
   .bp2-name {
     font-family: 'Kalpurush', 'Hind Siliguri', sans-serif;
     font-weight: 700;
-    font-size: clamp(1.1rem, 2.6vw, 2.2rem);
+    font-size: clamp(1.45rem, 3.4vw, 2.9rem);
     color: #111827;
-    line-height: 1.2;
+    line-height: 1.25;
   }
   .bp2-school {
     font-family: 'Kalpurush', 'Hind Siliguri', sans-serif;
     font-weight: 700;
-    font-size: clamp(0.8rem, 1.7vw, 1.4rem);
+    font-size: clamp(1.05rem, 2.3vw, 1.95rem);
     color: #b91c1c;
-    margin-top: 2px;
+    margin-top: 4px;
   }
 
   /* বটম র‍্যাংক মার্কুই ও ফুটার */
@@ -294,7 +297,7 @@
     position: relative; z-index: 10;
     background: linear-gradient(90deg, #1a0300, #3d0a00, #1a0300);
     border-top: 2px solid #ffd700;
-    padding: 5px 0;
+    padding: 6px 0;
     display: flex;
     align-items: center;
     overflow: hidden;
@@ -304,8 +307,8 @@
     background: #84cc16;
     color: #1a2e05;
     font-weight: 700;
-    font-size: clamp(0.75rem, 1.5vw, 1.15rem);
-    padding: 3px 12px;
+    font-size: clamp(0.85rem, 1.7vw, 1.3rem);
+    padding: 4px 14px;
     white-space: nowrap;
     z-index: 2;
   }
@@ -318,37 +321,36 @@
   .rank-cell {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
     background: rgba(255, 255, 255, 0.14);
-    border: 1px solid rgba(255, 215, 0, 0.55);
-    border-radius: 6px;
-    padding: 3px 12px;
+    border: 1.5px solid rgba(255, 215, 0, 0.6);
+    border-radius: 7px;
+    padding: 4px 14px;
     margin: 0 10px;
     color: #fff;
-    font-size: clamp(0.8rem, 1.6vw, 1.2rem);
+    font-size: clamp(0.9rem, 1.8vw, 1.35rem);
     white-space: nowrap;
   }
-  .rc-pos { background: #ffd700; color: #3d1c00; font-weight: 700; padding: 0 7px; border-radius: 4px; }
+  .rc-pos { background: #ffd700; color: #3d1c00; font-weight: 700; padding: 1px 8px; border-radius: 4px; }
   .bottom-bar {
     position: relative; z-index: 10;
     background: rgba(45, 6, 0, 0.95);
     border-top: 1.5px solid #ffd700;
     color: #fde68a;
-    padding: 3px 12px;
+    padding: 4px 12px;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    font-size: clamp(0.6rem, 1.1vw, 0.85rem);
+    font-size: clamp(0.65rem, 1.2vw, 0.9rem);
     font-weight: 600;
     flex-shrink: 0;
   }
   select {
     background: #ffd700; color: #4a0000; font-weight: 700;
-    border: none; padding: 1px 6px; border-radius: 4px; cursor: pointer;
+    border: none; padding: 2px 6px; border-radius: 4px; cursor: pointer;
   }
 </style>
 </head>
-
   
 <body>
 
