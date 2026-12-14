@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Create Events & Form Editor - LiSpo</title>
+<style>
+body{font-family:sans-serif;margin:0;background:#f0f4f8;color:#222}
+.top-header{background:#1b5e20;color:#fff;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+.nav-tabs{background:#2e7d32;padding:8px 15px;display:flex;gap:8px;flex-wrap:wrap}
+.nav-btn{background:rgba(255,255,255,0.15);color:#fff;text-decoration:none;padding:8px 14px;border-radius:4px;font-weight:bold;font-size:13px}
+.nav-btn.active{background:#fff;color:#1b5e20}
+.container{max-width:1050px;margin:18px auto;padding:0 12px}
+.card{background:#fff;padding:18px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,0.08)}
+.btn-primary{background:#2e7d32;color:#fff;border:none;padding:9px 16px;border-radius:4px;cursor:pointer;font-weight:bold}
+.btn-blue{background:#1565c0;color:#fff;border:none;padding:9px 16px;border-radius:4px;cursor:pointer;font-weight:bold}
+.std-input,select{padding:8px;border:1px solid #ccc;border-radius:4px;font-size:14px}
+.official-table{width:100%;border-collapse:collapse;margin-top:10px}
+.official-table th,.official-table td{border:1px solid #000;padding:5px;font-size:13px}
+.official-table th{background:#e8e8e8;text-align:center}
+.f-in{width:100%;border:none;padding:3px;box-sizing:border-box;text-transform:uppercase}
+@media print{
+  .no-print{display:none!important}
+  body{background:#fff}
+  .card{box-shadow:none;padding:0}
+}
+</style>
+</head>
+<body>
+<div class="top-header no-print">
+  <div><h2 id="sportTitle" style="margin:0;font-size:20px;">Create Events</h2><p id="sportSub" style="margin:4px 0 0;font-size:12.5px;"></p></div>
+  <a href="admin.html" style="background:#ff9800;color:#fff;text-decoration:none;padding:8px 14px;border-radius:4px;font-weight:bold;font-size:13px;">⬅️ Dashboard</a>
+</div>
+<div class="nav-tabs no-print">
+  <a href="admin.html" class="nav-btn">Dashboard</a>
+  <a href="create_events.html" class="nav-btn active">Create Events</a>
+  <a href="view_teams.html" class="nav-btn">View Teams</a>
+  <a href="competitor_profile.html" class="nav-btn">Competitor Profile</a>
+</div>
+<div class="container">
+  <div class="card">
+    <h3 class="no-print" style="margin-top:0;">অংশগ্রহণকারী স্কুল/ক্লাবের জন্য অনলাইন ফর্ম লিংক</h3>
+    <div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:15px;">
+      <input type="text" id="shareFormUrl" readonly class="std-input" style="flex:1;min-width:220px;background:#f9f9f9;">
+      <button type="button" id="copyLinkBtn" class="btn-blue">📋 Copy Link</button>
+      <button type="button" id="openUniqueBtn" class="btn-primary" style="background:#00695c;">📊 School Wise Total Competitor</button>
+    </div>
+
+    <div style="border:2px solid #1b5e20;padding:14px;border-radius:8px;background:#f9fbe7;">
+      <div class="no-print" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+        <h4 style="margin:0;color:#1b5e20;">✏️ সম্পূর্ণ এন্ট্রি ফর্ম এডিট ও আপডেট করুন</h4>
+        <select id="teamSelect" style="min-width:240px;font-weight:bold;"><option value="">-- বিদ্যালয়/দল নির্বাচন করুন --</option></select>
+      </div>
+      <div style="border:2px solid #000;padding:10px;background:#fff;overflow-x:auto;">
+        <div style="margin-bottom:8px;font-weight:bold;font-size:14px;">বিদ্যালয়/ক্লাবের নাম :- <input type="text" id="fSchool" style="width:65%;border:none;border-bottom:1.5px dotted #000;padding:3px;text-transform:uppercase;font-weight:bold;"></div>
+        <table class="official-table" style="min-width:680px;">
+          <thead><tr><th>বিভাগ</th><th>প্রতিযোগিতার নাম</th><th>শিক্ষার্থীর নাম</th><th>পিতার নাম</th><th>শ্রেণি</th><th>জন্ম-তারিখ</th><th>Student ID</th></tr></thead>
+          <tbody id="formBody"></tbody>
+        </table>
+        <div style="margin-top:12px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font-weight:bold;font-size:13.5px;">
+          <div>প্রধান শিক্ষকের নাম :- <input type="text" id="fHm" style="border:none;border-bottom:1.5px dotted #000;width:200px;text-transform:uppercase;"></div>
+          <div>যোগাযোগ নম্বর :- <input type="number" id="fPhone" style="border:none;border-bottom:1.5px dotted #000;width:180px;"></div>
+        </div>
+        <div class="no-print" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;">
+          <button type="button" id="saveBtn" class="btn-primary" style="flex:1;">💾 Save & Update Form Data</button>
+          <button type="button" onclick="window.print()" class="btn-blue" style="flex:1;">📥 Download Form PDF</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+const DB_URL = "https://firebaseio.com";
+const adminData = JSON.parse(localStorage.getItem('lispoAdmin') || 'null');
+if (!adminData || !adminData.sportsId) window.location.href = 'index.html';
+
+document.getElementById('sportTitle').innerText = adminData.title || 'Create Events';
+document.getElementById('sportSub').innerText = "Organiser: " + (adminData.organiser || '') + " | ID: " + adminData.sportsId;
+const baseUrl = window.location.href.substring(0, window.location.href.lastIndexOf('/'));
+document.getElementById('shareFormUrl').value = baseUrl + "/entry_form.html?sportsId=" + adminData.sportsId;
+
+document.getElementById('copyLinkBtn').onclick = () => { navigator.clipboard.writeText(document.getElementById('shareFormUrl').value); alert("লিংক কপি হয়েছে!"); };
+document.getElementById('openUniqueBtn').onclick = () => { window.open('school_competitors.html?sportsId=' + adminData.sportsId, '_blank'); };
+
+const sections = [
+  {name: "বালক 'ক'", events: ['৭৫ মিটার দৌড়', 'দীর্ঘ লম্ফন', 'আলু দৌড়', 'যোগা']},
+  {name: "বালক 'খ'", events: ['১০০ মিটার দৌড়', '২০০ মিটার দৌড়', 'উচ্চ লম্ফন', 'দীর্ঘ লম্ফন', 'যোগা', 'জিমন্যাস্টিক']},
+  {name: "বালক 'গ'", events: ['১০০ মিটার দৌড়', '২০০ মিটার দৌড়', 'উচ্চ লম্ফন', 'দীর্ঘ লম্ফন', 'যোগা', 'জিমন্যাস্টিক']},
+  {name: "বালিকা 'ক'", events: ['৭৫ মিটার দৌড়', 'দীর্ঘ লম্ফন', 'আলু দৌড়', 'যোগা']},
+  {name: "বালিকা 'খ'", events: ['১০০ মিটার দৌড়', '২০০ মিটার দৌড়', 'উচ্চ লম্ফন', 'দীর্ঘ লম্ফন', 'যোগা', 'জিমন্যাস্টিক']},
+  {name: "বালিকা 'গ'", events: ['১০০ মিটার দৌড়', '২০০ মিটার দৌড়', 'উচ্চ লম্ফন', 'দীর্ঘ লম্ফন', 'যোগা', 'জিমন্যাস্টিক']}
+];
+
+let allEntries = [];
+function buildRows() {
+  const tb = document.getElementById('formBody'); tb.innerHTML = '';
+  sections.forEach(s => s.events.forEach((ev, i) => {
+    const tr = document.createElement('tr'); tr.dataset.sec = s.name; tr.dataset.ev = ev; tr.dataset.key = '';
+    if (i === 0) tr.innerHTML += `<td rowspan="${s.events.length}" style="text-align:center;font-weight:bold;background:#fafafa;">${s.name}</td>`;
+    tr.innerHTML += `<td>${ev}</td><td><input class="f-in n"></td><td><input class="f-in f"></td><td><input class="f-in c"></td><td><input type="date" class="f-in d"></td><td><input class="f-in id"></td>`;
+    tb.appendChild(tr);
+  }));
+}
+
+async function loadAll() {
+  buildRows();
+  const res = await fetch(DB_URL + "/entries/" + adminData.sportsId + ".json?t=" + Date.now());
+  const data = await res.json() || {};
+  allEntries = Object.keys(data).map(k => ({ key: k, ...data[k] }));
+  const teams = [...new Set(allEntries.map(e => (e.school || '').trim()).filter(Boolean))];
+  const sel = document.getElementById('teamSelect');
+  sel.innerHTML = '<option value="">-- বিদ্যালয়/দল নির্বাচন করুন --</option>' + teams.map(t => `<option value="${t}">${t}</option>`).join('');
+}
+
+document.getElementById('teamSelect').onchange = function() {
+  const sch = this.value; buildRows(); document.getElementById('fSchool').value = sch;
+  if (!sch) return;
+  const list = allEntries.filter(e => (e.school || '').trim() === sch);
+  if (list[0]) { document.getElementById('fHm').value = list[0].hmName || ''; document.getElementById('fPhone').value = list[0].hmPhone || ''; }
+  document.querySelectorAll('#formBody tr').forEach(tr => {
+    const m = list.find(e => e.section === tr.dataset.sec && e.eventName === tr.dataset.ev);
+    if (m) {
+      tr.dataset.key = m.key; tr.querySelector('.n').value = m.name || ''; tr.querySelector('.f').value = m.fatherName || '';
+      tr.querySelector('.c').value = m.studentClass || ''; tr.querySelector('.d').value = m.dob || ''; tr.querySelector('.id').value = m.studentId || '';
+    }
+  });
+};
+
+document.getElementById('saveBtn').onclick = async function() {
+  const sch = document.getElementById('fSchool').value.trim().toUpperCase();
+  if (!sch) return alert("বিদ্যালয়ের নাম দিন!");
+  const hm = document.getElementById('fHm').value.trim().toUpperCase(), ph = document.getElementById('fPhone').value.trim();
+  this.innerText = "Saving..."; this.disabled = true;
+  for (const tr of document.querySelectorAll('#formBody tr')) {
+    const k = tr.dataset.key, nm = tr.querySelector('.n').value.trim().toUpperCase();
+    if (nm) {
+      const obj = { school: sch, hmName: hm, hmPhone: ph, section: tr.dataset.sec, eventName: tr.dataset.ev, name: nm, fatherName: tr.querySelector('.f').value.trim().toUpperCase(), studentClass: tr.querySelector('.c').value.trim().toUpperCase(), dob: tr.querySelector('.d').value, studentId: tr.querySelector('.id').value.trim().toUpperCase() };
+      await fetch(DB_URL + "/entries/" + adminData.sportsId + (k ? "/" + k : "") + ".json", { method: k ? 'PATCH' : 'POST', body: JSON.stringify(obj) });
+    } else if (k) {
+      await fetch(DB_URL + "/entries/" + adminData.sportsId + "/" + k + ".json", { method: 'DELETE' });
+    }
+  }
+  alert("✅ সেভ হয়েছে!"); await loadAll(); document.getElementById('teamSelect').value = sch; document.getElementById('teamSelect').onchange();
+  this.innerText = "💾 Save & Update Form Data"; this.disabled = false;
+};
+loadAll();
+</script>
+</body>
+</html>
