@@ -5,12 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Admin Dashboard - LiSpo</title>
 <style>
+@page{size:A4 portrait;margin:6mm}
 body{font-family:sans-serif;margin:0;background:#f0f4f8;color:#222}
-.top-header{background:#ed470b;color:#fff;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+.top-header{background:#1b5e20;color:#fff;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
 .top-header h2{margin:0;font-size:20px}
 .top-header p{margin:4px 0 0;font-size:12.5px;opacity:0.9}
-.nav-tabs{background:#ca5208;padding:8px 15px;display:flex;gap:8px;flex-wrap:wrap}
-.nav-btn{background:rgba(255,255,255,0.15);color:#fff;border:none;padding:8px 14px;border-radius:4px;cursor:pointer;font-weight:bold;font-size:13px}
+.nav-tabs{background:#2e7d32;padding:8px 15px;display:flex;gap:8px;flex-wrap:wrap}
+.nav-btn{background:rgba(255,255,255,0.15);color:#fff;text-decoration:none;border:none;padding:8px 14px;border-radius:4px;cursor:pointer;font-weight:bold;font-size:13px}
 .nav-btn.active{background:#fff;color:#1b5e20}
 .container{max-width:1050px;margin:18px auto;padding:0 12px}
 .section{display:none;background:#fff;padding:18px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,0.08)}
@@ -22,35 +23,25 @@ body{font-family:sans-serif;margin:0;background:#f0f4f8;color:#222}
 .official-table{width:100%;border-collapse:collapse;margin-top:10px}
 .official-table th,.official-table td{border:1px solid #ccc;padding:8px;font-size:13.5px}
 .official-table th{background:#f1f8e9;color:#1b5e20;text-align:center}
-.btn-primary{background:#2e7d32;color:#fff;border:none;padding:9px 16px;border-radius:4px;cursor:pointer;font-weight:bold}
-.btn-blue{background:#1565c0;color:#fff;border:none;padding:8px 14px;border-radius:4px;cursor:pointer;font-weight:bold}
-.std-input,select{padding:8px;border:1px solid #ccc;border-radius:4px;font-size:14px;box-sizing:border-box}
-.modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.6);justify-content:center;align-items:center;z-index:1000}
-.modal-content{background:#fff;padding:20px;border-radius:8px;width:90%;max-width:420px;position:relative;max-height:90vh;overflow-y:auto}
-.close-btn{position:absolute;top:10px;right:15px;font-size:24px;cursor:pointer}
-@page{size:A4 portrait;margin:6mm}
-.comp-sheet-box{margin-top:22px;background:#fff;border:2px solid #222;padding:16px;border-radius:6px}
-.sheet-controls{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
-.sheet-controls select{border:2px solid #222;font-weight:bold;min-width:170px}
-.sheet-print-area{border:2px solid #000;padding:14px;background:#fff}
+select{padding:8px;border:1.5px solid #222;border-radius:4px;font-size:14px;font-weight:bold}
+.comp-sheet-box{margin-top:20px;background:#fff;border:2px solid #222;padding:15px;border-radius:6px}
+.sheet-controls{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.sheet-print-area{border:1.8px solid #000;padding:12px;background:#fff}
 .sheet-header-info{display:none;text-align:center;margin-bottom:6px;line-height:1.35}
-.sheet-motto{font-size:14px;font-weight:bold;color:#000;margin-bottom:2px}
-.sheet-header-info h2{margin:0;font-size:18px;color:#000}
+.sheet-motto{font-size:14px;font-weight:bold;color:#000}
+.sheet-header-info h2{margin:2px 0;font-size:18px}
 .sheet-header-info p{margin:2px 0;font-size:13.5px;font-weight:bold}
-.sheet-meta-row{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-top:5px;font-weight:bold;font-size:13.5px;border-top:1px solid #000;padding-top:4px}
-.sheet-table{width:100%;border-collapse:collapse;margin-top:4px}
+.sheet-meta-row{display:flex;justify-content:space-between;margin-top:5px;font-weight:bold;font-size:13.5px;border-top:1px solid #000;padding-top:4px}
 .sheet-table{width:100%;border-collapse:collapse;margin-top:4px;table-layout:fixed}
-.sheet-table th,.sheet-table td{border:1.2px solid #000;padding:3px 5px;font-size:11px;text-align:left;line-height:1.22;word-wrap:break-word;overflow:hidden}
+.sheet-table th,.sheet-table td{border:1.2px solid #000;padding:3px 5px;font-size:11px;text-align:left;line-height:1.2;word-wrap:break-word;overflow:hidden}
 .sheet-table th{background:#f0f0f0;font-weight:bold;text-align:center;height:26px}
-.sheet-table tbody td{height:32px;max-height:32px;vertical-align:middle}
+.sheet-table tbody td{height:31px;max-height:31px;vertical-align:middle}
 .sheet-sig{display:none;text-align:right;margin-top:32px;font-weight:bold;font-size:14px;padding-right:15px}
 body.print-sheet-mode *{visibility:hidden}
 body.print-sheet-mode #sheetPrintArea,body.print-sheet-mode #sheetPrintArea *{visibility:visible}
 body.print-sheet-mode #sheetPrintArea{position:absolute;left:0;top:0;width:100%;border:1.5px solid #000;padding:8px 10px;box-sizing:border-box}
 body.print-sheet-mode .sheet-header-info,body.print-sheet-mode .sheet-sig{display:block!important}
 body.print-sheet-mode .screen-only-title{display:none!important}
-body.print-sheet-mode .sheet-table tbody td{height:31px;max-height:31px;padding:2px 4px;font-size:10.5px;line-height:1.2}
-
 </style>
 </head>
 <body>
@@ -62,20 +53,22 @@ body.print-sheet-mode .sheet-table tbody td{height:31px;max-height:31px;padding:
   </div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;">
     <button type="button" id="pubFinalBtn" style="background:#ff9800;color:#fff;border:none;padding:8px 14px;border-radius:4px;cursor:pointer;font-weight:bold;">🏆 Publish Final Result</button>
+    <button type="button" id="liveScreenBtn" style="background:#d32f2f;color:#fff;border:none;padding:8px 14px;border-radius:4px;cursor:pointer;font-weight:bold;">📺 Live Display</button>
     <button type="button" id="adminLockBtn" style="background:#37474f;color:#fff;border:none;padding:8px 14px;border-radius:4px;cursor:pointer;font-weight:bold;">🔓 Lock Result</button>
-    <button type="button" id="logoutBtn" style="background:#d32f2f;color:#fff;border:none;padding:8px 14px;border-radius:4px;cursor:pointer;font-weight:bold">Logout</button>
+    <button type="button" id="logoutBtn" style="background:#424242;color:#fff;border:none;padding:8px 14px;border-radius:4px;cursor:pointer;font-weight:bold;">Logout</button>
   </div>
 </div>
 
 <div class="nav-tabs">
-  <button type="button" class="nav-btn active" data-tab="dashboardTab">Dashboard</button>
-  <button type="button" class="nav-btn" data-tab="createEvents">Create Events</button>
-  <button type="button" class="nav-btn" data-tab="showTeams">View Teams</button>
-  <button type="button" class="nav-btn" data-tab="showCompetitors">View Competitors</button>
-  <button type="button" class="nav-btn" data-tab="startEvents">Start Events</button>
+  <a href="admin.html" class="nav-btn active">Dashboard</a>
+  <a href="create_events.html" class="nav-btn">Create Events</a>
+  <a href="view_teams.html" class="nav-btn">View Teams</a>
+  <a href="competitor_profile.html" class="nav-btn">Competitor Profile</a>
+  <button type="button" class="nav-btn" id="startEventsTabBtn">Start Events</button>
 </div>
 
 <div class="container">
+  <!-- 1. Dashboard -->
   <div id="dashboardTab" class="section active">
     <div class="stat-grid">
       <div class="stat-card"><h3 id="totalTeamsCount">0</h3><p>অংশগ্রহণকারী দল (Total Teams)</p></div>
@@ -85,7 +78,7 @@ body.print-sheet-mode .sheet-table tbody td{height:31px;max-height:31px;padding:
     <div class="comp-sheet-box">
       <div class="sheet-controls">
         <select id="dashBivagSelect">
-          <option value="">বিভাগ নির্বাচন করুন </option>
+          <option value="">Select Bivag</option>
           <option value="বালক 'ক'">বালক 'ক'</option>
           <option value="বালক 'খ'">বালক 'খ'</option>
           <option value="বালক 'গ'">বালক 'গ'</option>
@@ -93,17 +86,17 @@ body.print-sheet-mode .sheet-table tbody td{height:31px;max-height:31px;padding:
           <option value="বালিকা 'খ'">বালিকা 'খ'</option>
           <option value="বালিকা 'গ'">বালিকা 'গ'</option>
         </select>
-        <select id="dashEventSelect"><option value="">ইভেন্ট নির্বাচন করুন </option></select>
+        <select id="dashEventSelect"><option value="">Select Event</option></select>
       </div>
 
-           <div id="sheetPrintArea" class="sheet-print-area">
+      <div id="sheetPrintArea" class="sheet-print-area">
         <div class="sheet-header-info">
           <div class="sheet-motto">“শরীরমাদ্যং খলু ধর্মসাধনম্”</div>
           <h2 id="pdfSportsTitle">Sports Title</h2>
-          <p> ব্যবস্থাপনায় - <span id="pdfOrganiserName"></span></p>
+          <p>Organised by - <span id="pdfOrganiserName"></span></p>
           <div class="sheet-meta-row">
-            <span>বিভাগ - <span id="pdfBivagName"></span></span>
-            <span>ইভেন্ট - <span id="pdfEventName"></span></span> 
+            <span>Bivag - <span id="pdfBivagName"></span></span>
+            <span>Event - <span id="pdfEventName"></span></span>
           </div>
         </div>
         <div class="screen-only-title" style="text-align:center;font-weight:bold;font-size:16px;margin-bottom:8px;">List of Competitors</div>
@@ -120,13 +113,12 @@ body.print-sheet-mode .sheet-table tbody td{height:31px;max-height:31px;padding:
               </tr>
             </thead>
             <tbody id="dashSheetTableBody">
-              <tr><td colspan="6" style="text-align:center;color:#666;">উপরে বিভাগ এবং ইভেন্ট নির্বাচন করুন</td></tr>
+              <tr><td colspan="6" style="text-align:center;color:#666;">উপরে Bivag এবং Event নির্বাচন করুন</td></tr>
             </tbody>
           </table>
         </div>
         <div class="sheet-sig">Signature- ______________________</div>
       </div>
-
 
       <div style="text-align:right;margin-top:12px;">
         <button type="button" id="downloadSheetPdfBtn" style="background:#fff;color:#000;border:2px solid #000;padding:8px 16px;font-weight:bold;font-size:14px;cursor:pointer;">Download PDF</button>
@@ -134,102 +126,7 @@ body.print-sheet-mode .sheet-table tbody td{height:31px;max-height:31px;padding:
     </div>
   </div>
 
-    <!-- 2. Create Events & Full Form Editor -->
-  <div id="createEvents" class="section">
-    <h3>অংশগ্রহণকারী স্কুল/ক্লাবের জন্য অনলাইন ফর্ম লিংক</h3>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:15px;">
-      <input type="text" id="shareFormUrl" readonly class="std-input" style="flex:1;min-width:220px;background:#f9f9f9;">
-      <button type="button" id="copyLinkBtn" class="btn-blue">📋 Copy Link</button>
-      <button type="button" id="toggleFullFormBtn" class="btn-primary" style="background:#e65100;">📝 Edit Entry Form (ডেটা সহ ফর্ম এডিট)</button>
-      <button type="button" onclick="window.open('school_competitors.html?sportsId=' + JSON.parse(localStorage.getItem('lispoAdmin')).sportsId, '_blank')" class="btn-primary" style="background:#00695c;">📊 School Wise Total Competitor</button>
-
-    </div>
-
-    <!-- সম্পূর্ণ এন্ট্রি ফর্ম এডিটর বক্স -->
-    <div id="adminFullFormWrapper" style="display:none;margin-top:18px;border:2px solid #1b5e20;padding:14px;border-radius:8px;background:#f9fbe7;">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
-        <h4 style="margin:0;color:#1b5e20;font-size:16px;">✏️ সম্পূর্ণ এন্ট্রি ফর্ম এডিট ও আপডেট করুন</h4>
-        <select id="editFormTeamSelect" style="min-width:250px;border:1.5px solid #1b5e20;font-weight:bold;">
-          <option value="">-- এডিট করতে বিদ্যালয়/দল নির্বাচন করুন --</option>
-        </select>
-      </div>
-
-      <div style="border:2px solid #000;padding:12px;background:#fff;overflow-x:auto;">
-        <div style="margin-bottom:10px;font-weight:bold;font-size:14px;">
-          বিদ্যালয়/ক্লাব/সংস্থার নাম :- <input type="text" id="admFormSchool" style="width:65%;border:none;border-bottom:1.5px dotted #000;padding:4px;outline:none;text-transform:uppercase;" placeholder="বিদ্যালয়ের নাম লিখুন...">
-        </div>
-
-        <table class="official-table" style="min-width:720px;margin-top:0;">
-          <thead>
-            <tr>
-              <th style="width:95px;">বিভাগ</th>
-              <th>প্রতিযোগিতার নাম</th>
-              <th>শিক্ষার্থীর নাম</th>
-              <th>পিতার নাম</th>
-              <th style="width:70px;">শ্রেণি</th>
-              <th style="width:125px;">জন্ম-তারিখ</th>
-              <th style="width:95px;">Student ID</th>
-            </tr>
-          </thead>
-          <tbody id="admFullFormBody"></tbody>
-        </table>
-
-        <div style="margin-top:14px;display:grid;gap:8px;font-size:13.5px;font-weight:bold;">
-          <div>প্রধান শিক্ষকের নাম :- <input type="text" id="admFormHm" style="border:none;border-bottom:1.5px dotted #000;width:220px;padding:3px;outline:none;text-transform:uppercase;"></div>
-          <div>যোগাযোগ নম্বর :- <input type="number" id="admFormPhone" style="border:none;border-bottom:1.5px dotted #000;width:220px;padding:3px;outline:none;"></div>
-        </div>
-
-        <button type="button" id="saveAdmFullFormBtn" class="btn-primary" style="width:100%;margin-top:15px;padding:11px;font-size:15px;">💾 Save & Update Form Data</button>
-        <button type="button" id="downloadFullFormPdfBtn" class="btn-blue" style="width:100%;margin-top:10px;padding:11px;font-size:15px;">📥 Download Official PDF With Data</button>
-
-      </div>
-    </div>
-
-    
-    </div>
-
-
-  <div id="showTeams" class="section">
-    <h3>🏆 বিদ্যালয় পদক তালিকা (Rank অনুযায়ী)</h3>
-    <div style="overflow-x:auto;">
-      <table class="official-table" style="min-width:520px;text-align:center;">
-        <thead>
-          <tr>
-            <th style="width:65px;">Rank</th>
-            <th style="text-align:left;">বিদ্যালয়ের নাম</th>
-            <th style="width:65px;">🥇 1st</th>
-            <th style="width:65px;">🥈 2nd</th>
-            <th style="width:65px;">🥉 3rd</th>
-            <th style="width:75px;">Total</th>
-          </tr>
-        </thead>
-        <tbody id="teamsTableBody"></tbody>
-      </table>
-    </div>
-  </div>
-
-  <div id="showCompetitors" class="section">
-    <h3>প্রতিযোগীদের তালিকা</h3>
-    <select id="teamFilterSelect" style="width:100%;max-width:350px;margin-bottom:15px;">
-      <option value="">-- বিদ্যালয় নির্বাচন করুন --</option>
-    </select>
-    <div style="overflow-x:auto;">
-      <table class="official-table" style="min-width:650px;">
-        <thead>
-          <tr>
-            <th style="width:70px;">Rank</th>
-            <th>প্রতিযোগীর নাম</th>
-            <th> School Name</th>
-            <th>বিভাগ</th>
-            <th>প্রতিযোগিতার নাম</th>
-            <th style="width:120px;">Action</th>
-          </tr>
-        </thead>
-        <tbody id="teamCompetitorsBody"></tbody>
-      </table>
-    </div>
-  </div>
-
+  <!-- 2. Start Events -->
   <div id="startEvents" class="section">
     <h3>খেলা পরিচালনা ও র‍্যাংক নির্ধারণ</h3>
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:15px;">
@@ -245,334 +142,168 @@ body.print-sheet-mode .sheet-table tbody td{height:31px;max-height:31px;padding:
       <select id="startEventSelect"><option value="">-- প্রতিযোগিতা নির্বাচন করুন --</option></select>
     </div>
     <div style="overflow-x:auto;">
-      <table class="official-table" style="min-width:580px;">
-        <thead><tr><th>প্রতিযোগীর নাম</th><th>পিতার নাম</th><th>বিদ্যালয়</th><th>Rank ও Certificate</th></tr></thead>
+      <table class="official-table" style="min-width:650px;">
+        <thead>
+          <tr>
+            <th>প্রতিযোগীর নাম</th>
+            <th>পিতার নাম</th>
+            <th>বিদ্যালয় (School)</th>
+            <th>Team Name (দল)</th>
+            <th>Rank ও Certificate</th>
+          </tr>
+        </thead>
         <tbody id="rankingTableBody"></tbody>
       </table>
     </div>
   </div>
 </div>
-
-<div id="compDetailModal" class="modal">
-  <div class="modal-content">
-    <span class="close-btn" onclick="document.getElementById('compDetailModal').style.display='none'">&times;</span>
-    <h3 style="margin-top:0;color:#1b5e20;">প্রতিযোগীর বিস্তারিত তথ্য</h3>
-    <div id="compDetailContent" style="font-size:14px;line-height:1.7;"></div>
-  </div>
-</div>
-
-<div id="editCompModal" class="modal">
-  <div class="modal-content">
-    <span class="close-btn" onclick="document.getElementById('editCompModal').style.display='none'">&times;</span>
-    <h3 style="margin-top:0;color:#1b5e20;">✏️ প্রতিযোগীর তথ্য এডিট করুন</h3>
-    <input type="hidden" id="editCompKey">
-    <div style="display:grid;gap:8px;font-size:13.5px;">
-      <label><strong>শিক্ষার্থীর নাম:</strong></label>
-      <input type="text" id="editCompName" class="std-input">
-      <label><strong>পিতার নাম:</strong></label>
-      <input type="text" id="editCompFather" class="std-input">
-      <label><strong>বিভাগ:</strong></label>
-      <select id="editCompSec" class="std-input">
-        <option value="বালক 'ক'">বালক 'ক'</option>
-        <option value="বালক 'খ'">বালক 'খ'</option>
-        <option value="বালক 'গ'">বালক 'গ'</option>
-        <option value="বালিকা 'ক'">বালিকা 'ক'</option>
-        <option value="বালিকা 'খ'">বালিকা 'খ'</option>
-        <option value="বালিকা 'গ'">বালিকা 'গ'</option>
-      </select>
-      <label><strong>প্রতিযোগিতার নাম:</strong></label>
-      <input type="text" id="editCompEvent" class="std-input">
-      <label><strong>জন্ম-তারিখ:</strong></label>
-      <input type="date" id="editCompDob" class="std-input">
-      <label><strong>Student ID:</strong></label>
-      <input type="text" id="editCompId" class="std-input">
-      <button type="button" id="saveEditedCompBtn" class="btn-primary" style="margin-top:8px;">💾 Save Changes</button>
-    </div>
-  </div>
-</div>
 <script>
-document.addEventListener("DOMContentLoaded", function() {
-  const DB_URL = "https://lispo-us-default-rtdb.firebaseio.com";
-  let adminData = null;
-  try {
-    adminData = JSON.parse(localStorage.getItem('lispoAdmin'));
-  } catch (e) {}
+const DB_URL = "https://lispo-us-default-rtdb.firebaseio.com";
 
+document.addEventListener("DOMContentLoaded", function() {
+  let adminData = null;
+  try { adminData = JSON.parse(localStorage.getItem('lispoAdmin')); } catch (e) {}
   if (!adminData || !adminData.sportsId) {
     window.location.href = 'index.html';
     return;
   }
 
   document.getElementById('adminSportTitle').innerText = adminData.title || 'Admin Dashboard';
-  document.getElementById('adminSubInfo').innerText = "Organzer: " + (adminData.organiser || '') + " | ID: " + adminData.sportsId + " | Venue: " + (adminData.venue || 'NA') + " | Date: " + (adminData.date || '');
+  document.getElementById('adminSubInfo').innerText = "Organiser: " + (adminData.organiser || '') + " | ID: " + adminData.sportsId + " | Venue: " + (adminData.venue || 'NA') + " | Date: " + (adminData.date || '');
 
-  const baseUrl = window.location.href.substring(0, window.location.href.lastIndexOf('/'));
-  document.getElementById('shareFormUrl').value = baseUrl + "/entry_form.html?sportsId=" + adminData.sportsId;
+  document.getElementById('pubFinalBtn').onclick = () => { window.location.href = 'mainpage.html?sportsId=' + adminData.sportsId; };
+  document.getElementById('liveScreenBtn').onclick = () => { window.open('livepage.html?sportsId=' + adminData.sportsId, '_blank'); };
+  document.getElementById('logoutBtn').onclick = () => { localStorage.removeItem('lispoAdmin'); window.location.href = 'index.html'; };
 
-  document.getElementById('copyLinkBtn').addEventListener('click', () => {
-    navigator.clipboard.writeText(document.getElementById('shareFormUrl').value);
-    alert("ফর্ম লিংক কপি হয়েছে!");
-  });
+  document.getElementById('startEventsTabBtn').onclick = function() {
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    this.classList.add('active');
+    document.getElementById('startEvents').classList.add('active');
+  };
 
-  document.getElementById('pubFinalBtn').addEventListener('click', () => {
-    window.location.href = 'mainpage.html?sportsId=' + adminData.sportsId;
-  });
+  // লক সিস্টেম
+  let isSportLocked = false;
+  const adminLockBtn = document.getElementById('adminLockBtn');
 
-  document.getElementById('logoutBtn').addEventListener('click', () => {
-    localStorage.removeItem('lispoAdmin');
-    window.location.href = 'index.html';
-  });
+  async function checkAdminLockState() {
+    try {
+      const res = await fetch(DB_URL + "/sports_requests/" + adminData.sportsId + "/isLocked.json?t=" + Date.now());
+      if ((await res.json()) === true) {
+        isSportLocked = true;
+        adminLockBtn.innerText = "🔒 Result Locked";
+        adminLockBtn.style.background = "#b71c1c";
+        adminLockBtn.disabled = true;
+        document.getElementById('adminSubInfo').innerHTML += ' <span style="background:#d32f2f;padding:2px 8px;border-radius:4px;margin-left:6px;">🔒 LOCKED</span>';
+      }
+    } catch (e) {}
+  }
+  checkAdminLockState();
 
-  document.querySelectorAll('.nav-btn').forEach(btn => {
-    btn.addEventListener('click', function() {
-      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
-      this.classList.add('active');
-      document.getElementById(this.dataset.tab).classList.add('active');
-      if (this.dataset.tab === 'showCompetitors') renderCompetitorsByTeam();
-    });
-  });
+  adminLockBtn.onclick = async function() {
+    if (!confirm("⚠️ আপনি কি এই টুর্নামেন্টের সমস্ত রেজাল্ট স্থায়ীভাবে LOCK করতে চান? লক করলে আর পরিবর্তন করা যাবে না!")) return;
+    const pass = prompt("🔐 Admin Password দিন:");
+    if (pass === null) return;
+    if (pass !== adminData.adminPass) return alert("❌ ভুল Admin Password!");
 
-  const sections = new Array(
-    {name: "বালক 'ক'", events: new Array('৭৫ মিটার দৌড়', 'দীর্ঘ লম্ফন', 'আলু দৌড়', 'যোগা')},
-    {name: "বালক 'খ'", events: new Array('১০০ মিটার দৌড়', '২০০ মিটার দৌড়', 'উচ্চ লম্ফন', 'দীর্ঘ লম্ফন', 'যোগা', 'জিমন্যাস্টিক')},
-    {name: "বালক 'গ'", events: new Array('১০০ মিটার দৌড়', '২০০ মিটার দৌড়', 'উচ্চ লম্ফন', 'দীর্ঘ লম্ফন', 'যোগা', 'জিমন্যাস্টিক')},
-    {name: "বালিকা 'ক'", events: new Array('৭৫ মিটার দৌড়', 'দীর্ঘ লম্ফন', 'আলু দৌড়', 'যোগা')},
-    {name: "বালিকা 'খ'", events: new Array('১০০ মিটার দৌড়', '২০০ মিটার দৌড়', 'উচ্চ লম্ফন', 'দীর্ঘ লম্ফন', 'যোগা', 'জিমন্যাস্টিক')},
-    {name: "বালিকা 'গ'", events: new Array('১০০ মিটার দৌড়', '২০০ মিটার দৌড়', 'উচ্চ লম্ফন', 'দীর্ঘ লম্ফন', 'যোগা', 'জিমন্যাস্টিক')}
-  );
+    this.innerText = "Locking...";
+    this.disabled = true;
+    await fetch(DB_URL + "/sports_requests/" + adminData.sportsId + ".json", { method: 'PATCH', body: JSON.stringify({ isLocked: true }) });
+    alert("✅ রেজাল্ট স্থায়ীভাবে LOCK করা হয়েছে!");
+    checkAdminLockState();
+  };
 
-  let allEntries = new Array();
+  const sections = [
+    {name: "বালক 'ক'", events: ['৭৫ মিটার দৌড়', 'দীর্ঘ লম্ফন', 'আলু দৌড়', 'যোগা']},
+    {name: "বালক 'খ'", events: ['১০০ মিটার দৌড়', '২০০ মিটার দৌড়', 'উচ্চ লম্ফন', 'দীর্ঘ লম্ফন', 'যোগা', 'জিমন্যাস্টিক']},
+    {name: "বালক 'গ'", events: ['১০০ মিটার দৌড়', '২০০ মিটার দৌড়', 'উচ্চ লম্ফন', 'দীর্ঘ লম্ফন', 'যোগা', 'জিমন্যাস্টিক']},
+    {name: "বালিকা 'ক'", events: ['৭৫ মিটার দৌড়', 'দীর্ঘ লম্ফন', 'আলু দৌড়', 'যোগা']},
+    {name: "বালিকা 'খ'", events: ['১০০ মিটার দৌড়', '২০০ মিটার দৌড়', 'উচ্চ লম্ফন', 'দীর্ঘ লম্ফন', 'যোগা', 'জিমন্যাস্টিক']},
+    {name: "বালিকা 'গ'", events: ['১০০ মিটার দৌড়', '২০০ মিটার দৌড়', 'উচ্চ লম্ফন', 'দীর্ঘ লম্ফন', 'যোগা', 'জিমন্যাস্টিক']}
+  ];
+
+  let allEntries = [];
 
   async function fetchAllEntries() {
     try {
       const res = await fetch(DB_URL + "/entries/" + adminData.sportsId + ".json?t=" + Date.now());
       const data = await res.json();
-      allEntries = new Array();
+      allEntries = [];
       const teams = new Set();
-
       if (data) {
         Object.keys(data).forEach(k => {
-          const item = data[k];
-          if (item) {
-            allEntries.push({ key: k, ...item });
-            if (item.school) teams.add(item.school.trim());
+          if (data[k]) {
+            allEntries.push({ key: k, ...data[k] });
+            if (data[k].school) teams.add(data[k].school.trim());
           }
         });
       }
-
       document.getElementById('totalTeamsCount').innerText = teams.size;
       document.getElementById('totalCompCount').innerText = allEntries.length;
-
-      const teamsBody = document.getElementById('teamsTableBody');
-      const teamSelect = document.getElementById('teamFilterSelect');
-      const cur = teamSelect.value;
-
-      teamSelect.innerHTML = '<option value="">-- বিদ্যালয় নির্বাচন করুন --</option>';
-      teams.forEach(t => {
-        teamSelect.innerHTML += `<option value="${t}" ${t === cur ? 'selected' : ''}>${t}</option>`;
-      });
-
-      if (teams.size === 0) {
-        teamsBody.innerHTML = '<tr><td colspan="6" style="text-align:center;">এখনো কোনো দল পাওয়া যায়নি।</td></tr>';
-      } else {
-        let teamStats = new Array();
-        teams.forEach(t => {
-          let c1 = 0, c2 = 0, c3 = 0;
-          allEntries.forEach(e => {
-            if ((e.school || '').trim() === t) {
-              if (e.rank == "1") c1++;
-              else if (e.rank == "2") c2++;
-              else if (e.rank == "3") c3++;
-            }
-          });
-          teamStats.push({ school: t, first: c1, second: c2, third: c3, total: (c1 + c2 + c3) });
-        });
-
-        teamStats.sort((a, b) => {
-          if (b.total !== a.total) return b.total - a.total;
-          if (b.first !== a.first) return b.first - a.first;
-          if (b.second !== a.second) return b.second - a.second;
-          return b.third - a.third;
-        });
-
-        teamsBody.innerHTML = '';
-        let winRank = 0;
-        teamStats.forEach(st => {
-          let rankBadge = '-';
-          let rowBg = '';
-          if (st.total > 0) {
-            winRank++;
-            rankBadge = winRank === 1 ? '🏆 1st' : winRank === 2 ? '🥈 2nd' : winRank === 3 ? '🥉 3rd' : winRank;
-            if (winRank === 1) rowBg = 'background:#fffde7;';
-          }
-          teamsBody.innerHTML += `<tr style="${rowBg}">
-            <td style="text-align:center;font-weight:bold;">${rankBadge}</td>
-            <td style="text-align:left;"><strong>🏫 ${st.school}</strong></td>
-            <td style="text-align:center;font-weight:bold;color:#b8860b;">${st.first}</td>
-            <td style="text-align:center;font-weight:bold;color:#424242;">${st.second}</td>
-            <td style="text-align:center;font-weight:bold;color:#bf360c;">${st.third}</td>
-            <td style="text-align:center;font-weight:bold;background:#e8f5e9;color:#1b5e20;">${st.total}</td>
-          </tr>`;
-        });
-      }
-      renderCompetitorsByTeam();
-    } catch (err) {}
-  }
-  function renderCompetitorsByTeam() {
-    const selectedTeam = document.getElementById('teamFilterSelect').value;
-    const tbody = document.getElementById('teamCompetitorsBody');
-    tbody.innerHTML = '';
-    if (!selectedTeam) return;
-
-    const filtered = allEntries.filter(e => (e.school || '').trim() === selectedTeam.trim());
-    if (filtered.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">কোনো প্রতিযোগী পাওয়া যায়নি।</td></tr>';
-      return;
-    }
-
-    filtered.forEach(c => {
-      const rankBadge = c.rank == 1 ? '👑 1st' : c.rank == 2 ? '👑 2nd' : c.rank == 3 ? '👑 3rd' : '-';
-      const permSch = c.originalSchool || c.school || '';
-      const tr = document.createElement('tr');
-      tr.innerHTML = `
-        <td style="text-align:center;"><strong>${rankBadge}</strong></td>
-        <td><a href="javascript:void(0)" class="view-comp-link" style="color:#1565c0;font-weight:bold;">${c.name}</a></td>
-        <td style="font-size:12.5px;color:#2e7d32;font-weight:bold;">${permSch}</td>
-        <td>${c.section}</td>
-        <td>${c.eventName}</td>
-        <td style="text-align:center;">
-          <button type="button" class="edit-row-btn" style="background:#f57c00;color:#fff;border:none;padding:4px 8px;border-radius:4px;cursor:pointer;font-size:12px;font-weight:bold;">Edit</button>
-          <button type="button" class="del-row-btn" style="background:#d32f2f;color:#fff;border:none;padding:4px 8px;border-radius:4px;cursor:pointer;font-size:12px;font-weight:bold;margin-left:4px;">Delete</button>
-        </td>`;
-
-      tr.querySelector('.view-comp-link').addEventListener('click', () => {
-        document.getElementById('compDetailContent').innerHTML = `
-          <p><strong>নাম:</strong> ${c.name}</p>
-          <p><strong>পিতার নাম:</strong> ${c.fatherName || 'N/A'}</p>
-          <p><strong>বর্তমান দল:</strong> ${c.school}</p>
-          <p><strong>School:</strong> ${permSch}</p>
-          <p><strong>বিভাগ:</strong> ${c.section}</p>
-          <p><strong>ইভেন্ট:</strong> ${c.eventName}</p>
-          <p><strong>জন্ম-তারিখ:</strong> ${c.dob || 'N/A'}</p>
-          <p><strong>Student ID:</strong> ${c.studentId || 'N/A'}</p>`;
-        document.getElementById('compDetailModal').style.display = 'flex';
-      });
-
-      tr.querySelector('.edit-row-btn').addEventListener('click', () => {
-        document.getElementById('editCompKey').value = c.key;
-        document.getElementById('editCompName').value = c.name || '';
-        document.getElementById('editCompFather').value = c.fatherName || '';
-        document.getElementById('editCompSec').value = c.section || "বালক 'ক'";
-        document.getElementById('editCompEvent').value = c.eventName || '';
-        document.getElementById('editCompDob').value = c.dob || '';
-        document.getElementById('editCompId').value = c.studentId || '';
-        document.getElementById('editCompModal').style.display = 'flex';
-      });
-
-      tr.querySelector('.del-row-btn').addEventListener('click', async () => {
-        if (!confirm(c.name + "-এর তথ্য স্থায়ীভাবে ডিলিট করতে চান?")) return;
-        await fetch(DB_URL + "/entries/" + adminData.sportsId + "/" + c.key + ".json", { method: 'DELETE' });
-        alert("ডিলিট সফল হয়েছে!");
-        await fetchAllEntries();
-      });
-
-      tbody.appendChild(tr);
-    });
+    } catch (e) {}
   }
 
-  document.getElementById('teamFilterSelect').addEventListener('change', renderCompetitorsByTeam);
-
-  document.getElementById('saveEditedCompBtn').addEventListener('click', async function() {
-    const key = document.getElementById('editCompKey').value;
-    const updated = {
-      name: document.getElementById('editCompName').value.trim().toUpperCase(),
-      fatherName: document.getElementById('editCompFather').value.trim().toUpperCase(),
-      section: document.getElementById('editCompSec').value,
-      eventName: document.getElementById('editCompEvent').value.trim(),
-      dob: document.getElementById('editCompDob').value,
-      studentId: document.getElementById('editCompId').value.trim().toUpperCase()
-    };
-    if (!updated.name) return alert("নাম ফাঁকা রাখা যাবে না!");
-    await fetch(DB_URL + "/entries/" + adminData.sportsId + "/" + key + ".json", { method: 'PATCH', body: JSON.stringify(updated) });
-    document.getElementById('editCompModal').style.display = 'none';
-    alert("✅ তথ্য আপডেট হয়েছে!");
-    await fetchAllEntries();
-  });
-
-  document.getElementById('dashBivagSelect').addEventListener('change', function() {
-    const evSelect = document.getElementById('dashEventSelect');
-    evSelect.innerHTML = '<option value="">Select Event</option>';
+  // Dashboard PDF শিট ফিল্টার
+  document.getElementById('dashBivagSelect').onchange = function() {
+    const evSel = document.getElementById('dashEventSelect');
+    evSel.innerHTML = '<option value="">Select Event</option>';
     const found = sections.find(s => s.name === this.value);
-    if (found) found.events.forEach(e => { evSelect.innerHTML += `<option value="${e}">${e}</option>`; });
-    document.getElementById('dashSheetTableBody').innerHTML = '<tr><td colspan="5" style="text-align:center;color:#666;">এবার Event নির্বাচন করুন</td></tr>';
-  });
+    if (found) found.events.forEach(e => { evSel.innerHTML += `<option value="${e}">${e}</option>`; });
+    document.getElementById('dashSheetTableBody').innerHTML = '<tr><td colspan="6" style="text-align:center;color:#666;">এবার Event নির্বাচন করুন</td></tr>';
+  };
 
-  document.getElementById('dashEventSelect').addEventListener('change', async function() {
+  document.getElementById('dashEventSelect').onchange = async function() {
     await fetchAllEntries();
-    const sec = document.getElementById('dashBivagSelect').value;
-    const evName = this.value;
-    const tbody = document.getElementById('dashSheetTableBody');
-    tbody.innerHTML = '';
+    const sec = document.getElementById('dashBivagSelect').value, evName = this.value;
+    const tb = document.getElementById('dashSheetTableBody');
+    tb.innerHTML = '';
     if (!sec || !evName) return;
     const filtered = allEntries.filter(e => e.section === sec && e.eventName === evName);
     if (filtered.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;">কোনো প্রতিযোগী নেই।</td></tr>';
-      return;
-    }
-        if (filtered.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">কোনো প্রতিযোগী নেই।</td></tr>';
+      tb.innerHTML = '<tr><td colspan="6" style="text-align:center;">কোনো প্রতিযোগী নেই।</td></tr>';
       return;
     }
     filtered.forEach((c, idx) => {
-      tbody.innerHTML += `<tr>
-        <td style="text-align:center;">${idx + 1}</td>
-        <td><strong>${c.name || ''}</strong></td>
-        <td>${c.fatherName || ''}</td>
-        <td>${c.originalSchool || c.school || ''}</td>
-        <td style="text-align:center;">${c.dob || ''}</td>
-        <td></td>
-      </tr>`;
+      tb.innerHTML += `<tr><td style="text-align:center;">${idx + 1}</td><td><strong>${c.name || ''}</strong></td><td>${c.fatherName || ''}</td><td>${c.originalSchool || c.school || ''}</td><td style="text-align:center;">${c.dob || ''}</td><td></td></tr>`;
     });
-  });
+  };
 
-  document.getElementById('downloadSheetPdfBtn').addEventListener('click', function() {
-    const sec = document.getElementById('dashBivagSelect').value;
-    const evName = document.getElementById('dashEventSelect').value;
-    if (!sec || !evName) return alert("আগে বিভাগ এবং ইভেন্ট নির্বাচন করুন!");
+  document.getElementById('downloadSheetPdfBtn').onclick = function() {
+    const sec = document.getElementById('dashBivagSelect').value, evName = document.getElementById('dashEventSelect').value;
+    if (!sec || !evName) return alert("আগে Bivag এবং Event নির্বাচন করুন!");
     document.getElementById('pdfSportsTitle').innerText = adminData.title || 'Sports Title';
-    document.getElementById('pdfOrganiserName').innerText = adminData.organiser || 'Organizer';
+    document.getElementById('pdfOrganiserName').innerText = adminData.organiser || 'Organiser';
     document.getElementById('pdfBivagName').innerText = sec;
     document.getElementById('pdfEventName').innerText = evName;
     document.body.classList.add('print-sheet-mode');
     window.print();
     setTimeout(() => { document.body.classList.remove('print-sheet-mode'); }, 1000);
-  });
+  };
 
-  document.getElementById('startSectionSelect').addEventListener('change', function() {
-    const evSelect = document.getElementById('startEventSelect');
-    evSelect.innerHTML = '<option value="">-- প্রতিযোগিতা নির্বাচন করুন --</option>';
+  // Start Events
+  document.getElementById('startSectionSelect').onchange = function() {
+    const evSel = document.getElementById('startEventSelect');
+    evSel.innerHTML = '<option value="">-- প্রতিযোগিতা নির্বাচন করুন --</option>';
     const found = sections.find(s => s.name === this.value);
-    if (found) found.events.forEach(e => { evSelect.innerHTML += `<option value="${e}">${e}</option>`; });
-  });
+    if (found) found.events.forEach(e => { evSel.innerHTML += `<option value="${e}">${e}</option>`; });
+  };
 
-  document.getElementById('startEventSelect').addEventListener('change', async function() {
+  document.getElementById('startEventSelect').onchange = async function() {
     await fetchAllEntries();
-    const sec = document.getElementById('startSectionSelect').value;
-    const evName = this.value;
-    const tbody = document.getElementById('rankingTableBody');
-    tbody.innerHTML = '';
+    const sec = document.getElementById('startSectionSelect').value, evName = this.value;
+    const tb = document.getElementById('rankingTableBody');
+    tb.innerHTML = '';
     const list = allEntries.filter(e => e.section === sec && e.eventName === evName);
     if (list.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;">কোনো প্রতিযোগী পাওয়া যায়নি।</td></tr>';
+      tb.innerHTML = '<tr><td colspan="5" style="text-align:center;">কোনো প্রতিযোগী পাওয়া যায়নি।</td></tr>';
       return;
     }
     list.forEach(c => {
       const tr = document.createElement('tr');
       const hasRank = (c.rank == 1 || c.rank == 2 || c.rank == 3);
-      tr.innerHTML = `<td>${c.name}</td><td>${c.fatherName || '-'}</td><td>${c.school}</td>
+      tr.innerHTML = `<td><strong>${c.name}</strong></td><td>${c.fatherName || '-'}</td><td>${c.originalSchool || c.school || ''}</td><td><strong style="color:#1565c0;">${c.school || ''}</strong></td>
         <td>
-          <select class="rank-dropdown">
+          <select class="rank-dropdown" ${isSportLocked ? 'disabled' : ''}>
             <option value="">-- Select Rank --</option>
             <option value="1" ${c.rank == 1 ? 'selected' : ''}>1st</option>
             <option value="2" ${c.rank == 2 ? 'selected' : ''}>2nd</option>
@@ -582,23 +313,14 @@ document.addEventListener("DOMContentLoaded", function() {
         </td>`;
 
       const certBtn = tr.querySelector('.cert-btn');
-      certBtn.addEventListener('click', () => {
-        window.location.href = 'certificate.html?sportsId=' + adminData.sportsId + '&key=' + c.key;
-      });
+      certBtn.onclick = () => { window.location.href = 'certificate.html?sportsId=' + adminData.sportsId + '&key=' + c.key; };
 
-      tr.querySelector('.rank-dropdown').addEventListener('change', async function() {
-             if (isSportLocked) {
-          alert("🔒 এই টুর্নামেন্টের ফলাফল LOCK করা আছে! আপনি আর কোনো পরিবর্তন করতে পারবেন না।");
-          await fetchAllEntries();
-          return;
-        }
+      tr.querySelector('.rank-dropdown').onchange = async function() {
+        if (isSportLocked) return alert("🔒 রেজাল্ট LOCK করা আছে!");
         const rankVal = this.value;
         c.rank = rankVal;
         const patchRes = await fetch(DB_URL + "/entries/" + adminData.sportsId + "/" + c.key + ".json", { method: 'PATCH', body: JSON.stringify({ rank: rankVal }) });
-        if (!patchRes.ok) {
-          alert("🔒 ডাটাবেস লক করা আছে! পরিবর্তন সেভ হয়নি।");
-          return;
-        }
+        if (!patchRes.ok) return alert("🔒 ডাটাবেস লক করা আছে! পরিবর্তন সেভ হয়নি।");
 
         await fetchAllEntries();
         const matchingComps = allEntries.filter(e => e.section === sec && e.eventName === evName);
@@ -609,309 +331,11 @@ document.addEventListener("DOMContentLoaded", function() {
         });
         certBtn.style.display = (rankVal == 1 || rankVal == 2 || rankVal == 3) ? 'inline-block' : 'none';
         alert("✅ Rank সেভ হয়েছে!");
-      });
-      tbody.appendChild(tr);
+      };
+      tb.appendChild(tr);
     });
-  });
-  // সম্পূর্ণ এন্ট্রি ফর্ম তৈরি, ডেটা লোড ও সেভ করার লজিক
-  const fullFormRules = [
-    {name: "বালক 'ক'", date: "(০১/০১/১৯ বা তার পর)", events: ['৭৫ মিটার দৌড়', 'দীর্ঘ লম্ফন', 'আলু দৌড়', 'যোগা']},
-    {name: "বালক 'খ'", date: "(০১/০১/১৭ থেকে ৩১/১২/১৮ পর্যন্ত)", events: ['১০০ মিটার দৌড়', '২০০ মিটার দৌড়', 'উচ্চ লম্ফন', 'দীর্ঘ লম্ফন', 'যোগা', 'জিমন্যাস্টিক']},
-    {name: "বালক 'গ'", date: "(০১/০১/১৫ থেকে ৩১/১২/১৬ পর্যন্ত)", events: ['১০০ মিটার দৌড়', '২০০ মিটার দৌড়', 'উচ্চ লম্ফন', 'দীর্ঘ লম্ফন', 'যোগা', 'জিমন্যাস্টিক']},
-    {name: "বালিকা 'ক'", date: "(০১/০১/১৯ বা তার পর)", events: ['৭৫ মিটার দৌড়', 'দীর্ঘ লম্ফন', 'আলু দৌড়', 'যোগা']},
-    {name: "বালিকা 'খ'", date: "(০১/০১/১৭ থেকে ৩১/১২/১৮ পর্যন্ত)", events: ['১০০ মিটার দৌড়', '২০০ মিটার দৌড়', 'উচ্চ লম্ফন', 'দীর্ঘ লম্ফন', 'যোগা', 'জিমন্যাস্টিক']},
-    {name: "বালিকা 'গ'", date: "(০১/০১/১৫ থেকে ৩১/১২/১৬ পর্যন্ত)", events: ['১০০ মিটার দৌড়', '২০০ মিটার দৌড়', 'উচ্চ লম্ফন', 'দীর্ঘ লম্ফন', 'যোগা', 'জিমন্যাস্টিক']}
-  ];
+  };
 
-  function buildAdminFullFormRows() {
-    const fBody = document.getElementById('admFullFormBody');
-    fBody.innerHTML = '';
-    fullFormRules.forEach(sec => {
-      sec.events.forEach((ev, idx) => {
-        const tr = document.createElement('tr');
-        tr.dataset.sec = sec.name;
-        tr.dataset.ev = ev;
-        tr.dataset.entryKey = '';
-        if (idx === 0) {
-          tr.innerHTML += `<td rowspan="${sec.events.length}" style="text-align:center;font-weight:bold;background:#fafafa;font-size:12px;">${sec.name}<br><small style="font-weight:normal;">${sec.date}</small></td>`;
-        }
-        tr.innerHTML += `<td>${ev}</td>
-          <td><input type="text" class="adm-f-name" style="width:100%;border:none;padding:4px;text-transform:uppercase;" placeholder="নাম"></td>
-          <td><input type="text" class="adm-f-father" style="width:100%;border:none;padding:4px;text-transform:uppercase;" placeholder="পিতার নাম"></td>
-          <td><input type="text" class="adm-f-class" style="width:100%;border:none;padding:4px;text-transform:uppercase;" placeholder="শ্রেণি"></td>
-          <td><input type="date" class="adm-f-dob" style="width:100%;border:none;padding:4px;"></td>
-          <td><input type="text" class="adm-f-id" style="width:100%;border:none;padding:4px;text-transform:uppercase;" placeholder="ID"></td>`;
-        fBody.appendChild(tr);
-      });
-    });
-  }
-
-  function populateEditFormTeams() {
-    const sel = document.getElementById('editFormTeamSelect');
-    const prev = sel.value;
-    const uniqueSchools = new Set();
-    allEntries.forEach(e => { if (e.school) uniqueSchools.add(e.school.trim()); });
-    sel.innerHTML = '<option value="">-- এডিট করতে বিদ্যালয়/দল নির্বাচন করুন --</option>';
-    uniqueSchools.forEach(s => {
-      sel.innerHTML += `<option value="${s}" ${s === prev ? 'selected' : ''}>${s}</option>`;
-    });
-  }
-
-  document.getElementById('toggleFullFormBtn').addEventListener('click', async function() {
-    const wrap = document.getElementById('adminFullFormWrapper');
-    if (wrap.style.display === 'none') {
-      await fetchAllEntries();
-      buildAdminFullFormRows();
-      populateEditFormTeams();
-      wrap.style.display = 'block';
-    } else {
-      wrap.style.display = 'none';
-    }
-  });
-
-  // দল নির্বাচন করলে পুরো ফর্মে ডেটা বসিয়ে দেওয়া
-  document.getElementById('editFormTeamSelect').addEventListener('change', function() {
-    const chosenSchool = this.value;
-    buildAdminFullFormRows();
-    document.getElementById('admFormSchool').value = chosenSchool;
-    document.getElementById('admFormHm').value = '';
-    document.getElementById('admFormPhone').value = '';
-    if (!chosenSchool) return;
-
-    const teamEntries = allEntries.filter(e => (e.school || '').trim() === chosenSchool.trim());
-    if (teamEntries.length > 0) {
-      document.getElementById('admFormHm').value = teamEntries[0].hmName || '';
-      document.getElementById('admFormPhone').value = teamEntries[0].hmPhone || '';
-    }
-
-    const rows = document.querySelectorAll('#admFullFormBody tr');
-    rows.forEach(tr => {
-      const match = teamEntries.find(e => e.section === tr.dataset.sec && e.eventName === tr.dataset.ev);
-      if (match) {
-        tr.dataset.entryKey = match.key;
-        tr.querySelector('.adm-f-name').value = match.name || '';
-        tr.querySelector('.adm-f-father').value = match.fatherName || '';
-        tr.querySelector('.adm-f-class').value = match.studentClass || '';
-        tr.querySelector('.adm-f-dob').value = match.dob || '';
-        tr.querySelector('.adm-f-id').value = match.studentId || '';
-      }
-    });
-  });
-
-  // এডিট করা সম্পূর্ণ ফর্মের ডেটা ডাটাবেসে সেভ করা
-  document.getElementById('saveAdmFullFormBtn').addEventListener('click', async function() {
-    const schoolVal = document.getElementById('admFormSchool').value.trim().toUpperCase();
-    if (!schoolVal) return alert("বিদ্যালয়/ক্লাবের নাম ফাঁকা রাখা যাবে না!");
-
-    const hmVal = document.getElementById('admFormHm').value.trim().toUpperCase();
-    const phoneVal = document.getElementById('admFormPhone').value.trim();
-    const rows = document.querySelectorAll('#admFullFormBody tr');
-
-    this.innerText = "সেভ হচ্ছে...";
-    this.disabled = true;
-
-    try {
-      for (let i = 0; i < rows.length; i++) {
-        const tr = rows[i];
-        const existingKey = tr.dataset.entryKey;
-        const stName = tr.querySelector('.adm-f-name').value.trim().toUpperCase();
-        const fName = tr.querySelector('.adm-f-father').value.trim().toUpperCase();
-        const stClass = tr.querySelector('.adm-f-class').value.trim().toUpperCase();
-        const dobVal = tr.querySelector('.adm-f-dob').value;
-        const stId = tr.querySelector('.adm-f-id').value.trim().toUpperCase();
-
-        if (stName !== '') {
-          const payload = {
-            school: schoolVal,
-            hmName: hmVal,
-            hmPhone: phoneVal,
-            section: tr.dataset.sec,
-            eventName: tr.dataset.ev,
-            name: stName,
-            fatherName: fName,
-            studentClass: stClass,
-            dob: dobVal,
-            studentId: stId
-          };
-          if (existingKey) {
-            await fetch(DB_URL + "/entries/" + adminData.sportsId + "/" + existingKey + ".json", {
-              method: 'PATCH',
-              body: JSON.stringify(payload)
-            });
-          } else {
-            await fetch(DB_URL + "/entries/" + adminData.sportsId + ".json", {
-              method: 'POST',
-              body: JSON.stringify(payload)
-            });
-          }
-        } else if (existingKey) {
-          // নাম মুছে ফাঁকা করে দিলে ওই এন্ট্রিটি ডিলিট হবে
-          await fetch(DB_URL + "/entries/" + adminData.sportsId + "/" + existingKey + ".json", {
-            method: 'DELETE'
-          });
-        }
-      }
-
-      alert("✅ ফর্মের সমস্ত পরিবর্তন সফলভাবে সেভ হয়েছে!");
-      await fetchAllEntries();
-      populateEditFormTeams();
-      document.getElementById('editFormTeamSelect').value = schoolVal;
-      document.getElementById('editFormTeamSelect').dispatchEvent(new Event('change'));
-    } catch (err) {
-      alert("সমস্যা হয়েছে: " + err.message);
-    } finally {
-      this.innerText = "💾 Save & Update Form Data";
-      this.disabled = false;
-    }
-  });
-  // সম্পূর্ণ এন্ট্রি ফর্মটি ডেটাসহ হুবহু অফিশিয়াল ডিজাইনে ১টি A4 পেজে PDF ডাউনলোড
-  document.getElementById('downloadFullFormPdfBtn').addEventListener('click', function() {
-    const schoolVal = document.getElementById('admFormSchool').value.trim().toUpperCase();
-    if (!schoolVal) return alert("আগে একটি বিদ্যালয় / দল নির্বাচন করুন!");
-
-    const hmVal = document.getElementById('admFormHm').value.trim().toUpperCase();
-    const phoneVal = document.getElementById('admFormPhone').value.trim();
-    const rows = document.querySelectorAll('#admFullFormBody tr');
-
-    let tableRowsHtml = '';
-    rows.forEach(tr => {
-      const tds = tr.querySelectorAll('td');
-      const hasRowspan = tds[0].hasAttribute('rowspan');
-      const evCellIndex = hasRowspan ? 1 : 0;
-
-      const stName = tr.querySelector('.adm-f-name').value.trim().toUpperCase();
-      const fName = tr.querySelector('.adm-f-father').value.trim().toUpperCase();
-      const stClass = tr.querySelector('.adm-f-class').value.trim().toUpperCase();
-      const dobRaw = tr.querySelector('.adm-f-dob').value;
-      const stId = tr.querySelector('.adm-f-id').value.trim().toUpperCase();
-
-      // তারিখ DD/MM/YYYY ফরম্যাটে দেখানো
-      let dobFmt = '';
-      if (dobRaw) {
-        const p = dobRaw.split('-');
-        dobFmt = p.length === 3 ? (p[2] + '/' + p[1] + '/' + p[0]) : dobRaw;
-      }
-
-      tableRowsHtml += '<tr>';
-      if (hasRowspan) {
-        tableRowsHtml += `<td rowspan="${tds[0].getAttribute('rowspan')}" class="cat-cell">${tds[0].innerHTML}</td>`;
-      }
-      tableRowsHtml += `
-        <td>${tds[evCellIndex].innerText}</td>
-        <td><strong>${stName}</strong></td>
-        <td>${fName}</td>
-        <td style="text-align:center;">${stClass}</td>
-        <td style="text-align:center;">${dobFmt}</td>
-        <td style="text-align:center;">${stId}</td>
-      </tr>`;
-    });
-
-    const printWin = window.open('', '', 'height=850,width=900');
-    printWin.document.write(`<!DOCTYPE html>
-<html lang="bn">
-<head>
-<meta charset="UTF-8">
-<title>${schoolVal} - Entry Form</title>
-<style>
-  @page { size: A4 portrait; margin: 5mm; }
-  body { font-family: sans-serif; margin: 0; padding: 0; color: #000; }
-  .form-box { border: 1.8px solid #000; padding: 7px 10px; box-sizing: border-box; }
-  .header-area { text-align: center; border-bottom: 1.5px solid #000; padding-bottom: 4px; margin-bottom: 5px; }
-  .header-area h2 { margin: 0; font-size: 14.5px; }
-  .header-area p { margin: 2px 0 0; font-size: 11px; font-weight: bold; }
-  .school-line { font-size: 11.5px; font-weight: bold; margin-bottom: 5px; }
-  .school-line span { border-bottom: 1px dotted #000; padding: 0 8px; }
-  table { width: 100%; border-collapse: collapse; table-layout: fixed; }
-  th, td { border: 1px solid #000; padding: 1.8px 4px; font-size: 9.2px; line-height: 1.15; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-  th { background: #e8e8e8; text-align: center; font-weight: bold; height: 18px; }
-  td { height: 18.5px; }
-  .cat-cell { text-align: center; font-weight: bold; background: #f9f9f9; white-space: normal; font-size: 8.8px; }
-  .footer-area { margin-top: 8px; display: flex; justify-content: space-between; align-items: flex-end; font-size: 11px; font-weight: bold; }
-  .sig-box { text-align: center; border-top: 1px solid #000; padding-top: 3px; width: 190px; margin-top: 22px; }
-</style>
-</head>
-<body>
-  <div class="form-box">
-    <div class="header-area">
-      <h2>${adminData.title || 'বার্ষিক ক্রীড়া প্রতিযোগিতা'}</h2>
-      <p>Organised By: ${adminData.organiser || ''} | Venue: ${adminData.venue || ''} | Date: ${adminData.date || ''}</p>
-    </div>
-    <div class="school-line">বিদ্যালয়/ক্লাব/সংস্থার নাম :- <span>${schoolVal}</span></div>
-    <table>
-      <thead>
-        <tr>
-          <th style="width:13%;">বিভাগ</th>
-          <th style="width:17%;">প্রতিযোগিতার নাম</th>
-          <th style="width:22%;">শিক্ষার্থীর নাম</th>
-          <th style="width:20%;">পিতার নাম</th>
-          <th style="width:6%;">শ্রেণি</th>
-          <th style="width:10%;">জন্ম-তারিখ</th>
-          <th style="width:12%;">Student ID</th>
-        </tr>
-      </thead>
-      <tbody>${tableRowsHtml}</tbody>
-    </table>
-    <div class="footer-area">
-      <div>
-        <div>প্রধান শিক্ষকের নাম :- ${hmVal || '________________________'}</div>
-        <div style="margin-top:4px;">যোগাযোগ নম্বর :- ${phoneVal || '________________________'}</div>
-      </div>
-      <div class="sig-box">প্রধান শিক্ষকের স্বাক্ষর ও সিলমোহর</div>
-    </div>
-  </div>
-</body>
-</html>`);
-    printWin.document.close();
-    setTimeout(() => { printWin.print(); }, 400);
-  });
-
-    // অ্যাডমিন প্যানেল থেকে রেজাল্ট লক করা (একবার লক হলে অ্যাডমিন আর খুলতে পারবেন না)
-  const adminLockBtn = document.getElementById('adminLockBtn');
-
-   let isSportLocked = false;
-  async function checkAdminLockState() {
-    try {
-      const res = await fetch(DB_URL + "/sports_requests/" + adminData.sportsId + "/isLocked.json?t=" + Date.now());
-      const locked = await res.json();
-      if (locked === true) {
-        isSportLocked = true;
-        adminLockBtn.innerText = "🔒 Result Locked";
-        adminLockBtn.style.background = "#b71c1c";
-        adminLockBtn.disabled = true;
-        document.getElementById('adminSubInfo').innerHTML += ' <span style="background:#d32f2f;padding:2px 8px;border-radius:4px;margin-left:6px;">🔒 LOCKED</span>';
-      }
-    } catch (e) {}
-  }
-
-  checkAdminLockState();
-
-  adminLockBtn.addEventListener('click', async function() {
-    if (!confirm("⚠️ চূড়ান্ত সতর্কতা:\n\nআপনি কি এই টুর্নামেন্টের (" + adminData.sportsId + ") সমস্ত ফলাফল ও ডেটা স্থায়ীভাবে LOCK করতে চান?\n\nএকবার লক করলে আপনি আর কোনো তথ্য বা র‍্যাংক পরিবর্তন করতে পারবেন না!")) return;
-
-    const pass = prompt("🔐 লক নিশ্চিত করতে আপনার Admin Password লিখুন:");
-    if (pass === null) return;
-    if (pass !== adminData.adminPass) {
-      return alert("❌ ভুল Admin Password! লক বাতিল করা হয়েছে।");
-    }
-
-    this.innerText = "Locking...";
-    this.disabled = true;
-
-    try {
-      await fetch(DB_URL + "/sports_requests/" + adminData.sportsId + ".json", {
-        method: 'PATCH',
-        body: JSON.stringify({ isLocked: true })
-      });
-      alert("✅ টুর্নামেন্টের সমস্ত রেজাল্ট স্থায়ীভাবে LOCK করা হয়েছে! এখন আর কেউ কোনো তথ্য পরিবর্তন করতে পারবে না।");
-      checkAdminLockState();
-    } catch (e) {
-      alert("সমস্যা হয়েছে: " + e.message);
-      this.innerText = "🔓 Lock Result";
-      this.disabled = false;
-    }
-  });
-
-  
   fetchAllEntries();
 });
 </script>
