@@ -78,7 +78,7 @@ body.print-sheet-mode .screen-only-title{display:none!important}
     <div class="comp-sheet-box">
       <div class="sheet-controls">
         <select id="dashBivagSelect">
-          <option value="">Select Bivag</option>
+          <option value="">বিভাগ নির্বাচন করুন</option>
           <option value="বালক 'ক'">বালক 'ক'</option>
           <option value="বালক 'খ'">বালক 'খ'</option>
           <option value="বালক 'গ'">বালক 'গ'</option>
@@ -86,7 +86,7 @@ body.print-sheet-mode .screen-only-title{display:none!important}
           <option value="বালিকা 'খ'">বালিকা 'খ'</option>
           <option value="বালিকা 'গ'">বালিকা 'গ'</option>
         </select>
-        <select id="dashEventSelect"><option value="">Select Event</option></select>
+        <select id="dashEventSelect"><option value="">ইভেন্ট নির্বাচন করুন</option></select>
       </div>
 
       <div id="sheetPrintArea" class="sheet-print-area">
@@ -95,25 +95,27 @@ body.print-sheet-mode .screen-only-title{display:none!important}
           <h2 id="pdfSportsTitle">Sports Title</h2>
           <p>Organised by - <span id="pdfOrganiserName"></span></p>
           <div class="sheet-meta-row">
-            <span>Bivag - <span id="pdfBivagName"></span></span>
-            <span>Event - <span id="pdfEventName"></span></span>
+            <span>বিভাগ - <span id="pdfBivagName"></span></span>
+            <span>ইভেন্ট - <span id="pdfEventName"></span></span>
           </div>
         </div>
         <div class="screen-only-title" style="text-align:center;font-weight:bold;font-size:16px;margin-bottom:8px;">List of Competitors</div>
         <div style="overflow-x:auto;">
           <table class="sheet-table">
-            <thead>
+                        <thead>
               <tr>
-                <th style="width:36px;">SL</th>
+                <th style="width:32px;">SL</th>
                 <th>Competitor Name</th>
                 <th>Father's Name</th>
                 <th>School Name</th>
-                <th style="width:82px;">Date of Birth</th>
-                <th style="width:85px;">Remarks</th>
+                <th>Team Name</th>
+                <th style="width:76px;">Date of Birth</th>
+                <th style="width:75px;">Remarks</th>
               </tr>
             </thead>
+
             <tbody id="dashSheetTableBody">
-              <tr><td colspan="6" style="text-align:center;color:#666;">উপরে Bivag এবং Event নির্বাচন করুন</td></tr>
+              <tr><td colspan="6" style="text-align:center;color:#666;">উপরে বিভাগ এবং ইভেন্ট নির্বাচন করুন</td></tr>
             </tbody>
           </table>
         </div>
@@ -147,8 +149,8 @@ body.print-sheet-mode .screen-only-title{display:none!important}
           <tr>
             <th>প্রতিযোগীর নাম</th>
             <th>পিতার নাম</th>
-            <th>বিদ্যালয় (School)</th>
-            <th>Team Name (দল)</th>
+            <th>বিদ্যালয় </th>
+            <th>Team Name</th>
             <th>Rank ও Certificate</th>
           </tr>
         </thead>
@@ -259,13 +261,22 @@ document.addEventListener("DOMContentLoaded", function() {
     tb.innerHTML = '';
     if (!sec || !evName) return;
     const filtered = allEntries.filter(e => e.section === sec && e.eventName === evName);
-    if (filtered.length === 0) {
-      tb.innerHTML = '<tr><td colspan="6" style="text-align:center;">কোনো প্রতিযোগী নেই।</td></tr>';
+        if (filtered.length === 0) {
+      tb.innerHTML = '<tr><td colspan="7" style="text-align:center;">কোনো প্রতিযোগী নেই।</td></tr>';
       return;
     }
     filtered.forEach((c, idx) => {
-      tb.innerHTML += `<tr><td style="text-align:center;">${idx + 1}</td><td><strong>${c.name || ''}</strong></td><td>${c.fatherName || ''}</td><td>${c.originalSchool || c.school || ''}</td><td style="text-align:center;">${c.dob || ''}</td><td></td></tr>`;
+      tb.innerHTML += `<tr>
+        <td style="text-align:center;">${idx + 1}</td>
+        <td><strong>${c.name || ''}</strong></td>
+        <td>${c.fatherName || ''}</td>
+        <td>${c.originalSchool || c.school || ''}</td>
+        <td><strong>${c.school || ''}</strong></td>
+        <td style="text-align:center;">${c.dob || ''}</td>
+        <td></td>
+      </tr>`;
     });
+
   };
 
   document.getElementById('downloadSheetPdfBtn').onclick = function() {
