@@ -111,10 +111,10 @@
     overflow: hidden;
   }
 
-   /* ব্যানার ও Upcoming Sports স্টাইল (বড় ফন্ট) */
+  /* ব্যানার ও Upcoming Sports (বড় ফন্ট) */
   .sports-title {
     font-family: 'Galada', cursive;
-    font-size: clamp(1.6rem, 4.4vw, 3.8rem);
+    font-size: 38px;
     color: #fff;
     text-align: center;
     line-height: 1.25;
@@ -125,26 +125,20 @@
     background: linear-gradient(90deg, #ffe600, #ffaa00);
     color: #4a0000;
     font-weight: 700;
-    font-size: clamp(0.85rem, 1.7vw, 1.3rem);
-    padding: 4px 18px;
+    font-size: 18px;
+    padding: 4px 20px;
     border-radius: 20px;
-    margin-bottom: 8px;
+    margin-bottom: 10px;
     border: 1.5px solid #fff;
   }
   .sonar-bold {
     font-family: 'Sonar Bangla', 'Kalpurush', sans-serif;
     font-weight: 700;
-    font-size: clamp(1.35rem, 3.5vw, 3.1rem);
+    font-size: 32px;
     color: #fff;
     text-align: center;
     text-shadow: 2px 3px 8px rgba(0,0,0,0.85);
   }
-  .char-anim {
-    display: inline-block; opacity: 0; transform: translateY(12px);
-    animation: letterPop 0.25s forwards;
-  }
-  @keyframes letterPop { to { opacity: 1; transform: translateY(0); } }
-  @keyframes zoomIn { from { opacity: 0; transform: scale(0.7); } to { opacity: 1; transform: scale(1); } }
 
   /* ব্লুপ্রিন্ট ১ ও ২: টপ হেডার ব্যানার (বড় সাইজ) */
   .bp-top-banner {
@@ -152,42 +146,32 @@
     color: #fff200;
     border: 2px solid #ffd700;
     border-radius: 8px;
-    padding: 3px 24px;
+    padding: 4px 26px;
     font-weight: 700;
-    font-size: clamp(0.95rem, 2vw, 1.65rem);
-    margin-bottom: 4px;
+    font-size: 20px;
+    margin-bottom: 5px;
     box-shadow: 0 4px 12px rgba(0,0,0,0.45);
     animation: pulseBanner 1.4s infinite alternate;
-  }
-  @keyframes pulseBanner {
-    from { transform: scale(0.98); box-shadow: 0 0 6px #ffd700; }
-    to { transform: scale(1.03); box-shadow: 0 0 18px #fff; }
   }
   .bp-event-banner {
     background: #fff;
     color: #b91c1c;
     border: 2.5px double #7f1d00;
     border-radius: 8px;
-    padding: 3px 22px;
+    padding: 4px 24px;
     font-weight: 700;
-    font-size: clamp(0.9rem, 1.9vw, 1.55rem);
-    margin-bottom: 6px;
+    font-size: 19px;
+    margin-bottom: 8px;
     animation: slideInOut 13s ease-in-out forwards;
-  }
-  @keyframes slideInOut {
-    0% { opacity: 0; transform: translateY(-12px); }
-    6% { opacity: 1; transform: translateY(0); }
-    94% { opacity: 1; transform: translateY(0); }
-    100% { opacity: 0; transform: translateY(-12px); }
   }
 
   /* ব্লুপ্রিন্ট ১: ৩টি বড় ও চওড়া রেজাল্ট রো */
   .bp1-list {
     width: 98%;
-    max-width: 940px;
+    max-width: 960px;
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 8px;
   }
   .bp1-row {
     display: flex;
@@ -196,7 +180,7 @@
     background: linear-gradient(90deg, #ffffff 0%, #fff8eb 100%);
     border: 2.5px solid #ffd700;
     border-radius: 10px;
-    padding: 6px 12px;
+    padding: 8px 14px;
     box-shadow: 0 5px 12px rgba(0,0,0,0.5);
     opacity: 0;
     transform: translateX(-40px);
@@ -204,8 +188,8 @@
   }
   .bp1-row.show { opacity: 1; transform: translateX(0); }
   .bp1-pic {
-    width: clamp(42px, 5.5vw, 62px);
-    height: clamp(42px, 5.5vw, 62px);
+    width: 54px;
+    height: 54px;
     border-radius: 8px;
     border: 2px solid #ff8c00;
     object-fit: cover;
@@ -213,7 +197,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: clamp(1.2rem, 2.2vw, 1.8rem);
+    font-size: 26px;
     flex-shrink: 0;
   }
   .bp1-info {
@@ -225,7 +209,7 @@
   .bp1-name {
     font-family: 'Kalpurush', 'Hind Siliguri', sans-serif;
     font-weight: 700;
-    font-size: clamp(1.05rem, 2.2vw, 1.85rem);
+    font-size: 22px;
     color: #111827;
     white-space: nowrap;
     overflow: hidden;
@@ -235,7 +219,7 @@
   .bp1-school {
     font-family: 'Kalpurush', 'Hind Siliguri', sans-serif;
     font-weight: 700;
-    font-size: clamp(0.85rem, 1.7vw, 1.45rem);
+    font-size: 17px;
     color: #b91c1c;
     white-space: nowrap;
     overflow: hidden;
@@ -244,52 +228,49 @@
     margin-top: 2px;
   }
   .bp1-pos {
-    padding: 6px 14px;
+    padding: 8px 16px;
     border-radius: 8px;
     font-weight: 700;
-    font-size: clamp(0.9rem, 1.8vw, 1.5rem);
+    font-size: 20px;
     text-align: center;
-    min-width: clamp(85px, 11vw, 125px);
+    min-width: 110px;
     flex-shrink: 0;
     border: 2px solid #333;
   }
-  .pos-1 { background: linear-gradient(45deg, #ffd700, #ffaa00); color: #3d1c00; }
-  .pos-2 { background: linear-gradient(45deg, #e2e8f0, #94a3b8); color: #0f172a; }
-  .pos-3 { background: linear-gradient(45deg, #d97706, #92400e); color: #fff; }
 
   /* ব্লুপ্রিন্ট ২: ব্রেকিং আপডেট সিঙ্গেল বড় কার্ড */
   .bp2-card {
     width: 96%;
-    max-width: 880px;
+    max-width: 900px;
     background: linear-gradient(145deg, #ffffff 0%, #fff4e0 100%);
     border: 3.5px solid #ffd700;
     border-radius: 16px;
-    padding: 14px 24px;
+    padding: 18px 26px;
     text-align: center;
     box-shadow: 0 12px 30px rgba(0,0,0,0.65);
     animation: zoomIn 0.45s ease-out;
   }
   .bp2-pos {
     display: inline-block;
-    padding: 5px 26px;
+    padding: 6px 28px;
     border-radius: 30px;
     font-weight: 700;
-    font-size: clamp(1.1rem, 2.3vw, 1.9rem);
-    margin-bottom: 8px;
+    font-size: 24px;
+    margin-bottom: 10px;
   }
   .bp2-name {
     font-family: 'Kalpurush', 'Hind Siliguri', sans-serif;
     font-weight: 700;
-    font-size: clamp(1.45rem, 3.4vw, 2.9rem);
+    font-size: 32px;
     color: #111827;
     line-height: 1.25;
   }
   .bp2-school {
     font-family: 'Kalpurush', 'Hind Siliguri', sans-serif;
     font-weight: 700;
-    font-size: clamp(1.05rem, 2.3vw, 1.95rem);
+    font-size: 22px;
     color: #b91c1c;
-    margin-top: 4px;
+    margin-top: 6px;
   }
 
   /* বটম র‍্যাংক মার্কুই ও ফুটার */
