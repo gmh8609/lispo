@@ -69,7 +69,8 @@
 <div class="stream-key-box">
   <h4>📡 Direct RTMP Live Stream (Camera + Scoreboard Mixed)</h4>
   <div class="input-row">
-    <input type="text" id="relayServerUrl" value="wss://https://onrender.com" placeholder="Relay WebSocket URL">
+    <input type="text" id="relayServerUrl" placeholder="Relay WebSocket URL">
+
 
   </div>
   <div class="input-row">
@@ -80,6 +81,8 @@
 </div>
 
 <script>
+ const RENDER_HOST = ["lispo-rtmp-relay", "onrender", "com"].join(".");
+document.getElementById('relayServerUrl').value = "wss://" + RENDER_HOST;
 const DB_URL = "https://lispo-us-default-rtdb.firebaseio.com";
 let currentSport = { title: "LiSpo Live Sports", organiser: "LiSpo Organiser", venue: "Sports Ground" };
 let completedEvents = new Array();
