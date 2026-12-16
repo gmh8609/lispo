@@ -3,16 +3,17 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>LiSpo - Pro Live Broadcast Studio</title>
+<title>LiSpo - Canvas Live Broadcast Studio</title>
+<link href="https://googleapis.com" rel="stylesheet">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { background: #0f172a; color: #fff; font-family: sans-serif; display: flex; flex-direction: column; min-height: 100vh; }
+  body { background: #0f172a; color: #fff; font-family: 'Hind Siliguri', sans-serif; display: flex; flex-direction: column; min-height: 100vh; }
   .studio-header { background: #1e293b; padding: 10px 15px; display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #f59e0b; }
   .studio-header h3 { font-size: 16px; color: #fbbf24; }
   .rec-badge { background: #dc2626; padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: bold; display: none; animation: blink 1s infinite; }
   @keyframes blink { 50% { opacity: 0.3; } }
 
-  /* মেইন ব্রডকাস্ট স্ক্রিন */
+  /* মেইন ক্যানভাস প্রিভিউ (যা সরাসরি FB ও YT-এ যাবে) */
   .broadcast-stage {
     position: relative;
     width: 100%;
@@ -20,67 +21,41 @@
     aspect-ratio: 16 / 9;
     margin: 10px auto;
     background: #000;
-    border: 2px solid #ffd700;
+    border: 2.5px solid #ffd700;
     border-radius: 10px;
     overflow: hidden;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.7);
   }
-  #cameraVideo { width: 100%; height: 100%; object-fit: cover; }
+  #broadcastCanvas { width: 100%; height: 100%; display: block; }
+  #cameraVideo { display: none; } /* ব্যাকগ্রাউন্ড সোর্স হিসেবে থাকবে */
 
-  /* মিনিমাইজ না হয়ে পুরো স্ক্রিনে Slide In / Slide Out হওয়া স্কোরকার্ড */
-  .scoreboard-overlay {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    z-index: 10;
-    transform: translateX(0%); /* শুরুতে স্ক্রিনে থাকবে */
-    transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  .scoreboard-overlay.slide-out {
-    transform: translateX(105%); /* ডানদিকে স্লাইড হয়ে পুরোপুরি বাইরে চলে যাবে */
-  }
-  .scoreboard-overlay iframe { width: 100%; height: 100%; border: none; }
-
-  /* কন্ট্রোল বাটনসমূহ */
   .controls-panel { max-width: 960px; width: 100%; margin: 0 auto; padding: 8px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
-  .btn { padding: 10px 14px; border: none; border-radius: 6px; font-weight: bold; font-size: 13px; cursor: pointer; color: #fff; }
+  .btn { padding: 9px 14px; border: none; border-radius: 6px; font-weight: bold; font-size: 13px; cursor: pointer; color: #fff; font-family: 'Hind Siliguri', sans-serif; }
   .btn-cam { background: #2563eb; }
   .btn-flip { background: #475569; }
   .btn-slide { background: #d97706; }
   .btn-rec { background: #dc2626; }
   .btn-stop { background: #16a34a; display: none; }
 
-  /* Stream Key সেটআপ বক্স (Facebook + YouTube) */
-  .stream-key-box {
-    max-width: 960px;
-    width: 96%;
-    margin: 10px auto;
-    background: #1e293b;
-    padding: 14px;
-    border-radius: 8px;
-    border: 1px solid #334155;
-  }
+  .stream-key-box { max-width: 960px; width: 96%; margin: 8px auto 20px; background: #1e293b; padding: 14px; border-radius: 8px; border: 1px solid #334155; }
   .stream-key-box h4 { color: #38bdf8; margin-bottom: 10px; font-size: 14px; }
   .input-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
   .input-row input { flex: 1; min-width: 220px; padding: 9px; border-radius: 5px; border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 13px; }
   .btn-stream { background: #1877f2; width: 100%; padding: 10px; font-size: 14px; }
+  .btn-stream.live-active { background: #dc2626; }
 </style>
 </head>
 <body>
 
 <div class="studio-header">
-  <h3>🎥 LiSpo Pro Broadcast Studio</h3>
-  <span id="recBadge" class="rec-badge">● REC 00:00</span>
+  <h3>🎥 LiSpo Canvas Broadcast Studio</h3>
+  <span id="recBadge" class="rec-badge">● LIVE / REC 00:00</span>
   <a href="admin.html" style="color:#fff; text-decoration:none; font-size:13px;">⬅️ Admin</a>
 </div>
 
 <div class="broadcast-stage">
   <video id="cameraVideo" autoplay playsinline muted></video>
-  
-  <!-- স্কোরকার্ড ওভারলে (Slide In / Slide Out) -->
-  <div class="scoreboard-overlay" id="scoreOverlay">
-    <iframe src="livepage.html" title="LiSpo Live Scoreboard"></iframe>
-  </div>
+  <canvas id="broadcastCanvas" width="1280" height="720"></canvas>
 </div>
 
 <div class="controls-panel">
@@ -91,31 +66,224 @@
   <button class="btn btn-stop" id="stopRecBtn" onclick="stopRecording()">⏹️ Stop & Save</button>
 </div>
 
-<!-- API / Stream Key প্যানেল -->
 <div class="stream-key-box">
-  <h4>📡 Direct RTMP Stream Setup (Facebook & YouTube Live)</h4>
+  <h4>📡 Direct RTMP Live Stream (Camera + Scoreboard Mixed)</h4>
   <div class="input-row">
-    <input type="text" id="relayServerUrl" placeholder="Relay WebSocket Server URL (e.g. wss://https://onrender.com)">
+    <input type="text" id="relayServerUrl" value="wss://https://onrender.com" placeholder="Relay WebSocket URL">
   </div>
   <div class="input-row">
     <input type="password" id="fbStreamKey" placeholder="📘 Facebook Live Stream Key">
     <input type="password" id="ytStreamKey" placeholder="▶️ YouTube Live Stream Key">
   </div>
-  <button class="btn btn-stream" id="goLiveBtn" onclick="startDirectStream()">🚀 Start Direct Live Stream (FB + YT)</button>
-  <p style="font-size:11.5px; color:#94a3b8; margin-top:8px;">
-    * নোট: GitHub Pages থেকে সরাসরি RTMP যায় না, তাই নিচের সার্ভার কোডটি Render.com-এ ফ্রি হোস্ট করে তার URL ওপরের ঘরে দিলে OBS ছাড়াই সরাসরি Facebook ও YouTube-এ লাইভ চলবে।
-  </p>
+  <button class="btn btn-stream" id="goLiveBtn" onclick="toggleDirectStream()">🚀 Start Direct Live Stream (FB + YT)</button>
 </div>
 
 <script>
+const DB_URL = "https://firebaseio.com";
+let currentSport = { title: "LiSpo Live Sports", organiser: "LiSpo Organiser", venue: "Sports Ground" };
+let completedEvents = new Array();
+let teamRankList = new Array();
+
+let scoreSlideX = 0; // 0 = স্ক্রিনে আছে, 1280 = বাইরে স্লাইড আউট
+let targetSlideX = 0;
+let isScoreVisible = true;
+let slideCycleIndex = 0;
+
+// আজকের লাইভ স্পোর্টস ও রেজাল্ট ডাটা ফেচ করা
+async function fetchLiveStudioData() {
+  try {
+    const reqRes = await fetch(`${DB_URL}/sports_requests.json`);
+    const sData = await reqRes.json();
+    if (!sData) return;
+
+    const today = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().split('T')[0];
+    const approved = Object.entries(sData)
+      .filter(p => p[1] && p[1].status === 'Approved')
+      .map(p => ({ id: p[1].sportsId || p[0], ...p[1] }));
+
+    const todaySports = approved.filter(s => s.date === today);
+    const activeSport = todaySports.length > 0 ? todaySports[0] : approved[approved.length - 1];
+    if (!activeSport) return;
+
+    currentSport = activeSport;
+
+    const entRes = await fetch(`${DB_URL}/entries/${activeSport.id}.json`);
+    const entries = await entRes.json();
+    if (!entries) return;
+
+    // ইভেন্ট অনুযায়ী 1st, 2nd, 3rd গ্রুপ করা
+    const grouped = {};
+    const stats = {};
+    Object.values(entries).forEach(item => {
+      const r = String(item.rank || "").trim();
+      const team = (item.school || "").trim();
+      if (team && !stats[team]) stats[team] = { name: team, m1: 0, m2: 0, m3: 0 };
+
+      if (r === "1" || r === "2" || r === "3") {
+        const key = `${item.section}__${item.eventName}`;
+        if (!grouped[key]) grouped[key] = { section: item.section, eventName: item.eventName };
+        if (r === "1") { grouped[key].first = item; if (team) stats[team].m1++; }
+        if (r === "2") { grouped[key].second = item; if (team) stats[team].m2++; }
+        if (r === "3") { grouped[key].third = item; if (team) stats[team].m3++; }
+      }
+    });
+
+    completedEvents = Object.values(grouped).filter(ev => ev.first || ev.second || ev.third);
+    teamRankList = Object.values(stats)
+      .filter(t => t.m1 + t.m2 + t.m3 > 0)
+      .sort((a, b) => (b.m1 - a.m1) || (b.m2 - a.m2) || (b.m3 - a.m3));
+  } catch (e) { console.error(e); }
+}
+
+fetchLiveStudioData();
+setInterval(fetchLiveStudioData, 5000);
+setInterval(() => { slideCycleIndex++; }, 6000); // প্রতি ৬ সেকেন্ডে স্লাইড বদলাবে
+const canvas = document.getElementById('broadcastCanvas');
+const ctx = canvas.getContext('2d');
+const video = document.getElementById('cameraVideo');
+let marqueeX = 1280;
+
+// প্রতি ফ্রেমে ক্যামেরা + লাইভ স্কোরকার্ড একসাথে ক্যানভাসে আঁকা (30 FPS)
+function renderBroadcastFrame() {
+  // ১. ব্যাকগ্রাউন্ড বা লাইভ ক্যামেরা আঁকা
+  if (video.readyState >= 2) {
+    ctx.drawImage(video, 0, 0, 1280, 720);
+  } else {
+    const grad = ctx.createRadialGradient(640, 360, 50, 640, 360, 750);
+    grad.addColorStop(0, '#ff8c00');
+    grad.addColorStop(0.6, '#d9480f');
+    grad.addColorStop(1, '#5c0000');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 1280, 720);
+  }
+
+  // ২. টপ হেডার (স্থায়ী মনোলিপি ও LIVE ব্যাজ)
+  ctx.fillStyle = 'rgba(74, 0, 0, 0.9)';
+  ctx.fillRect(0, 0, 1280, 56);
+  ctx.strokeStyle = '#ffd700';
+  ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(0, 56); ctx.lineTo(1280, 56); ctx.stroke();
+
+  ctx.fillStyle = '#fff200';
+  ctx.font = 'bold 30px "Galada", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('শরীরমাদ্যং খলু ধর্মসাধনম্', 640, 39);
+
+  // লাল LIVE ব্যাজ
+  ctx.fillStyle = '#dc2626';
+  ctx.beginPath(); ctx.roundRect(1145, 12, 110, 32, 16); ctx.fill();
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 18px sans-serif';
+  ctx.fillText('● LIVE', 1200, 34);
+
+  // ৩. Slide IN / Slide OUT অ্যানিমেশন ক্যালকুলেশন
+  scoreSlideX += (targetSlideX - scoreSlideX) * 0.14;
+
+  if (scoreSlideX < 1270) {
+    ctx.save();
+    ctx.translate(scoreSlideX, 0);
+
+    // ক্যামেরা চালু থাকলে অর্ধ-স্বচ্ছ গেরুয়া কার্ড, নইলে পূর্ণ কার্ড
+    ctx.fillStyle = (video.readyState >= 2) ? 'rgba(127, 29, 0, 0.86)' : 'rgba(90, 15, 0, 0.75)';
+    ctx.beginPath(); ctx.roundRect(110, 95, 1060, 520, 20); ctx.fill();
+    ctx.strokeStyle = '#ffd700'; ctx.lineWidth = 4; ctx.stroke();
+
+    if (completedEvents.length === 0 || slideCycleIndex % (completedEvents.length + 1) === 0) {
+      // স্পোর্টস ব্যানার স্লাইড
+      ctx.fillStyle = '#ffd700';
+      ctx.font = 'bold 24px "Hind Siliguri", sans-serif';
+      ctx.fillText('🏆 LIVE TOURNAMENT 🏆', 640, 165);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 52px "Galada", sans-serif';
+      ctx.fillText(currentSport.title || '', 640, 265);
+
+      ctx.fillStyle = '#fde68a';
+      ctx.font = 'bold 34px "Hind Siliguri", sans-serif';
+      ctx.fillText('আয়োজক: ' + (currentSport.organiser || ''), 640, 365);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 30px "Hind Siliguri", sans-serif';
+      ctx.fillText('স্থান: ' + (currentSport.venue || ''), 640, 445);
+    } else {
+      // ইভেন্ট রেজাল্ট কার্ড (1st, 2nd, 3rd)
+      const ev = completedEvents[(slideCycleIndex - 1) % completedEvents.length];
+      ctx.fillStyle = '#ffd700';
+      ctx.fillRect(110, 95, 1060, 58);
+      ctx.fillStyle = '#4a0000';
+      ctx.font = 'bold 28px "Hind Siliguri", sans-serif';
+      ctx.fillText(`${ev.section} — ${ev.eventName}`, 640, 134);
+
+      const rows = new Array(
+        { label: '🥇 1st', data: ev.first, bg: '#ffd700', txt: '#3d1c00', y: 185 },
+        { label: '🥈 2nd', data: ev.second, bg: '#e2e8f0', txt: '#0f172a', y: 325 },
+        { label: '🥉 3rd', data: ev.third, bg: '#d97706', txt: '#ffffff', y: 465 }
+      );
+
+      rows.forEach(r => {
+        if (!r.data) return;
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.95)';
+        ctx.beginPath(); ctx.roundRect(145, r.y, 990, 115, 14); ctx.fill();
+
+        // পজিশন ব্যাজ
+        ctx.fillStyle = r.bg;
+        ctx.beginPath(); ctx.roundRect(965, r.y + 20, 145, 75, 12); ctx.fill();
+        ctx.fillStyle = r.txt;
+        ctx.font = 'bold 28px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(r.label, 1037, r.y + 67);
+
+        // নাম ও স্কুল
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#111827';
+        ctx.font = 'bold 32px "Hind Siliguri", sans-serif';
+        ctx.fillText(r.data.name || '', 175, r.y + 50);
+
+        ctx.fillStyle = '#b91c1c';
+        ctx.font = 'bold 24px "Hind Siliguri", sans-serif';
+        ctx.fillText(r.data.school || '', 175, r.y + 92);
+        ctx.textAlign = 'center';
+      });
+    }
+    ctx.restore();
+  }
+
+  // ৪. বটম টিম র‍্যাংকিং মার্কুই (Marquee)
+  ctx.fillStyle = 'rgba(26, 3, 0, 0.94)';
+  ctx.fillRect(0, 668, 1280, 52);
+  ctx.strokeStyle = '#ffd700'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(0, 668); ctx.lineTo(1280, 668); ctx.stroke();
+
+  if (teamRankList.length > 0) {
+    const tickerText = teamRankList.map((t, i) => `#${i + 1} ${t.name} (🥇${t.m1} 🥈${t.m2} 🥉${t.m3})`).join('   ★   ');
+    ctx.fillStyle = '#fff8dc';
+    ctx.font = 'bold 24px "Hind Siliguri", sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText(tickerText, marqueeX, 702);
+    const textW = ctx.measureText(tickerText).width;
+    marqueeX -= 2.2;
+    if (marqueeX < -textW) marqueeX = 1280;
+  }
+
+  // বামদিকে স্থায়ী র‍্যাংক লেবেল
+  ctx.fillStyle = '#84cc16';
+  ctx.fillRect(0, 668, 210, 52);
+  ctx.fillStyle = '#1a2e05';
+  ctx.font = 'bold 22px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('🏆 TEAM RANK', 105, 702);
+
+  requestAnimationFrame(renderBroadcastFrame);
+}
+requestAnimationFrame(renderBroadcastFrame);
+
+// === ক্যামেরা, স্লাইড, রেকর্ডিং ও সরাসরি RTMP স্ট্রিমিং ===
 let mediaStream = null;
 let mediaRecorder = null;
 let recordedChunks = new Array();
 let facingMode = "environment";
-let isScoreVisible = true;
-let recSeconds = 0;
-let recTimer = null;
 let ws = null;
+let liveRecorder = null;
 
 async function startCamera() {
   try {
@@ -124,7 +292,7 @@ async function startCamera() {
       video: { facingMode: facingMode, width: { ideal: 1280 }, height: { ideal: 720 } },
       audio: true
     });
-    document.getElementById('cameraVideo').srcObject = mediaStream;
+    video.srcObject = mediaStream;
   } catch (err) {
     alert("⚠️ ক্যামেরা চালু করা যায়নি: " + err.message);
   }
@@ -135,79 +303,88 @@ function switchCamera() {
   startCamera();
 }
 
-// মিনিমাইজ না হয়ে পুরো স্ক্রিনে Slide IN / Slide OUT
 function toggleScoreSlide() {
-  const overlay = document.getElementById('scoreOverlay');
-  const btn = document.getElementById('slideBtn');
   isScoreVisible = !isScoreVisible;
-
-  if (isScoreVisible) {
-    overlay.classList.remove('slide-out');
-    btn.innerHTML = "➡️ Scoreboard Slide OUT";
-  } else {
-    overlay.classList.add('slide-out');
-    btn.innerHTML = "⬅️ Scoreboard Slide IN";
-  }
+  targetSlideX = isScoreVisible ? 0 : 1280;
+  document.getElementById('slideBtn').innerHTML = isScoreVisible ? "➡️ Scoreboard Slide OUT" : "⬅️ Scoreboard Slide IN";
 }
 
-// লোকাল ভিডিও রেকর্ডিং
+// ক্যানভাস ভিডিও + ক্যামেরার অডিও একসাথে মিক্স করে স্ট্রিম তৈরি
+function getMixedCanvasStream() {
+  const canvasStream = canvas.captureStream(30); // 30 FPS মিশ্রিত ভিডিও
+  if (mediaStream) {
+    mediaStream.getAudioTracks().forEach(track => canvasStream.addTrack(track));
+  }
+  return canvasStream;
+}
+
 function startRecording() {
-  if (!mediaStream) return alert("⚠️ আগে Camera ON করুন!");
   recordedChunks = new Array();
-  mediaRecorder = new MediaRecorder(mediaStream);
+  const mixedStream = getMixedCanvasStream();
+  mediaRecorder = new MediaRecorder(mixedStream);
   mediaRecorder.ondataavailable = e => { if (e.data.size > 0) recordedChunks.push(e.data); };
   mediaRecorder.onstop = () => {
-    const blob = new Blob(recordedChunks, { type: 'video/webm' });
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = "LiSpo_Match_" + Date.now() + ".webm";
+    a.href = URL.createObjectURL(new Blob(recordedChunks, { type: 'video/webm' }));
+    a.download = "LiSpo_Broadcast_" + Date.now() + ".webm";
     a.click();
   };
   mediaRecorder.start();
   document.getElementById('startRecBtn').style.display = 'none';
   document.getElementById('stopRecBtn').style.display = 'inline-block';
   document.getElementById('recBadge').style.display = 'inline-block';
-  recSeconds = 0;
-  recTimer = setInterval(() => {
-    recSeconds++;
-    const m = String(Math.floor(recSeconds / 60)).padStart(2, '0');
-    const s = String(recSeconds % 60).padStart(2, '0');
-    document.getElementById('recBadge').innerText = `● REC ${m}:${s}`;
-  }, 1000);
+  document.getElementById('recBadge').innerText = '● RECORDING';
 }
 
 function stopRecording() {
   if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop();
-  clearInterval(recTimer);
   document.getElementById('recBadge').style.display = 'none';
   document.getElementById('stopRecBtn').style.display = 'none';
   document.getElementById('startRecBtn').style.display = 'inline-block';
 }
 
-// API / Stream Key দিয়ে রিলে সার্ভারে লাইভ পাঠানো
-function startDirectStream() {
+function toggleDirectStream() {
+  const btn = document.getElementById('goLiveBtn');
+  if (ws && ws.readyState === WebSocket.OPEN) {
+    if (liveRecorder && liveRecorder.state !== 'inactive') liveRecorder.stop();
+    ws.close();
+    btn.innerHTML = "🚀 Start Direct Live Stream (FB + YT)";
+    btn.classList.remove('live-active');
+    document.getElementById('recBadge').style.display = 'none';
+    return;
+  }
+
   const serverUrl = document.getElementById('relayServerUrl').value.trim();
   const fbKey = document.getElementById('fbStreamKey').value.trim();
   const ytKey = document.getElementById('ytStreamKey').value.trim();
 
-  if (!mediaStream) return alert("⚠️ আগে Camera ON করুন!");
   if (!serverUrl || (!fbKey && !ytKey)) {
-    return alert("⚠️ Relay Server URL এবং অন্তত একটি Stream Key (Facebook বা YouTube) দিন!");
+    return alert("⚠️ Relay Server URL এবং Facebook বা YouTube Stream Key দিন!");
   }
 
   const fullWsUrl = `${serverUrl}?fb=${encodeURIComponent(fbKey)}&yt=${encodeURIComponent(ytKey)}`;
   ws = new WebSocket(fullWsUrl);
 
   ws.onopen = () => {
-    alert("✅ সার্ভারের সাথে যুক্ত হয়েছে! Facebook/YouTube-এ লাইভ শুরু হচ্ছে...");
-    const streamRecorder = new MediaRecorder(mediaStream, { mimeType: 'video/webm;codecs=vp8,opus' });
-    streamRecorder.ondataavailable = e => {
+    const mixedStream = getMixedCanvasStream();
+    liveRecorder = new MediaRecorder(mixedStream, { mimeType: 'video/webm;codecs=vp8,opus' });
+    liveRecorder.ondataavailable = e => {
       if (e.data.size > 0 && ws.readyState === WebSocket.OPEN) ws.send(e.data);
     };
-    streamRecorder.start(1000);
+    liveRecorder.start(1000);
+    btn.innerHTML = "⏹️ Stop Direct Live Stream";
+    btn.classList.add('live-active');
+    document.getElementById('recBadge').style.display = 'inline-block';
+    document.getElementById('recBadge').innerText = '● ON AIR (LIVE)';
+    alert("✅ সরাসরি Facebook / YouTube Live শুরু হয়েছে!");
   };
 
-  ws.onerror = () => alert("❌ Relay Server-এ সংযোগ করা যায়নি! সার্ভার URL চেক করুন।");
+  ws.onerror = () => alert("❌ Render রিলে সার্ভারে সংযোগ ব্যর্থ! আগে ব্রাউজারে https://onrender.com ওপেন করে সার্ভার জাগিয়ে নিন।");
+  ws.onclose = () => {
+    btn.innerHTML = "🚀 Start Direct Live Stream (FB + YT)";
+    btn.classList.remove('live-active');
+    document.getElementById('recBadge').style.display = 'none';
+  };
 }
 </script>
 </body>
