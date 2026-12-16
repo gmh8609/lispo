@@ -696,13 +696,30 @@ async function startBroadcastLoop(runId) {
       if (liveUpdateQueue.length > 0 || runId !== activeRunId) continue;
     }
 
-    // ৫. পুরনো স্পোর্টসের রেজাল্ট দেখানো (ব্লুপ্রিন্ট ১ অনুযায়ী)
-    if (pastEventsPool.length > 0) {
+        // ৩. চলমান আজকের লাইভ স্পোর্টসের রেজাল্ট দেখানো (এটিকে সর্বোচ্চ গুরুত্ব দেওয়া হবে)
+    if (completedEvents.length > 0) {
+      if (liveEvIdx >= completedEvents.length) liveEvIdx = 0;
+      await showBlueprint1Result(completedEvents[liveEvIdx], runId, "Live Results & Update");
+      liveEvIdx++;
+      if (liveUpdateQueue.length > 0 || runId !== activeRunId) continue;
+    }
+
+    // ৪. Upcoming Sports দেখানো (যদি থাকে)
+    if (upcomingSports.length > 0) {
+      if (upIdx >= upcomingSports.length) upIdx = 0;
+      await showSportBanner(upcomingSports[upIdx], runId, "📅 UPCOMING SPORTS");
+      upIdx++;
+      if (liveUpdateQueue.length > 0 || runId !== activeRunId) continue;
+    }
+
+    // ৫. পুরনো স্পোর্টসের রেজাল্ট শুধুমাত্র তখনই দেখাবে যখন আজকের লাইভ স্পোর্টসের কোনো রেজাল্ট এখনো তৈরি হয়নি
+    if (completedEvents.length === 0 && pastEventsPool.length > 0) {
       if (pastEvIdx >= pastEventsPool.length) pastEvIdx = 0;
       const pEv = pastEventsPool[pastEvIdx];
       await showBlueprint1Result(pEv, runId, `🏆 ${pEv.sportTitle} (Results)`);
       pastEvIdx++;
     }
+
   }
 }
 let lastMarqueeSignature = "";
