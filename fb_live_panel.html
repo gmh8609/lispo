@@ -1,41 +1,18 @@
-
 <!DOCTYPE html>
 <html lang="bn">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>LiSpo - Live Broadcast & Video Studio</title>
+<title>LiSpo - Pro Live Broadcast Studio</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    background: #0f172a;
-    color: #fff;
-    font-family: sans-serif;
-    display: flex;
-    flex-direction: column;
-    min-height: 100vh;
-  }
-  .studio-header {
-    background: #1e293b;
-    padding: 10px 15px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    border-bottom: 2px solid #f59e0b;
-  }
+  body { background: #0f172a; color: #fff; font-family: sans-serif; display: flex; flex-direction: column; min-height: 100vh; }
+  .studio-header { background: #1e293b; padding: 10px 15px; display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #f59e0b; }
   .studio-header h3 { font-size: 16px; color: #fbbf24; }
-  .rec-badge {
-    background: #dc2626;
-    padding: 3px 10px;
-    border-radius: 20px;
-    font-size: 12px;
-    font-weight: bold;
-    display: none;
-    animation: blink 1s infinite;
-  }
+  .rec-badge { background: #dc2626; padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: bold; display: none; animation: blink 1s infinite; }
   @keyframes blink { 50% { opacity: 0.3; } }
 
-  /* মেইন ব্রডকাস্ট স্ক্রিন (16:9 YouTube/Facebook Live Ratio) */
+  /* মেইন ব্রডকাস্ট স্ক্রিন */
   .broadcast-stage {
     position: relative;
     width: 100%;
@@ -47,134 +24,109 @@
     border-radius: 10px;
     overflow: hidden;
   }
-  #cameraVideo {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-  /* ক্যামেরার ওপর লাইভ স্কোরকার্ড ওভারলে */
+  #cameraVideo { width: 100%; height: 100%; object-fit: cover; }
+
+  /* মিনিমাইজ না হয়ে পুরো স্ক্রিনে Slide In / Slide Out হওয়া স্কোরকার্ড */
   .scoreboard-overlay {
     position: absolute;
-    bottom: 8px;
-    right: 8px;
-    width: 46%;
-    aspect-ratio: 16 / 9;
-    border: 2px solid #ffd700;
-    border-radius: 8px;
-    overflow: hidden;
-    box-shadow: 0 5px 15px rgba(0,0,0,0.8);
-    transition: all 0.3s ease;
+    inset: 0;
+    width: 100%;
+    height: 100%;
     z-index: 10;
+    transform: translateX(0%); /* শুরুতে স্ক্রিনে থাকবে */
+    transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
   }
-  .scoreboard-overlay.fullscreen-score {
-    width: 100%;
-    height: 100%;
-    bottom: 0;
-    right: 0;
-    border: none;
-    border-radius: 0;
+  .scoreboard-overlay.slide-out {
+    transform: translateX(105%); /* ডানদিকে স্লাইড হয়ে পুরোপুরি বাইরে চলে যাবে */
   }
-  .scoreboard-overlay iframe {
-    width: 100%;
-    height: 100%;
-    border: none;
-  }
+  .scoreboard-overlay iframe { width: 100%; height: 100%; border: none; }
 
-  /* কন্ট্রোল প্যানেল বাটনসমূহ */
-  .controls-panel {
-    max-width: 960px;
-    width: 100%;
-    margin: 0 auto;
-    padding: 10px;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    justify-content: center;
-  }
-  .btn {
-    padding: 10px 14px;
-    border: none;
-    border-radius: 6px;
-    font-weight: bold;
-    font-size: 13px;
-    cursor: pointer;
-    color: #fff;
-    display: flex;
-    align-items: center;
-    gap: 5px;
-  }
+  /* কন্ট্রোল বাটনসমূহ */
+  .controls-panel { max-width: 960px; width: 100%; margin: 0 auto; padding: 8px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+  .btn { padding: 10px 14px; border: none; border-radius: 6px; font-weight: bold; font-size: 13px; cursor: pointer; color: #fff; }
   .btn-cam { background: #2563eb; }
   .btn-flip { background: #475569; }
-  .btn-layout { background: #d97706; }
+  .btn-slide { background: #d97706; }
   .btn-rec { background: #dc2626; }
   .btn-stop { background: #16a34a; display: none; }
-  .btn-fb { background: #1877f2; }
 
-  .fb-guide-box {
+  /* Stream Key সেটআপ বক্স (Facebook + YouTube) */
+  .stream-key-box {
     max-width: 960px;
-    margin: 8px auto;
+    width: 96%;
+    margin: 10px auto;
     background: #1e293b;
-    padding: 12px;
+    padding: 14px;
     border-radius: 8px;
-    font-size: 13px;
-    line-height: 1.5;
-    color: #cbd5e1;
-    border-left: 4px solid #1877f2;
+    border: 1px solid #334155;
   }
+  .stream-key-box h4 { color: #38bdf8; margin-bottom: 10px; font-size: 14px; }
+  .input-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+  .input-row input { flex: 1; min-width: 220px; padding: 9px; border-radius: 5px; border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 13px; }
+  .btn-stream { background: #1877f2; width: 100%; padding: 10px; font-size: 14px; }
 </style>
 </head>
 <body>
 
 <div class="studio-header">
-  <h3>🎥 LiSpo Live Broadcast Studio</h3>
+  <h3>🎥 LiSpo Pro Broadcast Studio</h3>
   <span id="recBadge" class="rec-badge">● REC 00:00</span>
-  <a href="index.html" style="color:#fff; text-decoration:none; font-size:13px;">🏠 Home</a>
+  <a href="admin.html" style="color:#fff; text-decoration:none; font-size:13px;">⬅️ Admin</a>
 </div>
 
-<div class="broadcast-stage" id="broadcastStage">
+<div class="broadcast-stage">
   <video id="cameraVideo" autoplay playsinline muted></video>
   
-  <!-- লাইভ রেজাল্ট ওভারলে -->
+  <!-- স্কোরকার্ড ওভারলে (Slide In / Slide Out) -->
   <div class="scoreboard-overlay" id="scoreOverlay">
-    <iframe src="livepage.html" title="LiSpo Scoreboard"></iframe>
+    <iframe src="livepage.html" title="LiSpo Live Scoreboard"></iframe>
   </div>
 </div>
 
 <div class="controls-panel">
   <button class="btn btn-cam" onclick="startCamera()">📷 Camera ON</button>
   <button class="btn btn-flip" onclick="switchCamera()">🔄 Flip Camera</button>
-  <button class="btn btn-layout" onclick="toggleScoreSize()">📺 Full / Mini Scoreboard</button>
-  <button class="btn btn-rec" id="startRecBtn" onclick="startRecording()">⏺️ Start Video Record</button>
-  <button class="btn btn-stop" id="stopRecBtn" onclick="stopRecording()">⏹️ Stop & Save Video</button>
-  <button class="btn btn-fb" onclick="openFbLive()">📘 Open Facebook Live</button>
+  <button class="btn btn-slide" id="slideBtn" onclick="toggleScoreSlide()">➡️ Scoreboard Slide OUT</button>
+  <button class="btn btn-rec" id="startRecBtn" onclick="startRecording()">⏺️ Record Video</button>
+  <button class="btn btn-stop" id="stopRecBtn" onclick="stopRecording()">⏹️ Stop & Save</button>
 </div>
 
-<div class="fb-guide-box">
-  <strong>📌 কোনো থার্ড-পার্টি অ্যাপ ছাড়াই Facebook Live করার নিয়ম:</strong><br>
-  ১. উপরের <strong>📷 Camera ON</strong> বাটনে ক্লিক করে মাঠের ক্যামেরা চালু করুন (ফোনটি আড়াআড়ি/Landscape রাখুন)।<br>
-  ২. এরপর আপনার ফোনের অফিশিয়াল <strong>Facebook App</strong> খুলে <strong>Live Video ➔ Go Live</strong>-এ গিয়ে নিচের মেনু থেকে <strong>Share Screen</strong> চালু করুন এবং এই ব্রাউজার পেজটি দেখান। ক্যামেরার খেলার দৃশ্যের সাথে কোণায় লাইভ রেজাল্টও ফেসবুকে দেখা যাবে!
+<!-- API / Stream Key প্যানেল -->
+<div class="stream-key-box">
+  <h4>📡 Direct RTMP Stream Setup (Facebook & YouTube Live)</h4>
+  <div class="input-row">
+    <input type="text" id="relayServerUrl" placeholder="Relay WebSocket Server URL (e.g. wss://https://onrender.com)">
+  </div>
+  <div class="input-row">
+    <input type="password" id="fbStreamKey" placeholder="📘 Facebook Live Stream Key">
+    <input type="password" id="ytStreamKey" placeholder="▶️ YouTube Live Stream Key">
+  </div>
+  <button class="btn btn-stream" id="goLiveBtn" onclick="startDirectStream()">🚀 Start Direct Live Stream (FB + YT)</button>
+  <p style="font-size:11.5px; color:#94a3b8; margin-top:8px;">
+    * নোট: GitHub Pages থেকে সরাসরি RTMP যায় না, তাই নিচের সার্ভার কোডটি Render.com-এ ফ্রি হোস্ট করে তার URL ওপরের ঘরে দিলে OBS ছাড়াই সরাসরি Facebook ও YouTube-এ লাইভ চলবে।
+  </p>
 </div>
 
 <script>
 let mediaStream = null;
 let mediaRecorder = null;
 let recordedChunks = new Array();
-let facingMode = "environment"; // ডিফল্ট ব্যাক ক্যামেরা
+let facingMode = "environment";
+let isScoreVisible = true;
 let recSeconds = 0;
 let recTimer = null;
+let ws = null;
 
 async function startCamera() {
   try {
-    if (mediaStream) {
-      mediaStream.getTracks().forEach(track => track.stop());
-    }
+    if (mediaStream) mediaStream.getTracks().forEach(t => t.stop());
     mediaStream = await navigator.mediaDevices.getUserMedia({
       video: { facingMode: facingMode, width: { ideal: 1280 }, height: { ideal: 720 } },
       audio: true
     });
     document.getElementById('cameraVideo').srcObject = mediaStream;
   } catch (err) {
-    alert("⚠️ ক্যামেরা বা মাইক্রোফোন পারমিশন চালু করা যায়নি: " + err.message);
+    alert("⚠️ ক্যামেরা চালু করা যায়নি: " + err.message);
   }
 }
 
@@ -183,60 +135,79 @@ function switchCamera() {
   startCamera();
 }
 
-function toggleScoreSize() {
+// মিনিমাইজ না হয়ে পুরো স্ক্রিনে Slide IN / Slide OUT
+function toggleScoreSlide() {
   const overlay = document.getElementById('scoreOverlay');
-  overlay.classList.toggle('fullscreen-score');
+  const btn = document.getElementById('slideBtn');
+  isScoreVisible = !isScoreVisible;
+
+  if (isScoreVisible) {
+    overlay.classList.remove('slide-out');
+    btn.innerHTML = "➡️ Scoreboard Slide OUT";
+  } else {
+    overlay.classList.add('slide-out');
+    btn.innerHTML = "⬅️ Scoreboard Slide IN";
+  }
 }
 
-// ব্রাউজার থেকেই সরাসরি ভিডিও রেকর্ড ও ফোনে ডাউনলোড
+// লোকাল ভিডিও রেকর্ডিং
 function startRecording() {
-  if (!mediaStream) {
-    return alert("⚠️ আগে 'Camera ON' বাটনে ক্লিক করে ক্যামেরা চালু করুন!");
-  }
+  if (!mediaStream) return alert("⚠️ আগে Camera ON করুন!");
   recordedChunks = new Array();
   mediaRecorder = new MediaRecorder(mediaStream);
-
-  mediaRecorder.ondataavailable = function(e) {
-    if (e.data.size > 0) recordedChunks.push(e.data);
-  };
-
-  mediaRecorder.onstop = function() {
+  mediaRecorder.ondataavailable = e => { if (e.data.size > 0) recordedChunks.push(e.data); };
+  mediaRecorder.onstop = () => {
     const blob = new Blob(recordedChunks, { type: 'video/webm' });
-    const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
-    a.href = url;
-    a.download = "LiSpo_Live_" + Date.now() + ".webm";
+    a.href = URL.createObjectURL(blob);
+    a.download = "LiSpo_Match_" + Date.now() + ".webm";
     a.click();
-    alert("✅ ভিডিওটি আপনার ফোনের Downloads ফোল্ডারে সেভ হয়েছে!");
   };
-
   mediaRecorder.start();
   document.getElementById('startRecBtn').style.display = 'none';
-  document.getElementById('stopRecBtn').style.display = 'flex';
-  const badge = document.getElementById('recBadge');
-  badge.style.display = 'inline-block';
-
+  document.getElementById('stopRecBtn').style.display = 'inline-block';
+  document.getElementById('recBadge').style.display = 'inline-block';
   recSeconds = 0;
   recTimer = setInterval(() => {
     recSeconds++;
-    const mins = String(Math.floor(recSeconds / 60)).padStart(2, '0');
-    const secs = String(recSeconds % 60).padStart(2, '0');
-    badge.innerText = `● REC ${mins}:${secs}`;
+    const m = String(Math.floor(recSeconds / 60)).padStart(2, '0');
+    const s = String(recSeconds % 60).padStart(2, '0');
+    document.getElementById('recBadge').innerText = `● REC ${m}:${s}`;
   }, 1000);
 }
 
 function stopRecording() {
-  if (mediaRecorder && mediaRecorder.state !== 'inactive') {
-    mediaRecorder.stop();
-  }
+  if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop();
   clearInterval(recTimer);
   document.getElementById('recBadge').style.display = 'none';
   document.getElementById('stopRecBtn').style.display = 'none';
-  document.getElementById('startRecBtn').style.display = 'flex';
+  document.getElementById('startRecBtn').style.display = 'inline-block';
 }
 
-function openFbLive() {
-  window.open("https://facebook.com", "_blank");
+// API / Stream Key দিয়ে রিলে সার্ভারে লাইভ পাঠানো
+function startDirectStream() {
+  const serverUrl = document.getElementById('relayServerUrl').value.trim();
+  const fbKey = document.getElementById('fbStreamKey').value.trim();
+  const ytKey = document.getElementById('ytStreamKey').value.trim();
+
+  if (!mediaStream) return alert("⚠️ আগে Camera ON করুন!");
+  if (!serverUrl || (!fbKey && !ytKey)) {
+    return alert("⚠️ Relay Server URL এবং অন্তত একটি Stream Key (Facebook বা YouTube) দিন!");
+  }
+
+  const fullWsUrl = `${serverUrl}?fb=${encodeURIComponent(fbKey)}&yt=${encodeURIComponent(ytKey)}`;
+  ws = new WebSocket(fullWsUrl);
+
+  ws.onopen = () => {
+    alert("✅ সার্ভারের সাথে যুক্ত হয়েছে! Facebook/YouTube-এ লাইভ শুরু হচ্ছে...");
+    const streamRecorder = new MediaRecorder(mediaStream, { mimeType: 'video/webm;codecs=vp8,opus' });
+    streamRecorder.ondataavailable = e => {
+      if (e.data.size > 0 && ws.readyState === WebSocket.OPEN) ws.send(e.data);
+    };
+    streamRecorder.start(1000);
+  };
+
+  ws.onerror = () => alert("❌ Relay Server-এ সংযোগ করা যায়নি! সার্ভার URL চেক করুন।");
 }
 </script>
 </body>
