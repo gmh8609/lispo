@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LiSpo - 6-Cam Director Control Room</title>
+<link href="https://googleapis.com" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #111827; color: #fff; font-family: 'Hind Siliguri', sans-serif; padding: 8px; }
+  .wrapper { max-width: 720px; margin: 0 auto; border: 3px solid #f59e0b; border-radius: 10px; background: #1f2937; overflow: hidden; }
+
+  .live-screen-box { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000; border-bottom: 3px solid #f59e0b; overflow: hidden; }
+  #mainLiveVideo { width: 100%; height: 100%; object-fit: cover; display: none; }
+  .default-bg { position: absolute; inset: 0; background: radial-gradient(circle, #ff8c00, #9a3412, #450a0a); z-index: 1; }
+  #mainLiveVideo.active { display: block; position: relative; z-index: 2; }
+
+  .screen-overlay { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; justify-content: space-between; pointer-events: none; }
+  .ov-top { background: rgba(69, 10, 10, 0.88); color: #fff200; font-family: 'Galada', cursive; font-size: clamp(1rem, 2.5vw, 1.6rem); text-align: center; padding: 4px; border-bottom: 2px solid #ffd700; }
+  .ov-center { margin: auto; width: 88%; background: rgba(255, 255, 255, 0.94); color: #111; border: 2.5px solid #ffd700; border-radius: 10px; padding: 10px; text-align: center; box-shadow: 0 6px 20px rgba(0,0,0,0.6); }
+  .ov-bottom { background: rgba(0, 0, 0, 0.85); color: #fde68a; font-size: 13px; padding: 4px 10px; display: flex; justify-content: space-between; }
+
+  .cam-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 8px; background: #111827; border-bottom: 2px solid #4b5563; }
+  .cam-card { background: #1e293b; border: 2px solid #475569; border-radius: 6px; padding: 8px 4px; text-align: center; cursor: pointer; transition: 0.2s; }
+  .cam-card.selected { border-color: #38bdf8; box-shadow: 0 0 10px #38bdf8; }
+  .cam-card.live-bg { border-color: #22c55e; background: #064e3b; }
+  .cam-title { font-weight: 700; font-size: 15px; color: #f8fafc; }
+  .cam-status { font-size: 12px; font-weight: 600; margin-top: 3px; }
+  .st-connected { color: #4ade80; }
+  .st-searching { color: #facc15; }
+  .st-notfound { color: #f87171; }
+  .mini-preview { width: 100%; height: 48px; background: #000; object-fit: cover; border-radius: 4px; margin-top: 4px; display: none; }
+
+  .ctrl-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; padding: 10px; }
+  .ctrl-btn { padding: 11px 8px; border: 2px solid #fff; border-radius: 6px; font-weight: 700; font-size: 13.5px; cursor: pointer; color: #fff; text-transform: uppercase; }
+  .btn-res { background: #1d4ed8; }
+  .btn-brk { background: #dc2626; }
+  .btn-abt { background: #d97706; }
+  .btn-oth { background: #4b5563; }
+  .ctrl-btn.active-mode { box-shadow: 0 0 12px #ffd700; border-color: #ffd700; transform: scale(1.02); }
+
+  .bg-action-bar { padding: 0 10px 10px; }
+  .btn-set-bg { width: 100%; padding: 12px; background: #16a34a; color: #fff; border: 2px solid #bbf7d0; border-radius: 6px; font-size: 15px; font-weight: 700; cursor: pointer; }
+
+  .rtmp-bar { padding: 10px; background: #0f172a; border-top: 2px solid #334155; }
+  .rtmp-bar input { width: 100%; padding: 8px; margin-bottom: 6px; border-radius: 5px; border: 1px solid #475569; background: #1e293b; color: #fff; font-size: 13px; }
+  .btn-go-live { width: 100%; padding: 10px; background: #1877f2; color: #fff; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 14px; }
+</style>
+</head>
+<body>
+
+<div class="wrapper">
+  <div class="live-screen-box">
+    <div class="default-bg" id="defaultOrangeBg"></div>
+    <video id="mainLiveVideo" autoplay playsinline muted></video>
+    <canvas id="streamMixCanvas" width="1280" height="720" style="display:none;"></canvas>
+
+    <div class="screen-overlay" id="screenOverlay">
+      <div class="ov-top">শরীরমাদ্যং খলু ধর্মসাধনম্</div>
+      <div class="ov-center" id="overlayCardContent">
+        <div style="font-size:18px;font-weight:bold;color:#9a3412;">🏆 LiSpo Live Broadcast</div>
+        <div style="font-size:14px;color:#333;">নিচের বাটন থেকে Results বা Breaking Result সিলেক্ট করুন</div>
+      </div>
+      <div class="ov-bottom">
+        <span id="activeCamLabel">BG: Default Orange</span>
+        <span id="onAirStatus" style="color:#4ade80;font-weight:bold;">● READY</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="cam-grid">
+    <div class="cam-card" id="card-cam1" onclick="selectCam('cam1')">
+      <div class="cam-title">CAM 1</div>
+      <div class="cam-status st-searching" id="status-cam1">searching...</div>
+      <video class="mini-preview" id="vid-cam1" autoplay playsinline muted></video>
+    </div>
+    <div class="cam-card" id="card-cam2" onclick="selectCam('cam2')">
+      <div class="cam-title">CAM 2</div>
+      <div class="cam-status st-searching" id="status-cam2">searching...</div>
+      <video class="mini-preview" id="vid-cam2" autoplay playsinline muted></video>
+    </div>
+    <div class="cam-card" id="card-cam3" onclick="selectCam('cam3')">
+      <div class="cam-title">CAM 3</div>
+      <div class="cam-status st-searching" id="status-cam3">searching...</div>
+      <video class="mini-preview" id="vid-cam3" autoplay playsinline muted></video>
+    </div>
+    <div class="cam-card" id="card-cam4" onclick="selectCam('cam4')">
+      <div class="cam-title">CAM 4</div>
+      <div class="cam-status st-searching" id="status-cam4">searching...</div>
+      <video class="mini-preview" id="vid-cam4" autoplay playsinline muted></video>
+    </div>
+    <div class="cam-card" id="card-cam5" onclick="selectCam('cam5')">
+      <div class="cam-title">CAM 5</div>
+      <div class="cam-status st-searching" id="status-cam5">searching...</div>
+      <video class="mini-preview" id="vid-cam5" autoplay playsinline muted></video>
+    </div>
+    <div class="cam-card" id="card-cam6" onclick="selectCam('cam6')">
+      <div class="cam-title">CAM 6</div>
+      <div class="cam-status st-searching" id="status-cam6">searching...</div>
+      <video class="mini-preview" id="vid-cam6" autoplay playsinline muted></video>
+    </div>
+  </div>
+
+  <div class="ctrl-grid">
+    <button class="ctrl-btn btn-res active-mode" onclick="setOverlayMode('RESULTS', this)">RESULTS</button>
+    <button class="ctrl-btn btn-brk" onclick="setOverlayMode('BREAKING', this)">BREAKING RESULT</button>
+    <button class="ctrl-btn btn-abt" onclick="setOverlayMode('ABOUT', this)">ABOUT SPORTS</button>
+    <button class="ctrl-btn btn-oth" onclick="setOverlayMode('OTHERS', this)">OTHERS (HIDE CARD)</button>
+  </div>
+
+  <div class="bg-action-bar">
+    <button class="btn-set-bg" onclick="setSelectedCamAsBackground()">🎥 Set camera as background</button>
+  </div>
+
+  <div class="rtmp-bar">
+    <input type="password" id="ytStreamKey" placeholder="▶️ YouTube Live Stream Key">
+    <input type="password" id="fbStreamKey" placeholder="📘 Facebook Live Stream Key">
+    <button class="btn-go-live" id="directorGoLiveBtn" onclick="toggleDirectorLive()">🚀 Broadcast 6-Cam Live to YouTube / FB</button>
+  </div>
+</div>
+<script>
+const DB_URL = "https://" + ["lispo-us-default-rtdb", "firebaseio", "com"].join(".");
+const STUN_URL = "stun:stun.l." + ["google", "com:19302"].join(".");
+const RENDER_WS = "wss://" + ["lispo-rtmp-relay", "onrender", "com"].join(".");
+const rtcConfig = { iceServers: new Array({ urls: STUN_URL }) };
+
+const camIds = new Array("cam1", "cam2", "cam3", "cam4", "cam5", "cam6");
+const peerConnections = {};
+const camStreams = {};
+const lastOfferTimes = {};
+let selectedCamId = "cam1";
+let activeBgCamId = null;
+
+function selectCam(camId) {
+  selectedCamId = camId;
+  camIds.forEach(id => document.getElementById('card-' + id).classList.remove('selected'));
+  document.getElementById('card-' + camId).classList.add('selected');
+}
+selectCam("cam1");
+
+function setSelectedCamAsBackground() {
+  const stream = camStreams[selectedCamId];
+  const mainVid = document.getElementById('mainLiveVideo');
+  const defBg = document.getElementById('defaultOrangeBg');
+
+  if (!stream) {
+    alert(`⚠️ ${selectedCamId.toUpperCase()} এখনো কানেক্ট হয়নি! ওই ফোনে camera_node.html চালু করুন।`);
+    return;
+  }
+
+  activeBgCamId = selectedCamId;
+  mainVid.srcObject = stream;
+  mainVid.classList.add('active');
+  defBg.style.display = 'none';
+
+  camIds.forEach(id => document.getElementById('card-' + id).classList.remove('live-bg'));
+  document.getElementById('card-' + selectedCamId).classList.add('live-bg');
+  document.getElementById('activeCamLabel').innerText = `BG: ${selectedCamId.toUpperCase()} LIVE`;
+}
+
+async function syncAllCameras() {
+  try {
+    const res = await fetch(`${DB_URL}/live_cams.json`);
+    const allCams = (await res.json()) || {};
+
+    for (const camId of camIds) {
+      const camData = allCams[camId];
+      const stEl = document.getElementById('status-' + camId);
+
+      if (!camData || !camData.offer || (Date.now() - camData.updatedAt > 120000 && !camStreams[camId])) {
+        stEl.innerText = "not found";
+        stEl.className = "cam-status st-notfound";
+        continue;
+      }
+
+      if (camStreams[camId]) {
+        stEl.innerText = "connected";
+        stEl.className = "cam-status st-connected";
+      } else {
+        stEl.innerText = "searching...";
+        stEl.className = "cam-status st-searching";
+      }
+
+      if (camData.offer && lastOfferTimes[camId] !== camData.updatedAt) {
+        lastOfferTimes[camId] = camData.updatedAt;
+        connectToFieldCamera(camId, camData);
+      }
+    }
+  } catch (e) { console.error(e); }
+}
+
+async function connectToFieldCamera(camId, camData) {
+  if (peerConnections[camId]) peerConnections[camId].close();
+  const pc = new RTCPeerConnection(rtcConfig);
+  peerConnections[camId] = pc;
+  const roomCandidates = new Array();
+
+  pc.ontrack = event => {
+    const stream = event.streams[0];
+    camStreams[camId] = stream;
+    const miniVid = document.getElementById('vid-' + camId);
+    miniVid.srcObject = stream;
+    miniVid.style.display = 'block';
+
+    const stEl = document.getElementById('status-' + camId);
+    stEl.innerText = "connected";
+    stEl.className = "cam-status st-connected";
+
+    if (activeBgCamId === camId) {
+      document.getElementById('mainLiveVideo').srcObject = stream;
+    }
+  };
+
+  pc.onicecandidate = e => {
+    if (e.candidate) roomCandidates.push(e.candidate.toJSON());
+  };
+
+  await pc.setRemoteDescription(new RTCSessionDescription(camData.offer));
+  if (camData.camCandidates) {
+    for (const c of camData.camCandidates) {
+      await pc.addIceCandidate(new RTCIceCandidate(c));
+    }
+  }
+
+  const answer = await pc.createAnswer();
+  await pc.setLocalDescription(answer);
+
+  setTimeout(async () => {
+    await fetch(`${DB_URL}/live_cams/${camId}.json`, {
+      method: 'PATCH',
+      body: JSON.stringify({
+        answer: { type: answer.type, sdp: answer.sdp },
+        roomCandidates: roomCandidates
+      })
+    });
+  }, 1500);
+}
+
+setInterval(syncAllCameras, 3000);
+let sportInfo = { title: "LiSpo Sports", organiser: "", venue: "" };
+let eventsList = new Array();
+let evPointer = 0;
+let currentMode = "RESULTS";
+
+async function fetchLiveResultsData() {
+  try {
+    const sRes = await fetch(`${DB_URL}/sports_requests.json`);
+    const sData = (await sRes.json()) || {};
+    const approved = Object.entries(sData).filter(p => p[1] && p[1].status === 'Approved').map(p => ({ id: p[1].sportsId || p[0], ...p[1] }));
+    if (approved.length === 0) return;
+
+    const latest = approved[approved.length - 1];
+    sportInfo = latest;
+
+    const eRes = await fetch(`${DB_URL}/entries/${latest.id}.json`);
+    const entries = (await eRes.json()) || {};
+    const grouped = {};
+    Object.values(entries).forEach(it => {
+      const r = String(it.rank || '').trim();
+      if (r === '1' || r === '2' || r === '3') {
+        const k = `${it.section}__${it.eventName}`;
+        if (!grouped[k]) grouped[k] = { section: it.section, eventName: it.eventName };
+        if (r === '1') grouped[k].first = it;
+        if (r === '2') grouped[k].second = it;
+        if (r === '3') grouped[k].third = it;
+      }
+    });
+    eventsList = Object.values(grouped);
+    renderOverlayContent();
+  } catch (e) {}
+}
+
+function setOverlayMode(mode, btnEl) {
+  currentMode = mode;
+  document.querySelectorAll('.ctrl-btn').forEach(b => b.classList.remove('active-mode'));
+  if (btnEl) btnEl.classList.add('active-mode');
+  renderOverlayContent();
+}
+
+function renderOverlayContent() {
+  const card = document.getElementById('overlayCardContent');
+  if (currentMode === 'OTHERS') {
+    card.style.display = 'none';
+    return;
+  }
+  card.style.display = 'block';
+
+  if (currentMode === 'ABOUT') {
+    card.innerHTML = `<div style="font-size:20px;font-weight:bold;color:#9a3412;">${sportInfo.title}</div><div style="font-size:15px;font-weight:bold;color:#1e3a8a;margin-top:4px;">আয়োজক: ${sportInfo.organiser || ''}</div><div style="font-size:14px;color:#333;">স্থান: ${sportInfo.venue || ''}</div>`;
+    return;
+  }
+
+  if (eventsList.length === 0) {
+    card.innerHTML = `<div style="font-weight:bold;color:#9a3412;">এখনো কোনো ইভেন্টের রেজাল্ট আপডেট হয়নি</div>`;
+    return;
+  }
+
+  const ev = (currentMode === 'BREAKING') ? eventsList[eventsList.length - 1] : eventsList[evPointer % eventsList.length];
+  const headerTag = (currentMode === 'BREAKING')
+    ? `<div style="background:#dc2626;color:#fff;padding:2px 10px;border-radius:4px;font-size:12px;display:inline-block;margin-bottom:4px;">⚡ BREAKING RESULT ⚡</div>`
+    : `<div style="background:#1d4ed8;color:#fff;padding:2px 10px;border-radius:4px;font-size:12px;display:inline-block;margin-bottom:4px;">🏆 LIVE RESULTS</div>`;
+
+  card.innerHTML = `${headerTag}<div style="font-weight:bold;color:#7f1d00;font-size:15px;border-bottom:1px dashed #ccc;padding-bottom:3px;margin-bottom:4px;">${ev.section} — ${ev.eventName}</div><div style="font-size:14px;text-align:left;line-height:1.4;">${ev.first ? `<div>🥇 <b>1st:</b> ${ev.first.name} (${ev.first.school})</div>` : ''}${ev.second ? `<div>🥈 <b>2nd:</b> ${ev.second.name} (${ev.second.school})</div>` : ''}${ev.third ? `<div>🥉 <b>3rd:</b> ${ev.third.name} (${ev.third.school})</div>` : ''}</div>`;
+}
+
+fetchLiveResultsData();
+setInterval(fetchLiveResultsData, 5000);
+setInterval(() => {
+  if (currentMode === 'RESULTS' && eventsList.length > 0) {
+    evPointer++;
+    renderOverlayContent();
+  }
+}, 6000);
+
+// === ৬-ক্যামেরা ভিডিও + ওভারলে মিশিয়ে YouTube / FB Live পাঠানো ===
+const mixCanvas = document.getElementById('streamMixCanvas');
+const mixCtx = mixCanvas.getContext('2d');
+const mainVidEl = document.getElementById('mainLiveVideo');
+let dirWs = null;
+let dirRecorder = null;
+
+function drawDirectorFrame() {
+  if (activeBgCamId && mainVidEl.readyState >= 2) {
+    mixCtx.drawImage(mainVidEl, 0, 0, 1280, 720);
+  } else {
+    mixCtx.fillStyle = '#9a3412';
+    mixCtx.fillRect(0, 0, 1280, 720);
+  }
+  mixCtx.fillStyle = 'rgba(69,10,10,0.9)';
+  mixCtx.fillRect(0, 0, 1280, 54);
+  mixCtx.fillStyle = '#fff200';
+  mixCtx.font = 'bold 28px sans-serif';
+  mixCtx.textAlign = 'center';
+  mixCtx.fillText('শরীরমাদ্যং খলু ধর্মসাধনম্', 640, 38);
+
+  if (currentMode !== 'OTHERS' && eventsList.length > 0) {
+    const ev = (currentMode === 'BREAKING') ? eventsList[eventsList.length - 1] : eventsList[evPointer % eventsList.length];
+    mixCtx.fillStyle = 'rgba(255,255,255,0.92)';
+    mixCtx.fillRect(140, 460, 1000, 210);
+    mixCtx.fillStyle = '#7f1d00';
+    mixCtx.font = 'bold 26px sans-serif';
+    mixCtx.fillText(`${ev.section} — ${ev.eventName}`, 640, 500);
+    mixCtx.fillStyle = '#111';
+    mixCtx.font = 'bold 24px sans-serif';
+    if (ev.first) mixCtx.fillText(`1st: ${ev.first.name} (${ev.first.school})`, 640, 545);
+    if (ev.second) mixCtx.fillText(`2nd: ${ev.second.name} (${ev.second.school})`, 640, 588);
+    if (ev.third) mixCtx.fillText(`3rd: ${ev.third.name} (${ev.third.school})`, 640, 631);
+  }
+}
+
+const wBlob = new Blob([`setInterval(() => postMessage(1), 1000/30);`], { type: 'application/javascript' });
+new Worker(URL.createObjectURL(wBlob)).onmessage = drawDirectorFrame;
+
+function toggleDirectorLive() {
+  const btn = document.getElementById('directorGoLiveBtn');
+  if (dirWs && dirWs.readyState === WebSocket.OPEN) {
+    if (dirRecorder) dirRecorder.stop();
+    dirWs.close();
+    btn.innerHTML = "🚀 Broadcast 6-Cam Live to YouTube / FB";
+    btn.style.background = "#1877f2";
+    document.getElementById('onAirStatus').innerText = "● READY";
+    return;
+  }
+  const yt = document.getElementById('ytStreamKey').value.trim();
+  const fb = document.getElementById('fbStreamKey').value.trim();
+  if (!yt && !fb) return alert("⚠️ YouTube বা Facebook Stream Key দিন!");
+
+  dirWs = new WebSocket(`${RENDER_WS}?yt=${encodeURIComponent(yt)}&fb=${encodeURIComponent(fb)}`);
+  dirWs.onopen = () => {
+    const cStream = mixCanvas.captureStream(30);
+    const aCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const dst = aCtx.createMediaStreamDestination();
+    const osc = aCtx.createOscillator();
+    const g = aCtx.createGain(); g.gain.value = 0;
+    osc.connect(g); g.connect(dst); osc.start();
+    dst.stream.getAudioTracks().forEach(t => cStream.addTrack(t));
+
+    dirRecorder = new MediaRecorder(cStream);
+    dirRecorder.ondataavailable = e => { if (e.data.size > 0 && dirWs.readyState === WebSocket.OPEN) dirWs.send(e.data); };
+    dirRecorder.start(1000);
+    btn.innerHTML = "⏹️ Stop Live Broadcast";
+    btn.style.background = "#dc2626";
+    document.getElementById('onAirStatus').innerText = "● ON AIR (LIVE)";
+    alert("✅ সরাসরি YouTube / Facebook লাইভ শুরু হয়েছে!");
+  };
+  dirWs.onerror = () => alert("❌ Render রিলে সার্ভারে সংযোগ হয়নি!");
+}
+</script>
+</body>
+</html>
