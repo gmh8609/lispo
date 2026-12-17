@@ -95,13 +95,18 @@ async function loadFirstWinners() {
       return;
     }
 
-    firstList.forEach((c, idx) => {
+        firstList.forEach((c, idx) => {
       const permSchool = c.originalSchool || c.school || '';
       const teamName = (c.originalSchool && c.originalSchool.trim() !== (c.school || '').trim()) ? c.school.trim() : '';
-      const teamCircleHtml = teamName ? `<br><span class="team-circle">⭕ ${teamName}</span>` : '';
+      const teamSubHtml = teamName ? `<br><small style="color:#bf360c;font-weight:bold;">দল: ${teamName}</small>` : '';
       const imgCell = c.photo
         ? `<img src="${c.photo}" class="preview-img" alt="Photo">`
         : `<div class="no-photo-box">No<br>Photo</div>`;
+
+      // নম্বর সেভ থাকলে শুধু Plaintext দেখাবে, নাহলে ইনপুট ও Save বাটন দেখাবে
+      const phoneCellHtml = c.contactPhone
+        ? `<strong style="color:#1b5e20;font-size:14px;">📞 ${c.contactPhone}</strong>`
+        : `<input type="number" class="phone-in" placeholder="Mobile No"><button type="button" class="btn-save-ph">Save</button>`;
 
       const tr = document.createElement('tr');
       tr.innerHTML = `
@@ -110,32 +115,34 @@ async function loadFirstWinners() {
         <td style="text-align:center;font-weight:bold;color:#1565c0;">${c.studentId || '-'}</td>
         <td><strong>${c.section || ''}</strong><br><small>${c.eventName || ''}</small></td>
         <td><strong>${c.name || ''}</strong><br><small>পিতা: ${c.fatherName || '-'}</small></td>
-        <td><strong>${permSchool}</strong>${teamCircleHtml}</td>
-        <td style="text-align:center;">
-          <input type="number" class="phone-in" value="${c.contactPhone || ''}" placeholder="Mobile No">
-          <button type="button" class="btn-save-ph">Save</button>
-        </td>
+        <td><strong>${permSchool}</strong>${teamSubHtml}</td>
+        <td class="phone-td" style="text-align:center;">${phoneCellHtml}</td>
         <td style="text-align:center;"><button type="button" class="btn-up">📷 Upload</button></td>`;
 
-      // কন্টাক্ট নম্বর সেভ করা
-      tr.querySelector('.btn-save-ph').onclick = async function() {
-        const phVal = tr.querySelector('.phone-in').value.trim();
-        if (!phVal) return alert("মোবাইল নম্বর লিখুন!");
-        this.innerText = "...";
-        const sameEntries = allEntries.filter(x =>
-          (c.studentId && x.studentId === c.studentId) || x.key === c.key
-        );
-        for (const item of sameEntries) {
-          await fetch(DB_URL + "/entries/" + sportsId + "/" + item.key + ".json", {
-            method: 'PATCH',
-            body: JSON.stringify({ contactPhone: phVal })
-          });
-        }
-        this.innerText = "Save";
-        alert("✅ Contact Number সেভ হয়েছে!");
-      };
+      // কন্টাক্ট নম্বর সেভ করার পর সাথে সাথে Plaintext-এ রূপান্তর
+      const savePhBtn = tr.querySelector('.btn-save-ph');
+      if (savePhBtn) {
+        savePhBtn.onclick = async function() {
+          const phVal = tr.querySelector('.phone-in').value.trim();
+          if (!phVal) return alert("মোবাইল নম্বর লিখুন!");
+          this.innerText = "...";
+          this.disabled = true;
 
-      // পাসপোর্ট ছবি আপলোড
+          const sameEntries = allEntries.filter(x =>
+            (c.studentId && x.studentId === c.studentId) || x.key === c.key
+          );
+          for (const item of sameEntries) {
+            await fetch(DB_URL + "/entries/" + sportsId + "/" + item.key + ".json", {
+              method: 'PATCH',
+              body: JSON.stringify({ contactPhone: phVal })
+            });
+          }
+
+          tr.querySelector('.phone-td').innerHTML = `<strong style="color:#1b5e20;font-size:14px;">📞 ${phVal}</strong>`;
+          alert("✅ Contact Number সেভ হয়েছে!");
+        };
+      }
+
       tr.querySelector('.btn-up').onclick = () => {
         selectedComp = c;
         document.getElementById('photoFilePicker').value = '';
@@ -143,6 +150,7 @@ async function loadFirstWinners() {
       };
       tbody.appendChild(tr);
     });
+
   } catch (err) {
     tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:red;">এরর: ' + err.message + '</td></tr>';
   }
