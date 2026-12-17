@@ -237,7 +237,7 @@ document.addEventListener("DOMContentLoaded", async function() {
       const badge = r === 1 ? '🥇 1st' : r === 2 ? '🥈 2nd' : '🥉 3rd';
       const rankClass = r === 1 ? 'rank-1' : r === 2 ? 'rank-2' : 'rank-3';
       const permSchool = w.originalSchool || w.school || '';
-      const teamName = (w.originalSchool && w.originalSchool.trim() !== (w.school || '').trim()) ? w.school : '';
+      const prevTeam = w.school || '-';
       const picHtml = w.photo ? '<img src="' + w.photo + '" class="thumb-pic" alt="Photo">' : '<div class="no-pic">No Photo</div>';
 
             const tr = document.createElement('tr');
