@@ -220,18 +220,18 @@ function generateSixA4Pages(isBlankMode) {
       const picSlotHtml = photoData ? '<div class="passport-slot"><img src="' + photoData + '"></div>' : '<div class="passport-slot">Paste Passport<br>Size Photo</div>';
 
       rowsHtml +=
-        '<tr><td rowspan="5" class="ev-merged">' + ev + '</td><td colspan="2" class="sub-cell"><strong>Name:</strong> ' + stName + '</td><td rowspan="5" class="pic-merged">' + picSlotHtml + '</td></tr>' +
+        '<tr><td rowspan="5" class="ev-merged">' + ev + '</td><td colspan="2" class="sub-cell"><strong>Name of the Student:</strong> ' + stName + '</td><td rowspan="5" class="pic-merged">' + picSlotHtml + '</td></tr>' +
         '<tr><td colspan="2" class="sub-cell"><strong>Father\'s Name:</strong> ' + fName + '</td></tr>' +
-        '<tr><td colspan="2" class="sub-cell"><strong>School Name:</strong> ' + schName + '</td></tr>' +
-        '<tr><td class="sub-cell"><strong>Circle Name:</strong> ' + cirName + '</td><td class="sub-cell"><strong>Date of Birth:</strong> ' + dobFmt + '</td></tr>' +
-        '<tr><td class="sub-cell"><strong>Contact:</strong> ' + contact + '</td><td class="sub-cell"><strong>BSP Id:</strong> ' + bspId + '</td></tr>';
+        '<tr><td colspan="2" class="sub-cell"><strong>Name of the School:</strong> ' + schName + '</td></tr>' +
+        '<tr><td class="sub-cell"><strong>Name of the Circle</strong> ' + cirName + '</td><td class="sub-cell"><strong>Date of Birth:</strong> ' + dobFmt + '</td></tr>' +
+        '<tr><td class="sub-cell"><strong>Contact No:</strong> ' + contact + '</td><td class="sub-cell"><strong>BSP Id:</strong> ' + bspId + '</td></tr>';
     });
 
     const pageDiv = document.createElement('div');
     pageDiv.className = 'a4-group-page';
     pageDiv.innerHTML =
       '<div><div class="p-header"><div class="p-motto">“শরীরমাদ্যং খলু ধর্মসাধনম্”</div><h2 class="p-title">' + sportHeaderData.title + '</h2><p class="p-meta">Organised By: ' + sportHeaderData.organiser + ' | Venue: ' + sportHeaderData.venue + ' | Date: ' + sportHeaderData.date + (sportsId ? ' | ID: ' + sportsId : '') + '</p></div>' +
-      '<div class="p-subbar"><span>Circle / Team Name: ' + teamVal + '</span><span>Group: ' + g.group + '</span></div>' +
+      '<div class="p-subbar"><span>Name of the e: ' + teamVal + '</span><span>Group: ' + g.group + '</span></div>' +
       '<table class="print-table"><thead><tr><th style="width:16%;">Events</th><th style="width:33%;">Competitor Details</th><th style="width:33%;">DOB, ID &amp; Contact</th><th style="width:18%;">Passport Picture</th></tr></thead><tbody>' + rowsHtml + '</tbody></table></div>' +
       '<div class="p-footer"><div><div>Coordinator Name: ' + coordName + '</div><div style="margin-top:4px;">Mobile Number: ' + coordPhone + '</div></div><div class="p-sig">Signature of Coordinator with Seal</div></div>';
     container.appendChild(pageDiv);
