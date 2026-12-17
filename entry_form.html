@@ -1,302 +1,296 @@
 <!DOCTYPE html>
-<html lang="bn">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>অনলাইন ক্রীড়া প্রতিযোগিতা এন্ট্রি ফর্ম - LiSpo</title>
+<title>Official Sports Entry Form - LiSpo</title>
 <style>
-body{font-family:sans-serif;background:#f0f4f8;padding:12px;margin:0;color:#222}
-.container{max-width:1000px;margin:auto;background:#fff;padding:18px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,0.08)}
-.header{text-align:center;background:#1b5e20;color:#fff;padding:14px;border-radius:6px;margin-bottom:15px}
-.header h2{margin:0;font-size:20px}
-.header p{margin:5px 0 0;font-size:13px}
-.bulk-box{background:#e3f2fd;border:1.5px dashed #1565c0;padding:12px;margin-bottom:15px;border-radius:6px}
-.official-form{border:2px solid #000;padding:12px;background:#fff;overflow-x:auto}
-.form-top-input{margin-bottom:10px;font-weight:bold;font-size:14px}
-.form-top-input input{width:65%;border:none;border-bottom:1.5px dotted #000;padding:4px;outline:none}
-.official-table{width:100%;border-collapse:collapse;min-width:680px}
-.official-table th,.official-table td{border:1px solid #000;padding:5px;font-size:13px}
-.official-table th{background:#e8e8e8;text-align:center}
-.cat-cell{text-align:center;font-weight:bold;width:95px;max-width:95px;font-size:12px;background:#fafafa}
-.cell-input{width:100%;border:none;padding:4px;box-sizing:border-box;outline:none}
-.cell-input:focus{background:#fffde7}
-.footer-inputs{margin-top:15px;display:grid;gap:8px;font-size:13px;font-weight:bold}
-.footer-inputs input{border:none;border-bottom:1.5px dotted #000;width:200px;padding:3px;outline:none}
-.btn-primary{background:#2e7d32;color:#fff;border:none;padding:11px 18px;border-radius:4px;cursor:pointer;font-weight:bold;font-size:15px;margin-top:15px;width:100%}
-.btn-blue{background:#1565c0;color:#fff;border:none;padding:8px 14px;border-radius:4px;cursor:pointer;font-weight:bold}
-#schoolName,#hmName,input[data-field="name"],input[data-field="fatherName"],input[data-field="studentId"]{text-transform:uppercase!important}
+@page{size:A4 landscape;margin:5mm}
+body{font-family:sans-serif;margin:0;background:#fff8f1;color:#222}
+.top-bar{background:linear-gradient(135deg,#d84315,#ef6c00);color:#fff;padding:12px 18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+.top-bar a{color:#fff;text-decoration:none;font-weight:bold;background:rgba(255,255,255,0.2);padding:6px 12px;border-radius:4px;font-size:13px}
+.container{max-width:1180px;margin:16px auto;padding:0 10px}
+.form-sheet{background:#fff;border:2px solid #bf360c;padding:16px;border-radius:8px;box-shadow:0 3px 12px rgba(216,67,21,0.12)}
+.official-header{text-align:center;border-bottom:2px solid #bf360c;padding-bottom:8px;margin-bottom:10px}
+.motto{font-size:14.5px;font-weight:bold;color:#bf360c;margin-bottom:3px}
+.official-header h1{margin:0;color:#d84315;font-size:21px;text-transform:uppercase}
+.official-header p{margin:3px 0 0;font-size:13px;font-weight:bold;color:#333}
+.team-input-row{margin-bottom:10px;font-weight:bold;font-size:14.5px;color:#bf360c}
+.team-input-row input{width:65%;max-width:500px;border:none;border-bottom:1.8px dotted #bf360c;padding:4px 6px;font-size:14.5px;font-weight:bold;text-transform:uppercase;outline:none;background:transparent}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:980px}
+th,td{border:1.2px solid #000;padding:4px 5px;font-size:12.5px;vertical-align:middle}
+th{background:#ffe0b2;color:#bf360c;font-weight:bold;text-align:center}
+.grp-cell{text-align:center;font-weight:bold;background:#fff3e0;color:#bf360c;width:95px}
+.ev-cell{font-weight:bold;width:125px;background:#fafafa}
+.cell-in{width:100%;border:none;padding:4px;box-sizing:border-box;font-size:12.5px;text-transform:uppercase;outline:none;background:transparent}
+.cell-in:focus{background:#fff8e1}
+.pic-btn{background:#e65100;color:#fff;border:none;padding:4px 7px;border-radius:3px;cursor:pointer;font-size:11px;font-weight:bold}
+.thumb-preview{width:34px;height:40px;object-fit:cover;border:1px solid #bf360c;border-radius:2px;display:block;margin:2px auto 0}
+.footer-grid{margin-top:14px;display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:14px;font-weight:bold;font-size:14px;color:#bf360c}
+.footer-grid input{border:none;border-bottom:1.8px dotted #bf360c;width:230px;padding:3px 5px;font-size:14px;font-weight:bold;text-transform:uppercase;outline:none;background:transparent}
+.sig-line{display:none;text-align:center;border-top:1.5px solid #000;padding-top:4px;width:220px;margin-top:28px;color:#000;font-size:12px}
+.action-bar{margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.btn-submit{background:#d84315;color:#fff;border:none;padding:11px 22px;border-radius:5px;font-size:15px;font-weight:bold;cursor:pointer}
+.btn-filled-pdf{background:#ef6c00;color:#fff;border:none;padding:11px 18px;border-radius:5px;font-size:14px;font-weight:bold;cursor:pointer}
+.btn-blank-pdf{background:#424242;color:#fff;border:none;padding:11px 18px;border-radius:5px;font-size:14px;font-weight:bold;cursor:pointer}
+
+@media print{
+  .no-print{display:none!important}
+  body{background:#fff}
+  .container{max-width:100%;margin:0;padding:0}
+  .form-sheet{border:1.8px solid #000;box-shadow:none;padding:6px 8px;border-radius:0}
+  .official-header{border-bottom:1.5px solid #000;padding-bottom:4px;margin-bottom:5px}
+  .motto{font-size:12px;color:#000}
+  .official-header h1{font-size:15px;color:#000}
+  .official-header p{font-size:10.5px;color:#000}
+  .team-input-row{font-size:11px;margin-bottom:4px;color:#000}
+  .team-input-row input{font-size:11px;border-bottom:1px dotted #000;padding:1px}
+  table{min-width:100%;table-layout:fixed}
+  th,td{padding:1.5px 3px;font-size:9px;line-height:1.1;height:17px;overflow:hidden;white-space:nowrap}
+  th{background:#f0f0f0!important;color:#000!important;-webkit-print-color-adjust:exact}
+  .grp-cell{background:#fafafa!important;color:#000!important;white-space:normal;font-size:8.5px;width:9%}
+  .ev-cell{width:12%;font-size:8.8px}
+  .cell-in{font-size:9px;padding:0}
+  .pic-btn{display:none!important}
+  .thumb-preview{width:15px;height:15px;margin:auto}
+  .footer-grid{margin-top:8px;font-size:11px;color:#000}
+  .footer-grid input{font-size:11px;border-bottom:1px dotted #000;padding:1px}
+  .sig-line{display:block!important}
+  body.blank-print-mode .cell-in,
+  body.blank-print-mode #circleTeamInput,
+  body.blank-print-mode #coordNameInput,
+  body.blank-print-mode #coordPhoneInput{color:transparent!important}
+  body.blank-print-mode .thumb-preview{display:none!important}
+}
 </style>
 </head>
 <body>
+
+<div class="top-bar no-print">
+  <div><strong>🏆 LiSpo Official Entry Portal</strong></div>
+  <div><a href="index.html">🏠 Home</a></div>
+</div>
+
 <div class="container">
-<div class="header">
-<h2 id="sportTitle">বার্ষিক ক্রীড়া প্রতিযোগিতা - এন্ট্রি ফর্ম</h2>
-<p id="sportDetails">Sports ID: <strong id="dispSportsId"></strong></p>
+  <div class="form-sheet">
+    <div class="official-header">
+      <div class="motto">“শরীরমাদ্যং খলু ধর্মসাধনম্”</div>
+      <h1 id="formSportTitle">ANNUAL SPORTS MEET</h1>
+      <p id="formSportMeta">Organised By: ... | Venue: ... | Date: ...</p>
+    </div>
+
+    <div class="team-input-row">
+      Circle / Team Name :- <input type="text" id="circleTeamInput" placeholder="ENTER CIRCLE OR TEAM NAME">
+    </div>
+
+    <input type="file" id="rowPhotoInput" accept="image/*" style="display:none;">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:9%;">Group</th>
+            <th style="width:12%;">Events</th>
+            <th style="width:15%;">Name</th>
+            <th style="width:14%;">Father's Name</th>
+            <th style="width:16%;">School Name</th>
+            <th style="width:10%;">Contact</th>
+            <th style="width:10%;">Circle Name</th>
+            <th style="width:8%;">BSP Id</th>
+            <th style="width:6%;">Picture</th>
+          </tr>
+        </thead>
+        <tbody id="entryTableBody"></tbody>
+      </table>
+    </div>
+
+    <div class="footer-grid">
+      <div>
+        <div>Coordinator Name :- <input type="text" id="coordNameInput" placeholder="COORDINATOR FULL NAME"></div>
+        <div style="margin-top:6px;">Mobile Number :- <input type="number" id="coordPhoneInput" placeholder="10 DIGIT MOBILE NO"></div>
+      </div>
+      <div class="sig-line">Signature of Coordinator with Seal</div>
+    </div>
+
+    <div class="action-bar no-print">
+      <button type="button" id="submitFormBtn" class="btn-submit">✅ Submit Online Form</button>
+      <button type="button" id="printFilledBtn" class="btn-filled-pdf">📥 Download Filled Form PDF</button>
+      <button type="button" id="printBlankBtn" class="btn-blank-pdf">📄 Download Blank Offline Form (PDF)</button>
+    </div>
+  </div>
 </div>
 
-<div class="bulk-box">
-<strong style="color:#0d47a1;display:block;margin-bottom:8px;">📊 Bulk Upload (Excel / CSV ফাইল ডাউনলোড ও আপলোড):</strong>
-<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
-<button type="button" id="downloadExcelBtn" class="btn-blue">📥 Download Excel Template</button>
-<input type="file" id="uploadExcelInput" accept=".csv,.txt" style="font-size:13px;">
-<button type="button" id="uploadExcelBtn" class="btn-blue" style="background:#2e7d32;">📤 Load File into Form</button>
-</div>
-</div>
-
-<div class="official-form">
-<div class="form-top-input">বিদ্যালয়/ক্লাব/সংস্থার নাম :- <input type="text" id="schoolName" placeholder="এখানে নাম লিখুন..."></div>
-<table class="official-table">
-<thead><tr><th style="width:95px;">বিভাগ</th><th>প্রতিযোগিতার নাম</th><th>শিক্ষার্থীর নাম</th><th>পিতার নাম</th><th>জন্ম-তারিখ</th><th>Student ID</th></tr></thead>
-<tbody id="publicFormBody"></tbody>
-</table>
-<div class="footer-inputs">
-<div>প্রধান শিক্ষকের নাম :- <input type="text" id="hmName"></div>
-<div>যোগাযোগ নম্বর :- <input type="number" id="hmPhone"></div>
-<div>মোট অংশগ্রহণকারী শিক্ষার্থীর সংখ্যা :- <input type="number" id="totalStudents"></div>
-<div>বিদ্যালয়ের মোট শিক্ষক-শিক্ষিকার সংখ্যা :- <input type="number" id="totalTeachers"></div>
-</div>
-<button class="btn-primary" id="subBtn">Submit Form Data</button>
-</div>
-</div>
-<script>
+  <script>
 const DB_URL = "https://lispo-us-default-rtdb.firebaseio.com";
 const sportsId = new URLSearchParams(window.location.search).get('sportsId');
-document.getElementById('dispSportsId').innerText = sportsId || 'Invalid Link';
 
-if (sportsId) {
-  fetch(DB_URL + "/sports_requests/" + sportsId + ".json")
-    .then(r => r.json())
-    .then(d => {
-      if (d) {
-        document.getElementById('sportTitle').innerText = d.title;
-        document.getElementById('sportDetails').innerHTML = "Venue: <strong>" + d.venue + "</strong> | Date: <strong>" + d.date + "</strong> | ID: <strong>" + sportsId + "</strong>";
+const groupsData = [
+  { group: "Boys 'A'", events: ["75m Run", "Long Jump", "Potato Race", "Yoga"] },
+  { group: "Boys 'B'", events: ["100m Run", "200m Run", "High Jump", "Long Jump", "Yoga", "Gymnastics"] },
+  { group: "Boys 'C'", events: ["100m Run", "200m Run", "High Jump", "Long Jump", "Yoga", "Gymnastics"] },
+  { group: "Girls 'A'", events: ["75m Run", "Long Jump", "Potato Race", "Yoga"] },
+  { group: "Girls 'B'", events: ["100m Run", "200m Run", "High Jump", "Long Jump", "Yoga", "Gymnastics"] },
+  { group: "Girls 'C'", events: ["100m Run", "200m Run", "High Jump", "Long Jump", "Yoga", "Gymnastics"] }
+];
+
+let activePhotoRow = null;
+
+function buildFormTable() {
+  const tbody = document.getElementById('entryTableBody');
+  tbody.innerHTML = '';
+
+  groupsData.forEach(function(g) {
+    g.events.forEach(function(ev, idx) {
+      const tr = document.createElement('tr');
+      tr.dataset.group = g.group;
+      tr.dataset.event = ev;
+      tr.dataset.photo = '';
+
+      if (idx === 0) {
+        tr.innerHTML += '<td rowspan="' + g.events.length + '" class="grp-cell">' + g.group + '</td>';
       }
-    }).catch(() => {});
-}
 
-const sections = new Array(
-  {name: "বালক 'ক'", date: "(০১/০১/১৯ বা তার পর)", minDob: "2019-01-01", maxDob: "2026-12-31", events: new Array('৭৫ মিটার দৌড়', 'দীর্ঘ লম্ফন', 'আলু দৌড়', 'যোগা')},
-  {name: "বালক 'খ'", date: "(০১/০১/১৭ থেকে ৩১/১২/১৮ পর্যন্ত)", minDob: "2017-01-01", maxDob: "2018-12-31", events: new Array('১০০ মিটার দৌড়', '২০০ মিটার দৌড়', 'উচ্চ লম্ফন', 'দীর্ঘ লম্ফন', 'যোগা', 'জিমন্যাস্টিক')},
-  {name: "বালক 'গ'", date: "(০১/০১/১৫ থেকে ৩১/১২/১৬ পর্যন্ত)", minDob: "2015-01-01", maxDob: "2016-12-31", events: new Array('১০০ মিটার দৌড়', '২০০ মিটার দৌড়', 'উচ্চ লম্ফন', 'দীর্ঘ লম্ফন', 'যোগা', 'জিমন্যাস্টিক')},
-  {name: "বালিকা 'ক'", date: "(০১/০১/১৯ বা তার পর)", minDob: "2019-01-01", maxDob: "2026-12-31", events: new Array('৭৫ মিটার দৌড়', 'দীর্ঘ লম্ফন', 'আলু দৌড়', 'যোগা')},
-  {name: "বালিকা 'খ'", date: "(০১/০১/১৭ থেকে ৩১/১২/১৮ পর্যন্ত)", minDob: "2017-01-01", maxDob: "2018-12-31", events: new Array('১০০ মিটার দৌড়', '২০০ মিটার দৌড়', 'উচ্চ লম্ফন', 'দীর্ঘ লম্ফন', 'যোগা', 'জিমন্যাস্টিক')},
-  {name: "বালিকা 'গ'", date: "(০১/০১/১৫ থেকে ৩১/১২/১৬ পর্যন্ত)", minDob: "2015-01-01", maxDob: "2016-12-31", events: new Array('১০০ মিটার দৌড়', '২০০ মিটার দৌড়', 'উচ্চ লম্ফন', 'দীর্ঘ লম্ফন', 'যোগা', 'জিমন্যাস্টিক')}
-);
+      tr.innerHTML +=
+        '<td class="ev-cell">' + ev + '</td>' +
+        '<td><input type="text" class="cell-in in-name" placeholder="NAME"></td>' +
+        '<td><input type="text" class="cell-in in-father" placeholder="FATHER\'S NAME"></td>' +
+        '<td><input type="text" class="cell-in in-school" placeholder="SCHOOL NAME"></td>' +
+        '<td><input type="number" class="cell-in in-contact" placeholder="CONTACT"></td>' +
+        '<td><input type="text" class="cell-in in-circle" placeholder="CIRCLE NAME"></td>' +
+        '<td><input type="number" class="cell-in in-bsp" placeholder="BSP ID"></td>' +
+        '<td style="text-align:center;"><button type="button" class="pic-btn">📷 Photo</button><div class="pic-preview-box"></div></td>';
 
-const tbody = document.getElementById('publicFormBody');
-sections.forEach(sec => {
-  sec.events.forEach((ev, idx) => {
-    const tr = document.createElement('tr');
-    if (idx === 0) {
-      tr.innerHTML += '<td rowspan="' + sec.events.length + '" class="cat-cell">' + sec.name + '<br><small style="font-weight:normal;">' + sec.date + '</small></td>';
-    }
-    tr.innerHTML += '<td>' + ev + '</td>' +
-      '<td><input type="text" class="cell-input" data-sec="' + sec.name + '" data-ev="' + ev + '" data-field="name" placeholder="নাম"></td>' +
-      '<td><input type="text" class="cell-input" data-field="fatherName" placeholder="পিতার নাম"></td>' +
-      '<td><input type="date" class="cell-input" data-field="dob"></td>' +
-      '<td><input type="text" class="cell-input" data-field="studentId" placeholder="ID"></td>';
-    tbody.appendChild(tr);
-  });
-});
+      tr.querySelector('.pic-btn').addEventListener('click', function() {
+        activePhotoRow = tr;
+        document.getElementById('rowPhotoInput').value = '';
+        document.getElementById('rowPhotoInput').click();
+      });
 
-// টাইপ করার সময় ও ঘর থেকে বের হলে অটো ক্যাপিটাল লেটার
-function makeUpper(e) {
-  const t = e.target;
-  if (t && t.tagName === 'INPUT' && t.type === 'text') {
-    const start = t.selectionStart;
-    const end = t.selectionEnd;
-    t.value = t.value.toUpperCase();
-    if (start !== null && end !== null) {
-      try { t.setSelectionRange(start, end); } catch (err) {}
-    }
-  }
-}
-document.addEventListener('input', makeUpper);
-document.addEventListener('change', makeUpper);
-
-// Excel / CSV টেমপ্লেট ডাউনলোড
-document.getElementById('downloadExcelBtn').addEventListener('click', function() {
-  let csv = "\uFEFFবিভাগ,প্রতিযোগিতার নাম,শিক্ষার্থীর নাম,পিতার নাম,জন্ম-তারিখ (YYYY-MM-DD),Student ID\n";
-  sections.forEach(sec => {
-    sec.events.forEach(ev => {
-      csv += '"' + sec.name + '","' + ev + '","","","",""\n';
+      tbody.appendChild(tr);
     });
   });
-  const blob = new Blob(new Array(csv), { type: 'text/csv;charset=utf-8;' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = "LiSpo_Template.csv";
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-});
 
-// Excel / CSV ফাইল ফর্মে লোড করা (কমা ও সেমিকোলন উভয়ই সাপোর্ট করবে)
-// স্মার্ট CSV / Excel আপলোডার (যেকোনো ফরম্যাটের CSV ও তারিখ অটোমেটিক চিনে নেবে)
-document.getElementById('uploadExcelBtn').addEventListener('click', function() {
-  const fileInput = document.getElementById('uploadExcelInput');
-  const selectedFile = fileInput.files[0];
-  if (!selectedFile) return alert("আগে পূরণ করা CSV ফাইলটি সিলেক্ট করুন!");
+  // সমস্ত টেক্সট ইনপুট অটো CAPITAL LETTER করা
+  document.querySelectorAll('input[type="text"]').forEach(function(inp) {
+    inp.addEventListener('input', function() {
+      const pos = this.selectionStart;
+      this.value = this.value.toUpperCase();
+      this.setSelectionRange(pos, pos);
+    });
+  });
+}
+
+// ছবি আপলোড (সর্বোচ্চ 600KB)
+document.getElementById('rowPhotoInput').addEventListener('change', function() {
+  const file = this.files[0];
+  if (!file || !activePhotoRow) return;
+
+  if (file.size > 600 * 1024) {
+    return alert("❌ ছবির সাইজ অনেক বড়! সর্বোচ্চ 600KB-এর মধ্যে পাসপোর্ট সাইজ ছবি আপলোড করুন।");
+  }
 
   const reader = new FileReader();
   reader.onload = function(e) {
-    const rawText = e.target.result;
-    if (rawText.includes('???')) {
-      return alert("❌ ফাইলটির বাংলা লেখা ভেঙে গেছে (Encoding Error)! Excel থেকে সেভ করার সময় 'CSV UTF-8 (Comma delimited)' ফরম্যাটে সেভ করুন।");
-    }
-
-    const lines = rawText.split(/\r?\n/).filter(l => l.trim() !== '');
-    if (lines.length < 2) return alert("ফাইলে কোনো ডেটা পাওয়া যায়নি!");
-
-    const sep = lines[0].includes(';') ? ';' : ',';
-    const parseRow = (rowStr) => {
-      const res = [];
-      let cur = '', inQ = false;
-      for (let ch of rowStr) {
-        if (ch === '"') { inQ = !inQ; }
-        else if (ch === sep && !inQ) { res.push(cur.trim()); cur = ''; }
-        else { cur += ch; }
-      }
-      res.push(cur.trim());
-      return res;
-    };
-
-    const headers = parseRow(lines[0]).map(h => h.replace(/^\uFEFF/, '').trim());
-    // কলামের অবস্থান (Index) অটোমেটিক খুঁজে বের করা
-    let idxSec = headers.findIndex(h => h.includes('বিভাগ'));
-    let idxEv = headers.findIndex(h => h.includes('প্রতিযোগিতা') || h.includes('ইভেন্ট'));
-    let idxName = headers.findIndex(h => h.includes('শিক্ষার্থীর নাম') || h === 'নাম');
-    let idxFather = headers.findIndex(h => h.includes('পিতা'));
-    let idxClass = headers.findIndex(h => h.includes('শ্রেণি'));
-    let idxDob = headers.findIndex(h => h.includes('জন্ম'));
-    let idxId = headers.findIndex(h => h.includes('ID') || h.includes('Id'));
-    let idxTeam = headers.findIndex(h => h.includes('Team') || h.includes('বিদ্যালয়') || h.includes('School'));
-
-    // হেডার না মিললে ডিফল্ট কলাম ধরা
-    if (idxSec === -1) idxSec = 0;
-    if (idxEv === -1) idxEv = 1;
-    if (idxName === -1) idxName = 2;
-    if (idxFather === -1) idxFather = 3;
-    if (idxDob === -1) idxDob = 4;
-    if (idxId === -1) idxId = 5;
-
-    const cleanTxt = (s) => (s || '').replace(/[‘’`]/g, "'").replace(/\s+/g, ' ').trim();
-    const fixDate = (d) => {
-      if (!d) return '';
-      const p = d.trim().split(/[-\/]/);
-      if (p.length === 3 && p[2].length === 4) {
-        return p[2] + '-' + p[1].padStart(2, '0') + '-' + p[0].padStart(2, '0');
-      }
-      return d.trim();
-    };
-
-    const tableRows = document.querySelectorAll('#publicFormBody tr');
-    let filled = 0;
-
-    for (let i = 1; i < lines.length; i++) {
-      const cols = parseRow(lines[i]);
-      const secName = cleanTxt(cols[idxSec]);
-      const evName = cleanTxt(cols[idxEv]);
-      const stName = (cols[idxName] || '').trim();
-
-      if (idxTeam !== -1 && cols[idxTeam] && !document.getElementById('schoolName').value.trim()) {
-        document.getElementById('schoolName').value = cols[idxTeam].trim().toUpperCase();
-      }
-
-      if (stName) {
-        tableRows.forEach(tr => {
-          const nameIn = tr.querySelector('input[data-field="name"]');
-          if (nameIn && cleanTxt(nameIn.dataset.sec) === secName && cleanTxt(nameIn.dataset.ev) === evName) {
-            nameIn.value = stName.toUpperCase();
-            if (idxFather !== -1) tr.querySelector('input[data-field="fatherName"]').value = (cols[idxFather] || '').toUpperCase();
-            if (idxClass !== -1 && tr.querySelector('input[data-field="studentClass"]')) {
-              tr.querySelector('input[data-field="studentClass"]').value = (cols[idxClass] || '').toUpperCase();
-            }
-            if (idxDob !== -1) tr.querySelector('input[data-field="dob"]').value = fixDate(cols[idxDob]);
-            if (idxId !== -1) tr.querySelector('input[data-field="studentId"]').value = (cols[idxId] || '').toUpperCase();
-            filled++;
-          }
-        });
-      }
-    }
-    alert("✅ ফাইল থেকে " + filled + " জন শিক্ষার্থীর তথ্য ফর্মে বসে গেছে!");
+    const b64 = e.target.result;
+    activePhotoRow.dataset.photo = b64;
+    activePhotoRow.querySelector('.pic-preview-box').innerHTML = '<img src="' + b64 + '" class="thumb-preview" alt="Pic">';
   };
-  reader.readAsText(selectedFile);
+  reader.readAsDataURL(file);
 });
 
+async function loadSportsHeader() {
+  buildFormTable();
+  if (!sportsId) return;
 
-// ফর্ম সাবমিট (DOB যাচাইকরণ ও ডাটাবেসে ক্যাপিটাল লেটারে সেভ)
-document.getElementById('subBtn').addEventListener('click', async function() {
-  if (!sportsId) return alert("সঠিক শেয়ার লিংক ব্যবহার করুন!");
-  const school = document.getElementById('schoolName').value.trim().toUpperCase();
-  if (!school) return alert("বিদ্যালয়/ক্লাবের নাম লিখুন!");
+  try {
+    const res = await fetch(DB_URL + "/sports_requests/" + sportsId + ".json");
+    const info = await res.json();
+    if (info) {
+      document.getElementById('formSportTitle').innerText = (info.title || "ANNUAL SPORTS MEET").toUpperCase();
+      document.getElementById('formSportMeta').innerText =
+        "Organised By: " + (info.organiser || info.organizer || '') +
+        " | Venue: " + (info.venue || '') +
+        " | Date: " + (info.date || '') +
+        " | ID: " + sportsId;
+    }
+  } catch (e) {}
+}
 
-  const hmName = document.getElementById('hmName').value.trim().toUpperCase();
-  const hmPhone = document.getElementById('hmPhone').value.trim();
-  const rows = document.querySelectorAll('#publicFormBody tr');
-  let list = new Array();
-  let dobErrors = new Array();
+// অনলাইনে ফর্ম সাবমিট করা
+document.getElementById('submitFormBtn').addEventListener('click', async function() {
+  if (!sportsId) return alert("❌ ভুল লিংক! Sports ID পাওয়া যায়নি।");
 
-  rows.forEach(tr => {
-    const nameIn = tr.querySelector('input[data-field="name"]');
-    const dobIn = tr.querySelector('input[data-field="dob"]');
-    if (dobIn) dobIn.style.background = '';
+  const teamVal = document.getElementById('circleTeamInput').value.trim().toUpperCase();
+  const coordName = document.getElementById('coordNameInput').value.trim().toUpperCase();
+  const coordPhone = document.getElementById('coordPhoneInput').value.trim();
 
-    if (nameIn && nameIn.value.trim() !== '') {
-      const secName = nameIn.dataset.sec;
-      const evName = nameIn.dataset.ev;
-      const stName = nameIn.value.trim().toUpperCase();
-      const dobVal = dobIn.value;
+  if (!teamVal) return alert("অনুগ্রহ করে Circle / Team Name লিখুন!");
+  if (!coordName || !coordPhone) return alert("অনুগ্রহ করে Coordinator Name এবং Mobile Number লিখুন!");
 
-      const secRule = sections.find(s => s.name === secName);
-      if (!dobVal) {
-        dobIn.style.background = '#ffcdd2';
-        dobErrors.push(stName + " (" + secName + " - " + evName + "): জন্ম-তারিখ দেওয়া হয়নি!");
-      } else if (secRule && (dobVal < secRule.minDob || dobVal > secRule.maxDob)) {
-        dobIn.style.background = '#ffcdd2';
-        dobErrors.push(stName + " (" + secName + "): জন্ম-তারিখ অবশ্যই " + secRule.date + " হতে হবে!");
-      }
+  const rows = document.querySelectorAll('#entryTableBody tr');
+  const entriesToSave = [];
 
-      list.push({
-        school: school,
-        hmName: hmName,
-        hmPhone: hmPhone,
-        section: secName,
-        eventName: evName,
+  rows.forEach(function(tr) {
+    const stName = tr.querySelector('.in-name').value.trim().toUpperCase();
+    if (stName !== '') {
+      const schVal = tr.querySelector('.in-school').value.trim().toUpperCase();
+      const cirVal = tr.querySelector('.in-circle').value.trim().toUpperCase();
+      entriesToSave.push({
+        school: teamVal,
+        originalSchool: schVal || teamVal,
+        circleName: cirVal || teamVal,
+        hmName: coordName,
+        hmPhone: coordPhone,
+        section: tr.dataset.group,
+        eventName: tr.dataset.event,
         name: stName,
-        fatherName: tr.querySelector('input[data-field="fatherName"]').value.trim().toUpperCase(),
-        dob: dobVal,
-        studentId: tr.querySelector('input[data-field="studentId"]').value.trim().toUpperCase()
+        fatherName: tr.querySelector('.in-father').value.trim().toUpperCase(),
+        contactPhone: tr.querySelector('.in-contact').value.trim(),
+        studentId: tr.querySelector('.in-bsp').value.trim(),
+        photo: tr.dataset.photo || ''
       });
     }
   });
 
-  if (list.length === 0) return alert("কমপক্ষে একজন শিক্ষার্থীর নাম লিখুন!");
+  if (entriesToSave.length === 0) return alert("কমপক্ষে একজন প্রতিযোগীর নাম লিখুন!");
 
-  if (dobErrors.length > 0) {
-    return alert("❌ জন্ম-তারিখ (DOB) সঠিক নয়! নিচের তথ্যগুলো ঠিক করে আবার সাবমিট করুন:\n\n" + dobErrors.join("\n"));
-  }
-
+  this.innerText = "Submitting...";
   this.disabled = true;
-  let count = 0;
 
-  for (let i = 0; i < list.length; i++) {
-    this.innerText = "জমা হচ্ছে (" + (i + 1) + "/" + list.length + ")...";
-    try {
+  try {
+    for (let i = 0; i < entriesToSave.length; i++) {
       const res = await fetch(DB_URL + "/entries/" + sportsId + ".json", {
         method: 'POST',
-        body: JSON.stringify(list.at(i))
+        body: JSON.stringify(entriesToSave[i])
       });
-      if (res.ok) count++;
-    } catch (e) {}
+      if (!res.ok) throw new Error("টুর্নামেন্টটি LOCK করা থাকতে পারে!");
+    }
+    alert("✅ অভিনন্দন! " + entriesToSave.length + " জন প্রতিযোগীর তথ্য সফলভাবে জমা হয়েছে!");
+  } catch (err) {
+    alert("❌ সাবমিট হয়নি: " + err.message);
+  } finally {
+    this.innerText = "✅ Submit Online Form";
+    this.disabled = false;
   }
-
-  alert("ধন্যবাদ! সফলভাবে " + count + " জনের তথ্য ডাটাবেসে জমা হয়েছে!");
-  document.querySelectorAll('.cell-input').forEach(i => i.value = '');
-  this.innerText = "Submit Form Data";
-  this.disabled = false;
 });
+
+// ১. ডেটাসহ ফর্ম PDF ডাউনলোড
+document.getElementById('printFilledBtn').addEventListener('click', function() {
+  document.body.classList.remove('blank-print-mode');
+  window.print();
+});
+
+// ২. ফাঁকা অফলাইন ফর্ম PDF ডাউনলোড
+document.getElementById('printBlankBtn').addEventListener('click', function() {
+  document.body.classList.add('blank-print-mode');
+  window.print();
+  setTimeout(function() {
+    document.body.classList.remove('blank-print-mode');
+  }, 1000);
+});
+
+document.addEventListener("DOMContentLoaded", loadSportsHeader);
 </script>
 </body>
 </html>
+
