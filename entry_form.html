@@ -49,11 +49,10 @@ table.web-table th{background:#ffe0b2;color:#bf360c;font-weight:bold;text-align:
   table.print-table{width:100%;border-collapse:collapse;table-layout:fixed}
   table.print-table th,table.print-table td{border:1.1px solid #000;padding:1.5px 4px;font-size:9.8px;vertical-align:middle;word-wrap:break-word}
   table.print-table th{background:#eaeaea!important;-webkit-print-color-adjust:exact;text-align:center;font-weight:bold;height:20px}
-    .sub-cell{height:6.3mm;max-height:6.3mm;overflow:hidden;line-height:1.2}
-  .passport-slot{width:26mm;height:31mm;border:1px dashed #444;margin:auto;display:flex;align-items:center;justify-content:center;font-size:8.5px;color:#555;text-align:center;line-height:1.15}
-
+  .sub-cell{height:6.3mm;max-height:6.3mm;overflow:hidden;line-height:1.2}
   .ev-merged{font-weight:bold;text-align:center;background:#fafafa!important;-webkit-print-color-adjust:exact;font-size:10.5px}
   .pic-merged{text-align:center;padding:1.5px!important}
+  .passport-slot{width:26mm;height:31mm;border:1px dashed #444;margin:auto;display:flex;align-items:center;justify-content:center;font-size:8.5px;color:#555;text-align:center;line-height:1.15}
   .passport-slot img{width:100%;height:100%;object-fit:cover}
   .p-footer{margin-top:4px;display:flex;justify-content:space-between;align-items:flex-end;font-size:11px;font-weight:bold}
   .p-sig{border-top:1.3px solid #000;width:200px;text-align:center;padding-top:2px;margin-top:16px}
@@ -74,7 +73,7 @@ table.web-table th{background:#ffe0b2;color:#bf360c;font-weight:bold;text-align:
       <p id="formSportMeta">Organised By: ... | Venue: ... | Date: ...</p>
     </div>
     <div class="team-input-row">
-      Circle Name :- <input type="text" id="circleTeamInput" placeholder="ENTER CIRCLE OR TEAM NAME">
+      Circle / Team Name :- <input type="text" id="circleTeamInput" placeholder="ENTER CIRCLE OR TEAM NAME">
     </div>
     <input type="file" id="rowPhotoInput" accept="image/*" style="display:none;">
     <div class="table-wrap">
@@ -83,14 +82,13 @@ table.web-table th{background:#ffe0b2;color:#bf360c;font-weight:bold;text-align:
           <tr>
             <th style="width:8%;">Group</th>
             <th style="width:11%;">Events</th>
-            <th style="width:14%;">Name Of the Student</th>
+            <th style="width:14%;">Name</th>
             <th style="width:13%;">Father's Name</th>
-            <th style="width:15%;">NAME OF THE SCHOOL</th>
-            <th style="width:9%;">Contact NO</th>
-            <th style="width:9%;">NAME OF THE CIRCLE</th>
+            <th style="width:15%;">School Name</th>
+            <th style="width:9%;">Contact</th>
+            <th style="width:9%;">Circle Name</th>
             <th style="width:9%;">Date of Birth</th>
-            <th style="width:6%;">Shoe Size</th>
-            <th style="width:7%;">Student Id</th>
+            <th style="width:7%;">BSP Id</th>
             <th style="width:5%;">Picture</th>
           </tr>
         </thead>
@@ -99,7 +97,7 @@ table.web-table th{background:#ffe0b2;color:#bf360c;font-weight:bold;text-align:
     </div>
     <div class="footer-grid">
       <div>
-        <div>Name of the Coordinator :- <input type="text" id="coordNameInput" placeholder="COORDINATOR FULL NAME"></div>
+        <div>Coordinator Name :- <input type="text" id="coordNameInput" placeholder="COORDINATOR FULL NAME"></div>
         <div style="margin-top:6px;">Mobile Number :- <input type="number" id="coordPhoneInput" placeholder="10 DIGIT MOBILE NO"></div>
       </div>
     </div>
@@ -138,14 +136,13 @@ function buildFormTable() {
       if (idx === 0) tr.innerHTML += '<td rowspan="' + g.events.length + '" class="grp-cell">' + g.group + '</td>';
       tr.innerHTML +=
         '<td class="ev-cell">' + ev + '</td>' +
-        '<td><input type="text" class="cell-in in-name" placeholder="NAME OF THE STUDENT"></td>' +
+        '<td><input type="text" class="cell-in in-name" placeholder="NAME"></td>' +
         '<td><input type="text" class="cell-in in-father" placeholder="FATHER\'S NAME"></td>' +
-        '<td><input type="text" class="cell-in in-school" placeholder="NAME OF THE SCHOOL"></td>' +
-        '<td><input type="number" class="cell-in in-contact" placeholder="CONTACT NO"></td>' +
-        '<td><input type="text" class="cell-in in-circle" placeholder="NAME OF THE CIRCLE"></td>' +
+        '<td><input type="text" class="cell-in in-school" placeholder="SCHOOL NAME"></td>' +
+        '<td><input type="number" class="cell-in in-contact" placeholder="CONTACT"></td>' +
+        '<td><input type="text" class="cell-in in-circle" placeholder="CIRCLE NAME"></td>' +
         '<td><input type="date" class="cell-in in-dob"></td>' +
-        '<td><input type="text" class="cell-in in-shoe" placeholder="SIZE"></td>' +
-        '<td><input type="number" class="cell-in in-bsp" placeholder="STUDENT ID"></td>' +
+        '<td><input type="number" class="cell-in in-bsp" placeholder="BSP ID"></td>' +
         '<td style="text-align:center;"><button type="button" class="pic-btn">📷 Photo</button><div class="pic-preview-box"></div></td>';
       tr.querySelector('.pic-btn').addEventListener('click', function() {
         activePhotoRow = tr;
@@ -163,8 +160,7 @@ function buildFormTable() {
     });
   });
 }
-
-  document.getElementById('rowPhotoInput').addEventListener('change', function() {
+document.getElementById('rowPhotoInput').addEventListener('change', function() {
   const file = this.files[0];
   if (!file || !activePhotoRow) return;
   if (file.size > 600 * 1024) return alert("❌ সর্বোচ্চ 600KB-এর মধ্যে পাসপোর্ট সাইজ ছবি দিন!");
@@ -216,35 +212,25 @@ function generateSixA4Pages(isBlankMode) {
       const schName = (!isBlankMode && trMatch) ? trMatch.querySelector('.in-school').value.trim().toUpperCase() : '';
       const cirName = (!isBlankMode && trMatch) ? trMatch.querySelector('.in-circle').value.trim().toUpperCase() : '';
       const dobFmt = formatDobPrint((!isBlankMode && trMatch) ? trMatch.querySelector('.in-dob').value : '');
-      const shoeSize = (!isBlankMode && trMatch) ? trMatch.querySelector('.in-shoe').value.trim().toUpperCase() : '';
       const contact = (!isBlankMode && trMatch) ? trMatch.querySelector('.in-contact').value.trim() : '';
       const bspId = (!isBlankMode && trMatch) ? trMatch.querySelector('.in-bsp').value.trim() : '';
       const photoData = (!isBlankMode && trMatch) ? trMatch.dataset.photo : '';
       const picSlotHtml = photoData ? '<div class="passport-slot"><img src="' + photoData + '"></div>' : '<div class="passport-slot">Paste Passport<br>Size Photo</div>';
 
       rowsHtml +=
-        '<tr>' +
-          '<td rowspan="5" class="ev-merged">' + ev + '</td>' +
-          '<td colspan="2" class="sub-cell"><strong>Name of the Student:</strong> ' + stName + '</td>' +
-          '<td rowspan="5" style="text-align:center; font-weight:bold; font-size:12px;">' + shoeSize + '</td>' +
-          '<td rowspan="5" class="pic-merged">' + picSlotHtml + '</td>' +
-        '</tr>' +
+        '<tr><td rowspan="5" class="ev-merged">' + ev + '</td><td colspan="2" class="sub-cell"><strong>Name:</strong> ' + stName + '</td><td rowspan="5" style="text-align:center;"></td><td rowspan="5" class="pic-merged">' + picSlotHtml + '</td></tr>' +
         '<tr><td colspan="2" class="sub-cell"><strong>Father\'s Name:</strong> ' + fName + '</td></tr>' +
-        '<tr><td colspan="2" class="sub-cell"><strong>Name of the School:</strong> ' + schName + '</td></tr>' +
-        '<tr><td class="sub-cell"><strong>Name of the Circle:</strong> ' + cirName + '</td><td class="sub-cell"><strong>Date of Birth:</strong> ' + dobFmt + '</td></tr>' +
-        '<tr><td class="sub-cell"><strong>Contact No:</strong> ' + contact + '</td><td class="sub-cell"><strong>BSP Id:</strong> ' + bspId + '</td></tr>';
-      
-    
-
-    
+        '<tr><td colspan="2" class="sub-cell"><strong>School Name:</strong> ' + schName + '</td></tr>' +
+        '<tr><td class="sub-cell"><strong>Circle Name:</strong> ' + cirName + '</td><td class="sub-cell"><strong>Date of Birth:</strong> ' + dobFmt + '</td></tr>' +
+        '<tr><td class="sub-cell"><strong>Contact:</strong> ' + contact + '</td><td class="sub-cell"><strong>BSP Id:</strong> ' + bspId + '</td></tr>';
     });
 
     const pageDiv = document.createElement('div');
     pageDiv.className = 'a4-group-page';
     pageDiv.innerHTML =
       '<div><div class="p-header"><div class="p-motto">“শরীরমাদ্যং খলু ধর্মসাধনম্”</div><h2 class="p-title">' + sportHeaderData.title + '</h2><p class="p-meta">Organised By: ' + sportHeaderData.organiser + ' | Venue: ' + sportHeaderData.venue + ' | Date: ' + sportHeaderData.date + (sportsId ? ' | ID: ' + sportsId : '') + '</p></div>' +
-      '<div class="p-subbar"><span>Name of the e: ' + teamVal + '</span><span>Group: ' + g.group + '</span></div>' +
-      '<table class="print-table"><thead><tr><th style="width:16%;">Events</th><th style="width:33%;">Competitor Details</th><th style="width:33%;">DOB, ID &amp; Contact</th><th style="width:18%;">Passport Picture</th></tr></thead><tbody>' + rowsHtml + '</tbody></table></div>' +
+      '<div class="p-subbar"><span>Circle / Team Name: ' + teamVal + '</span><span>Group: ' + g.group + '</span></div>' +
+      '<table class="print-table"><thead><tr><th style="width:15%;">Events</th><th colspan="2" style="width:60%;">Competitor Details</th><th style="width:8%;">Shoe</th><th style="width:17%;">Passport Picture</th></tr></thead><tbody>' + rowsHtml + '</tbody></table></div>' +
       '<div class="p-footer"><div><div>Coordinator Name: ' + coordName + '</div><div style="margin-top:4px;">Mobile Number: ' + coordPhone + '</div></div><div class="p-sig">Signature of Coordinator with Seal</div></div>';
     container.appendChild(pageDiv);
   });
