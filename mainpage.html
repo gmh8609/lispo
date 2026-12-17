@@ -5,35 +5,43 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Final Result & Next Level - LiSpo</title>
 <style>
-body{font-family:sans-serif;margin:0;background:#f0f4f8;color:#222}
-.top-bar{background:#e96b0b;color:#fff;padding:12px 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
-.top-bar a{color:#fff;text-decoration:none;font-weight:bold;background:rgba(255,255,255,0.2);padding:7px 12px;border-radius:4px;font-size:13px}
-.container{max-width:1050px;margin:20px auto;padding:0 12px}
-.result-card{background:#fff;padding:22px;border-radius:8px;box-shadow:0 2px 10px rgba(0,0,0,0.08);border:2px solid #1b5e20;margin-bottom:20px}
-.header-box{text-align:center;border-bottom:2px solid #000;padding-bottom:12px;margin-bottom:18px}
-.header-box h1{margin:0;color:#1b5e20;font-size:24px}
+@page{size:A4 landscape;margin:6mm}
+body{font-family:sans-serif;margin:0;background:#fff8f1;color:#222}
+.top-bar{background:linear-gradient(135deg,#d84315,#ef6c00);color:#fff;padding:13px 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;box-shadow:0 2px 8px rgba(216,67,21,0.25)}
+.top-bar a{color:#fff;text-decoration:none;font-weight:bold;background:rgba(255,255,255,0.2);padding:7px 13px;border-radius:5px;font-size:13px;border:1px solid rgba(255,255,255,0.4)}
+.container{max-width:1100px;margin:20px auto;padding:0 12px}
+.result-card{background:#fff;padding:22px;border-radius:10px;box-shadow:0 3px 12px rgba(216,67,21,0.1);border:2px solid #e65100;margin-bottom:20px}
+.header-box{text-align:center;border-bottom:2px solid #bf360c;padding-bottom:12px;margin-bottom:16px}
+.motto-txt{font-size:15px;font-weight:bold;color:#bf360c;margin-bottom:4px}
+.header-box h1{margin:0;color:#d84315;font-size:24px}
 .header-box h3{margin:5px 0;color:#333;font-size:16px}
-.header-box p{margin:4px 0 0;font-size:14px;color:#555;font-weight:bold}
+.header-box p{margin:4px 0 0;font-size:13.5px;color:#555;font-weight:bold}
 .controls{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:15px}
-.controls select{padding:8px 12px;border:1.5px solid #1b5e20;border-radius:4px;font-weight:bold;font-size:14px}
-.btn-pdf{background:#1565c0;color:#fff;border:none;padding:9px 16px;border-radius:4px;font-weight:bold;cursor:pointer;font-size:14px}
-.btn-green{background:#2e7d32;color:#fff;border:none;padding:10px 16px;border-radius:4px;font-weight:bold;cursor:pointer;font-size:14px}
-.btn-orange{background:#e65100;color:#fff;border:none;padding:10px 16px;border-radius:4px;font-weight:bold;cursor:pointer;font-size:14px}
-.btn-danger{background:#c62828;color:#fff;border:none;padding:11px 18px;border-radius:4px;font-weight:bold;cursor:pointer;font-size:14px}
+.controls select{padding:8px 12px;border:1.5px solid #e65100;border-radius:5px;font-weight:bold;font-size:14px;background:#fff3e0;color:#bf360c}
+.btn-saffron{background:#e65100;color:#fff;border:none;padding:9px 16px;border-radius:5px;font-weight:bold;cursor:pointer;font-size:13.5px}
+.btn-dark-saffron{background:#bf360c;color:#fff;border:none;padding:10px 16px;border-radius:5px;font-weight:bold;cursor:pointer;font-size:13.5px}
+.btn-amber{background:#f57c00;color:#fff;border:none;padding:10px 16px;border-radius:5px;font-weight:bold;cursor:pointer;font-size:13.5px}
+.btn-danger{background:#b71c1c;color:#fff;border:none;padding:10px 16px;border-radius:5px;font-weight:bold;cursor:pointer;font-size:13.5px}
 .table-wrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;min-width:680px}
-th,td{border:1.5px solid #000;padding:8px 10px;font-size:14px;text-align:left}
-th{background:#e8f5e9;color:#1b5e20;font-weight:bold;text-align:center}
+table{width:100%;border-collapse:collapse;min-width:800px;table-layout:fixed}
+th,td{border:1.3px solid #000;padding:4px 6px;font-size:12.5px;text-align:left;word-wrap:break-word;overflow:hidden;vertical-align:middle}
+th{background:#ffe0b2;color:#bf360c;font-weight:bold;text-align:center;height:32px}
+tbody td{height:44px;max-height:44px}
+.thumb-pic{width:34px;height:40px;object-fit:cover;border:1px solid #bf360c;border-radius:3px;display:block;margin:auto}
+.no-pic{font-size:10px;color:#777;text-align:center}
 .rank-1{background:#fff8e1;font-weight:bold;color:#b8860b;text-align:center}
 .rank-2{background:#f5f5f5;font-weight:bold;color:#424242;text-align:center}
 .rank-3{background:#fbe9e7;font-weight:bold;color:#bf360c;text-align:center}
-.next-level-box{background:#e3f2fd;border:2px solid #1565c0;padding:20px;border-radius:8px;margin-bottom:20px}
-.danger-box{background:#ffebee;border:2px solid #c62828;padding:18px;border-radius:8px;margin-bottom:30px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
-.sig-area{display:none;justify-content:space-between;margin-top:80px;padding:0 20px;font-weight:bold;font-size:15px}
+.next-level-box{background:#fff3e0;border:2px solid #ef6c00;padding:20px;border-radius:10px;margin-bottom:20px}
+.danger-box{background:#ffebee;border:2px solid #c62828;padding:18px;border-radius:10px;margin-bottom:30px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.sig-area{display:none;justify-content:space-between;margin-top:45px;padding:0 20px;font-weight:bold;font-size:14px}
 @media print{
   .no-print{display:none!important}
   body{background:#fff}
-  .result-card{box-shadow:none;border:2px solid #000;padding:15px}
+  .result-card{box-shadow:none;border:1.5px solid #000;padding:10px}
+  table{min-width:100%}
+  th,td{padding:3px 4px;font-size:11px}
+  tbody td{height:40px;max-height:40px}
   .sig-area{display:flex!important}
 }
 </style>
@@ -51,19 +59,20 @@ th{background:#e8f5e9;color:#1b5e20;font-weight:bold;text-align:center}
 <div class="container">
   <div class="result-card">
     <div class="header-box">
+      <div class="motto-txt">“শরীরমাদ্যং খলু ধর্মসাধনম্”</div>
       <h1 id="resTitle">Annual Sports Meet</h1>
       <h3 id="resOrganiser">Organised By - ...</h3>
       <p id="resMeta">Venue: ... | Date: ... | Sports ID: ...</p>
-      <div id="sheetBadgeTitle" style="display:inline-block;background:#1b5e20;color:#fff;padding:4px 16px;border-radius:15px;font-size:13px;font-weight:bold;margin-top:8px;">
+      <div id="sheetBadgeTitle" style="display:inline-block;background:#d84315;color:#fff;padding:4px 18px;border-radius:15px;font-size:13px;font-weight:bold;margin-top:8px;">
         FINAL RESULT SHEET (বিজয়ীদের তালিকা)
       </div>
     </div>
 
     <div class="controls no-print">
       <div>
-        <label style="font-weight:bold;font-size:14px;">বিভাগ ফিল্টার: </label>
+        <label style="font-weight:bold;font-size:14px;color:#bf360c;">বিভাগ ফিল্টার: </label>
         <select id="bivagFilter">
-          <option value="ALL">সকল বিভাগ</option>
+          <option value="ALL">সকল বিভাগ (All Bivag)</option>
           <option value="ONLY_1ST">শুধুমাত্র 1st স্থানাধিকারী (Next Level)</option>
           <option value="বালক 'ক'">বালক 'ক'</option>
           <option value="বালক 'খ'">বালক 'খ'</option>
@@ -73,23 +82,25 @@ th{background:#e8f5e9;color:#1b5e20;font-weight:bold;text-align:center}
           <option value="বালিকা 'গ'">বালিকা 'গ'</option>
         </select>
       </div>
-      <button type="button" id="printMainPdfBtn" class="btn-pdf">📥 Download / Print Result PDF</button>
+      <button type="button" id="printMainPdfBtn" class="btn-saffron">📥 Download / Print Result PDF (A4 Landscape)</button>
     </div>
 
     <div class="table-wrap">
       <table>
         <thead>
           <tr>
-            <th style="width:105px;">বিভাগ</th>
-            <th>প্রতিযোগিতার নাম (Event)</th>
-            <th style="width:85px;">স্থান (Rank)</th>
-            <th>প্রতিযোগীর নাম (Name)</th>
-            <th>পিতার নাম (Father's Name)</th>
-            <th>বিদ্যালয় / ক্লাবের নাম (School)</th>
+            <th style="width:9%;">বিভাগ</th>
+            <th style="width:14%;">প্রতিযোগিতার নাম</th>
+            <th style="width:7%;">স্থান</th>
+            <th style="width:6%;">Photo</th>
+            <th style="width:17%;">প্রতিযোগীর নাম</th>
+            <th style="width:15%;">পিতার নাম</th>
+            <th style="width:17%;">School Name</th>
+            <th style="width:15%;">Team Name</th>
           </tr>
         </thead>
         <tbody id="finalResultBody">
-          <tr><td colspan="6" style="text-align:center;padding:20px;">ফলাফল লোড হচ্ছে...</td></tr>
+          <tr><td colspan="8" style="text-align:center;padding:20px;">ফলাফল লোড হচ্ছে...</td></tr>
         </tbody>
       </table>
     </div>
@@ -101,23 +112,24 @@ th{background:#e8f5e9;color:#1b5e20;font-weight:bold;text-align:center}
   </div>
 
   <div class="next-level-box no-print">
-    <h3 style="margin-top:0;color:#0d47a1;">🚀 Next Level Qualification (১ম স্থানাধিকারীদের পরবর্তী স্তরে পাঠানো)</h3>
+    <h3 style="margin-top:0;color:#bf360c;">🚀 Next Level Qualification (১ম স্থানাধিকারীদের পরবর্তী স্তরে পাঠানো)</h3>
     <p style="font-size:14px;color:#333;margin-bottom:14px;">
-      মোট ১ম স্থানাধিকারী (1st Position): <strong id="firstPlaceCount" style="color:#1b5e20;font-size:16px;">0 জন</strong>। 
-      পরবর্তী স্তরে দলগত নাম <strong>School Name (Organiser Name)</strong> ফরম্যাটে যুক্ত হবে:
+      মোট ১ম স্থানাধিকারী (1st Position): <strong id="firstPlaceCount" style="color:#d84315;font-size:16px;">0 জন</strong>। 
+      পরবর্তী স্তরে পাঠানোর আগে ১ম স্থানাধিকারীদের পাসপোর্ট সাইজ ছবি আপলোড করে নিন:
     </p>
 
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px;">
-      <button type="button" id="downloadNextCsvBtn" class="btn-green">📊 Download Next Level CSV (Excel)</button>
-      <button type="button" id="printNextPdfBtn" class="btn-pdf">📄 Download 1st Winners PDF</button>
+      <button type="button" id="openPhotoUploadBtn" class="btn-dark-saffron">📷 Upload 1st Winners Photo (Max 600KB)</button>
+      <button type="button" id="downloadNextCsvBtn" class="btn-amber">📊 Download Next Level CSV (Excel)</button>
+      <button type="button" id="printNextPdfBtn" class="btn-saffron">📄 Download 1st Winners PDF</button>
     </div>
 
-    <div style="background:#fff;padding:14px;border-radius:6px;border:1px dashed #1565c0;display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+    <div style="background:#fff;padding:14px;border-radius:6px;border:1.5px dashed #e65100;display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
       <div style="flex:1;min-width:220px;">
-        <label style="font-size:13px;font-weight:bold;display:block;margin-bottom:4px;color:#0d47a1;">পরবর্তী স্তরের Sports ID (যেমন Block/District ID):</label>
-        <input type="text" id="targetSportsIdInput" placeholder="যেমন: LISPO4521" style="width:100%;padding:9px;border:1px solid #ccc;border-radius:4px;box-sizing:border-box;font-size:14px;">
+        <label style="font-size:13px;font-weight:bold;display:block;margin-bottom:4px;color:#bf360c;">পরবর্তী স্তরের Sports ID (যেমন Block/District ID):</label>
+        <input type="text" id="targetSportsIdInput" placeholder="যেমন: LISPO4521" style="width:100%;padding:9px;border:1.5px solid #ef6c00;border-radius:4px;box-sizing:border-box;font-size:14px;">
       </div>
-      <button type="button" id="transferNextIdBtn" class="btn-orange" style="margin-top:18px;">📲 Send Directly to Next Sports ID</button>
+      <button type="button" id="transferNextIdBtn" class="btn-dark-saffron" style="margin-top:18px;">📲 Send Directly to Next Sports ID</button>
     </div>
   </div>
 
@@ -129,9 +141,11 @@ th{background:#e8f5e9;color:#1b5e20;font-weight:bold;text-align:center}
     <button type="button" id="deleteAllSportsBtn" class="btn-danger">🗑️ Request for Delete Sports & Erase All Data</button>
   </div>
 </div>
-<script>
+
+  <script>
+const DB_URL = "https://lispo-us-default-rtdb.firebaseio.com";
+
 document.addEventListener("DOMContentLoaded", async function() {
-  const DB_URL = "https://lispo-us-default-rtdb.firebaseio.com";
   let sportsId = new URLSearchParams(window.location.search).get('sportsId');
 
   if (!sportsId) {
@@ -142,40 +156,44 @@ document.addEventListener("DOMContentLoaded", async function() {
   }
 
   if (!sportsId) {
-    document.getElementById('finalResultBody').innerHTML = '<tr><td colspan="6" style="text-align:center;color:red;">কোনো Sports ID পাওয়া যায়নি! অনুগ্রহ করে Admin Panel থেকে আসুন।</td></tr>';
+    document.getElementById('finalResultBody').innerHTML = '<tr><td colspan="8" style="text-align:center;color:red;">কোনো Sports ID পাওয়া যায়নি! অনুগ্রহ করে Admin Panel থেকে আসুন।</td></tr>';
     return;
   }
 
-  let allWinners = new Array();
-  let firstPlaceList = new Array();
+  document.getElementById('openPhotoUploadBtn').addEventListener('click', function() {
+    window.open('upload_1st_photos.html?sportsId=' + sportsId, '_blank');
+  });
+
+  let allWinners = [];
+  let firstPlaceList = [];
   let currentSportInfo = null;
 
   try {
-    const infoRes = await fetch(DB_URL + "/sports_requests/" + sportsId + ".json");
+    const [infoRes, entRes] = await Promise.all([
+      fetch(DB_URL + "/sports_requests/" + sportsId + ".json"),
+      fetch(DB_URL + "/entries/" + sportsId + ".json?t=" + Date.now())
+    ]);
+
     const info = await infoRes.json();
     currentSportInfo = info;
     if (info) {
       document.getElementById('resTitle').innerText = info.title || 'Annual Sports Meet';
-      document.getElementById('resOrganiser').innerText = "Organised By - " + (info.organiser || '');
+      document.getElementById('resOrganiser').innerText = "Organised By - " + (info.organiser || info.organizer || '');
       document.getElementById('resMeta').innerText = "Venue: " + (info.venue || '') + " | Date: " + (info.date || '') + " | Sports ID: " + sportsId;
     }
 
-    const entRes = await fetch(DB_URL + "/entries/" + sportsId + ".json?t=" + Date.now());
     const entData = await entRes.json();
-
     if (entData) {
-      Object.values(entData).forEach(item => {
+      Object.values(entData).forEach(function(item) {
         if (item && (item.rank == "1" || item.rank == "2" || item.rank == "3")) {
           allWinners.push(item);
-          if (item.rank == "1") {
-            firstPlaceList.push(item);
-          }
+          if (item.rank == "1") firstPlaceList.push(item);
         }
       });
     }
 
-    const sectionOrder = new Array("বালক 'ক'", "বালক 'খ'", "বালক 'গ'", "বালিকা 'ক'", "বালিকা 'খ'", "বালিকা 'গ'");
-    const sortFn = (a, b) => {
+    const sectionOrder = ["বালক 'ক'", "বালক 'খ'", "বালক 'গ'", "বালিকা 'ক'", "বালিকা 'খ'", "বালিকা 'গ'"];
+    const sortFn = function(a, b) {
       const secDiff = sectionOrder.indexOf(a.section) - sectionOrder.indexOf(b.section);
       if (secDiff !== 0) return secDiff;
       if (a.eventName !== b.eventName) return (a.eventName || '').localeCompare(b.eventName || '');
@@ -188,7 +206,7 @@ document.addEventListener("DOMContentLoaded", async function() {
     document.getElementById('firstPlaceCount').innerText = firstPlaceList.length + " জন";
     renderTable("ALL");
   } catch (err) {
-    document.getElementById('finalResultBody').innerHTML = '<tr><td colspan="6" style="text-align:center;color:red;">ফলাফল লোড করতে সমস্যা হয়েছে: ' + err.message + '</td></tr>';
+    document.getElementById('finalResultBody').innerHTML = '<tr><td colspan="8" style="text-align:center;color:red;">ফলাফল লোড করতে সমস্যা হয়েছে: ' + err.message + '</td></tr>';
   }
 
   function renderTable(filterType) {
@@ -200,30 +218,35 @@ document.addEventListener("DOMContentLoaded", async function() {
       filtered = firstPlaceList;
       document.getElementById('sheetBadgeTitle').innerText = "NEXT LEVEL QUALIFIED LIST (১ম স্থানাধিকারীদের তালিকা)";
     } else if (filterType !== "ALL") {
-      filtered = allWinners.filter(w => w.section === filterType);
+      filtered = allWinners.filter(function(w) { return w.section === filterType; });
       document.getElementById('sheetBadgeTitle').innerText = "FINAL RESULT SHEET - " + filterType;
     } else {
       document.getElementById('sheetBadgeTitle').innerText = "FINAL RESULT SHEET (বিজয়ীদের তালিকা)";
     }
 
     if (filtered.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:20px;color:#666;">কোনো ফলাফল পাওয়া যায়নি।</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:20px;color:#666;">কোনো ফলাফল পাওয়া যায়নি।</td></tr>';
       return;
     }
 
-    filtered.forEach(w => {
+    filtered.forEach(function(w) {
       const r = Number(w.rank);
       const badge = r === 1 ? '🥇 1st' : r === 2 ? '🥈 2nd' : '🥉 3rd';
       const rankClass = r === 1 ? 'rank-1' : r === 2 ? 'rank-2' : 'rank-3';
+      const permSchool = w.originalSchool || w.school || '';
+      const teamName = (w.originalSchool && w.originalSchool.trim() !== (w.school || '').trim()) ? w.school : '';
+      const picHtml = w.photo ? '<img src="' + w.photo + '" class="thumb-pic" alt="Photo">' : '<div class="no-pic">No Photo</div>';
 
       const tr = document.createElement('tr');
       tr.innerHTML =
         '<td style="text-align:center;font-weight:bold;">' + (w.section || '') + '</td>' +
         '<td><strong>' + (w.eventName || '') + '</strong></td>' +
         '<td class="' + rankClass + '">' + badge + '</td>' +
+        '<td>' + picHtml + '</td>' +
         '<td><strong>' + (w.name || '') + '</strong></td>' +
         '<td>' + (w.fatherName || '-') + '</td>' +
-        '<td>' + (w.school || '') + '</td>';
+        '<td>' + permSchool + '</td>' +
+        '<td><strong>' + teamName + '</strong></td>';
       tbody.appendChild(tr);
     });
   }
@@ -243,29 +266,27 @@ document.addEventListener("DOMContentLoaded", async function() {
     window.print();
   });
 
-  // CSV ডাউনলোড: School Name (Organiser Name) ফরম্যাটে
   document.getElementById('downloadNextCsvBtn').addEventListener('click', function() {
     if (firstPlaceList.length === 0) return alert("ডাউনলোড করার মতো কোনো 1st স্থানাধিকারী নেই!");
 
-    const orgName = (currentSportInfo && currentSportInfo.organiser) ? currentSportInfo.organiser.toUpperCase() : "";
-   
-        let csv = "\uFEFFবিভাগ,প্রতিযোগিতার নাম,শিক্ষার্থীর নাম,পিতার নাম,জন্ম-তারিখ (YYYY-MM-DD),Student ID,1st Level School (Permanent),Next Level Team (Organiser)\n";
-    firstPlaceList.forEach(w => {
+    const orgName = (currentSportInfo && (currentSportInfo.organiser || currentSportInfo.organizer))
+      ? (currentSportInfo.organiser || currentSportInfo.organizer).toUpperCase() : "";
+    let csv = "\uFEFFবিভাগ,প্রতিযোগিতার নাম,শিক্ষার্থীর নাম,পিতার নাম,শ্রেণি,জন্ম-তারিখ,Student ID,1st Level School (Permanent),Next Level Team (Organiser)\n";
+    firstPlaceList.forEach(function(w) {
       const permSchool = (w.originalSchool || w.school || '').toUpperCase();
-      csv += '"' + (w.section || '') + '","' + (w.eventName || '') + '","' + (w.name || '') + '","' + (w.fatherName || '') + '","' + (w.dob || '') + '","' + (w.studentId || '') + '","' + permSchool + '","' + orgName + '"\n';
+      csv += '"' + (w.section || '') + '","' + (w.eventName || '') + '","' + (w.name || '') + '","' + (w.fatherName || '') + '","' + (w.studentClass || '') + '","' + (w.dob || '') + '","' + (w.studentId || '') + '","' + permSchool + '","' + orgName + '"\n';
     });
 
-
-    const blob = new Blob(new Array(csv), { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const a = document.createElement("a");
-    a.href = url;
+    a.href = URL.createObjectURL(blob);
     a.download = "Next_Level_" + (orgName || sportsId) + ".csv";
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
   });
-  // ডাইরেক্ট ট্রান্সফার: School Name (Organiser Name) ফরম্যাটে
+
+    // পরবর্তী স্তরের Sports ID-তে ছবিসহ ডাইরেক্ট ট্রান্সফার
   document.getElementById('transferNextIdBtn').addEventListener('click', async function() {
     if (firstPlaceList.length === 0) return alert("পাঠানোর মতো কোনো 1st স্থানাধিকারী নেই!");
 
@@ -285,17 +306,17 @@ document.addEventListener("DOMContentLoaded", async function() {
         return;
       }
 
-      if (!confirm("আপনি কি " + firstPlaceList.length + " জন ১ম স্থানাধিকারীর তথ্য '" + targetInfo.title + " (" + targetId + ")'-এ পাঠাতে চান?")) return;
+      if (!confirm("আপনি কি " + firstPlaceList.length + " জন ১ম স্থানাধিকারীর তথ্য ও ছবি '" + targetInfo.title + " (" + targetId + ")'-এ পাঠাতে চান?")) return;
 
-      const senderOrg = (currentSportInfo && currentSportInfo.organiser) ? currentSportInfo.organiser.toUpperCase() : "";
+      const senderOrg = (currentSportInfo && (currentSportInfo.organiser || currentSportInfo.organizer))
+        ? (currentSportInfo.organiser || currentSportInfo.organizer).toUpperCase() : "";
       let sentCount = 0;
 
       for (let i = 0; i < firstPlaceList.length; i++) {
-        const w = firstPlaceList.at(i);
+        const w = firstPlaceList[i];
         this.innerText = "পাঠানো হচ্ছে (" + (i + 1) + "/" + firstPlaceList.length + ")...";
-        
-                const permanentSchool = (w.originalSchool || w.school || '').toUpperCase();
-        const nextTeamName = senderOrg ? senderOrg.toUpperCase() : permanentSchool;
+        const permanentSchool = (w.originalSchool || w.school || '').toUpperCase();
+        const nextTeamName = senderOrg ? senderOrg : permanentSchool;
 
         const nextEntry = {
           school: nextTeamName,
@@ -307,10 +328,11 @@ document.addEventListener("DOMContentLoaded", async function() {
           eventName: w.eventName,
           name: w.name,
           fatherName: w.fatherName || '',
+          studentClass: w.studentClass || '',
           dob: w.dob || '',
-          studentId: w.studentId || ''
+          studentId: w.studentId || '',
+          photo: w.photo || ''
         };
-
         const res = await fetch(DB_URL + "/entries/" + targetId + ".json", {
           method: 'POST',
           body: JSON.stringify(nextEntry)
@@ -318,7 +340,7 @@ document.addEventListener("DOMContentLoaded", async function() {
         if (res.ok) sentCount++;
       }
 
-      alert("✅ দারুণ! সফলভাবে " + sentCount + " জন ১ম স্থানাধিকারীর তথ্য '" + targetInfo.title + "' (" + targetId + ")-এ পাঠানো হয়েছে!");
+      alert("✅ দারুণ! সফলভাবে " + sentCount + " জন ১ম স্থানাধিকারীর তথ্য ও ছবি '" + targetInfo.title + "' (" + targetId + ")-এ পাঠানো হয়েছে!");
       document.getElementById('targetSportsIdInput').value = '';
     } catch (e) {
       alert("ট্রান্সফার সমস্যা: " + e.message);
@@ -345,7 +367,7 @@ document.addEventListener("DOMContentLoaded", async function() {
         titleEl.style.color = "#1b5e20";
         descEl.innerText = "Developer আপনার ডিলিট অনুরোধ অনুমোদন করেছেন। নিচের বাটনে চাপলে সমস্ত ডেটা স্থায়ীভাবে মুছে যাবে।";
         btn.innerText = "🗑️ Delete Sports & Erase All Data";
-        btn.style.background = "#c62828";
+        btn.style.background = "#b71c1c";
         btn.disabled = false;
       } else if (reqData && reqData.status === "Pending") {
         deleteApprovalStatus = "PENDING";
@@ -409,7 +431,7 @@ document.addEventListener("DOMContentLoaded", async function() {
     const delReqObj = {
       sportsId: sportsId,
       title: (currentSportInfo && currentSportInfo.title) ? currentSportInfo.title : "Sports Event",
-      organiser: (currentSportInfo && currentSportInfo.organiser) ? currentSportInfo.organiser : "",
+      organiser: (currentSportInfo && (currentSportInfo.organiser || currentSportInfo.organizer)) ? (currentSportInfo.organiser || currentSportInfo.organizer) : "",
       requestedAt: new Date().toLocaleString(),
       status: "Pending"
     };
@@ -432,3 +454,5 @@ document.addEventListener("DOMContentLoaded", async function() {
 </script>
 </body>
 </html>
+
+                          
