@@ -33,11 +33,18 @@
   <video id="localVideo" autoplay playsinline muted></video>
   <div class="status" id="statusText">ক্যামেরা সিলেক্ট করে Start বাটনে চাপুন</div>
 </div>
-
 <script>
 const DB_URL = "https://" + ["lispo-us-default-rtdb", "firebaseio", "com"].join(".");
-const STUN_URL = "stun:stun.l." + ["google", "com:19302"].join(".");
-const rtcConfig = { iceServers: [{ urls: STUN_URL }] };
+const rtcConfig = {
+  iceServers: [
+    { urls: "stun:stun.l." + ["google", "com:19302"].join(".") },
+    {
+      urls: "turn:openrelay." + ["metered", "ca:80"].join("."),
+      username: "openrelayproject",
+      credential: "openrelayproject"
+    }
+  ]
+};
 
 let localStream = null;
 let pc = null;
@@ -58,12 +65,11 @@ async function initCameraNode() {
   try {
     if (localStream) localStream.getTracks().forEach(t => t.stop());
     localStream = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: facing, width: { ideal: 1280 }, height: { ideal: 720 } },
+      video: { facingMode: facing, width: { ideal: 640 }, height: { ideal: 360 } },
       audio: false
     });
     document.getElementById('localVideo').srcObject = localStream;
     st.innerText = "⏳ কন্ট্রোল রুমের সাথে সংযোগ হচ্ছে...";
-
     await createOfferForRoom(camId);
   } catch (e) {
     st.innerText = "❌ ক্যামেরা চালু হয়নি: " + e.message;
@@ -85,8 +91,8 @@ async function createOfferForRoom(camId) {
     if (pc.connectionState === 'connected') {
       st.innerText = `✅ ${camId.toUpperCase()} Live Connected!`;
       st.style.color = "#4ade80";
-    } else if (pc.connectionState === 'disconnected' || pc.connectionState === 'failed') {
-      st.innerText = "🔄 সংযোগ বিচ্ছিন্ন! আবার চেষ্টা হচ্ছে...";
+    } else if (pc.connectionState === 'failed') {
+      st.innerText = "🔄 সংযোগ ব্যর্থ! আবার চেষ্টা হচ্ছে...";
       createOfferForRoom(camId);
     }
   };
@@ -94,42 +100,35 @@ async function createOfferForRoom(camId) {
   const offer = await pc.createOffer();
   await pc.setLocalDescription(offer);
 
-  // ২ সেকেন্ড অপেক্ষা করে সব ICE candidates একসাথে Firebase-এ পাঠানো
-  setTimeout(async () => {
-    await fetch(`${DB_URL}/live_cams/${camId}.json`, {
-      method: 'PUT',
-      body: JSON.stringify({
-        offer: { type: offer.type, sdp: offer.sdp },
-        camCandidates: candidates,
-        updatedAt: Date.now()
-      })
-    });
-    st.innerText = `📡 ${camId.toUpperCase()} Ready! কন্ট্রোল রুম থেকে কানেক্ট হওয়ার অপেক্ষায়...`;
-  }, 2000);
+  // ICE gathering শেষ হওয়া পর্যন্ত অপেক্ষা (সর্বোচ্চ ২.৫ সেকেন্ড)
+  await new Promise(r => setTimeout(r, 2500));
 
-  // কন্ট্রোল রুম থেকে Answer এসেছে কি না চেক করা
+  await fetch(`${DB_URL}/live_cams/${camId}.json`, {
+    method: 'PUT',
+    body: JSON.stringify({
+      offer: { type: offer.type, sdp: offer.sdp },
+      camCandidates: candidates,
+      updatedAt: Date.now()
+    })
+  });
+  st.innerText = `📡 ${camId.toUpperCase()} Ready! Director Studio ওপেন করুন...`;
+
   pollTimer = setInterval(async () => {
-    const res = await fetch(`${DB_URL}/live_cams/${camId}.json`);
-    const data = await res.json();
-    if (!data) return;
-
-    // যদি কন্ট্রোল রুম থেকে রি-কানেক্ট রিকোয়েস্ট আসে
-    if (data.reconnectReq && !pc.currentRemoteDescription) {
-      clearInterval(pollTimer);
-      createOfferForRoom(camId);
-      return;
-    }
-
-    if (data.answer && !pc.currentRemoteDescription) {
-      await pc.setRemoteDescription(new RTCSessionDescription(data.answer));
-      if (data.roomCandidates) {
-        for (const c of data.roomCandidates) {
-          await pc.addIceCandidate(new RTCIceCandidate(c));
+    try {
+      const res = await fetch(`${DB_URL}/live_cams/${camId}.json`);
+      const data = await res.json();
+      if (data && data.answer && !pc.currentRemoteDescription) {
+        await pc.setRemoteDescription(new RTCSessionDescription(data.answer));
+        if (data.roomCandidates) {
+          for (const c of data.roomCandidates) {
+            await pc.addIceCandidate(new RTCIceCandidate(c));
+          }
         }
       }
-    }
-  }, 2500);
+    } catch (e) {}
+  }, 2000);
 }
 </script>
+
 </body>
 </html>
