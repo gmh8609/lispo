@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LiSpo - Field Camera Node</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #0f172a; color: #fff; font-family: sans-serif; padding: 15px; text-align: center; }
+  .box { max-width: 450px; margin: 10px auto; background: #1e293b; padding: 16px; border-radius: 10px; border: 2px solid #f59e0b; }
+  select, button { width: 100%; padding: 12px; margin-top: 10px; border-radius: 6px; font-size: 15px; font-weight: bold; border: none; }
+  select { background: #0f172a; color: #ffd700; border: 1.5px solid #ffd700; }
+  .btn-start { background: #16a34a; color: #fff; cursor: pointer; }
+  .btn-flip { background: #2563eb; color: #fff; cursor: pointer; }
+  video { width: 100%; aspect-ratio: 16/9; background: #000; border-radius: 8px; margin-top: 12px; border: 1.5px solid #475569; object-fit: cover; }
+  .status { margin-top: 10px; padding: 8px; border-radius: 5px; background: #334155; font-size: 13px; color: #38bdf8; }
+</style>
+</head>
+<body>
+
+<div class="box">
+  <h3 style="color:#fbbf24;">📹 LiSpo Field Camera</h3>
+  <select id="camSelect">
+    <option value="cam1">CAM 1</option>
+    <option value="cam2">CAM 2</option>
+    <option value="cam3">CAM 3</option>
+    <option value="cam4">CAM 4</option>
+    <option value="cam5">CAM 5</option>
+    <option value="cam6">CAM 6</option>
+  </select>
+  <button class="btn-start" onclick="initCameraNode()">📡 Connect & Start Camera</button>
+  <button class="btn-flip" onclick="flipCam()">🔄 Flip Front / Back</button>
+  <video id="localVideo" autoplay playsinline muted></video>
+  <div class="status" id="statusText">ক্যামেরা সিলেক্ট করে Start বাটনে চাপুন</div>
+</div>
+
+<script>
+const DB_URL = "https://" + ["lispo-us-default-rtdb", "firebaseio", "com"].join(".");
+const STUN_URL = "stun:stun.l." + ["google", "com:19302"].join(".");
+const rtcConfig = { iceServers: [{ urls: STUN_URL }] };
+
+let localStream = null;
+let pc = null;
+let facing = "environment";
+let pollTimer = null;
+
+async function flipCam() {
+  facing = (facing === "environment") ? "user" : "environment";
+  if (localStream) await initCameraNode();
+}
+
+async function initCameraNode() {
+  const camId = document.getElementById('camSelect').value;
+  const st = document.getElementById('statusText');
+  if (pollTimer) clearInterval(pollTimer);
+  if (pc) pc.close();
+
+  try {
+    if (localStream) localStream.getTracks().forEach(t => t.stop());
+    localStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: facing, width: { ideal: 1280 }, height: { ideal: 720 } },
+      audio: false
+    });
+    document.getElementById('localVideo').srcObject = localStream;
+    st.innerText = "⏳ কন্ট্রোল রুমের সাথে সংযোগ হচ্ছে...";
+
+    await createOfferForRoom(camId);
+  } catch (e) {
+    st.innerText = "❌ ক্যামেরা চালু হয়নি: " + e.message;
+  }
+}
+
+async function createOfferForRoom(camId) {
+  const st = document.getElementById('statusText');
+  pc = new RTCPeerConnection(rtcConfig);
+  const candidates = [];
+
+  localStream.getTracks().forEach(track => pc.addTrack(track, localStream));
+
+  pc.onicecandidate = e => {
+    if (e.candidate) candidates.push(e.candidate.toJSON());
+  };
+
+  pc.onconnectionstatechange = () => {
+    if (pc.connectionState === 'connected') {
+      st.innerText = `✅ ${camId.toUpperCase()} Live Connected!`;
+      st.style.color = "#4ade80";
+    } else if (pc.connectionState === 'disconnected' || pc.connectionState === 'failed') {
+      st.innerText = "🔄 সংযোগ বিচ্ছিন্ন! আবার চেষ্টা হচ্ছে...";
+      createOfferForRoom(camId);
+    }
+  };
+
+  const offer = await pc.createOffer();
+  await pc.setLocalDescription(offer);
+
+  // ২ সেকেন্ড অপেক্ষা করে সব ICE candidates একসাথে Firebase-এ পাঠানো
+  setTimeout(async () => {
+    await fetch(`${DB_URL}/live_cams/${camId}.json`, {
+      method: 'PUT',
+      body: JSON.stringify({
+        offer: { type: offer.type, sdp: offer.sdp },
+        camCandidates: candidates,
+        updatedAt: Date.now()
+      })
+    });
+    st.innerText = `📡 ${camId.toUpperCase()} Ready! কন্ট্রোল রুম থেকে কানেক্ট হওয়ার অপেক্ষায়...`;
+  }, 2000);
+
+  // কন্ট্রোল রুম থেকে Answer এসেছে কি না চেক করা
+  pollTimer = setInterval(async () => {
+    const res = await fetch(`${DB_URL}/live_cams/${camId}.json`);
+    const data = await res.json();
+    if (!data) return;
+
+    // যদি কন্ট্রোল রুম থেকে রি-কানেক্ট রিকোয়েস্ট আসে
+    if (data.reconnectReq && !pc.currentRemoteDescription) {
+      clearInterval(pollTimer);
+      createOfferForRoom(camId);
+      return;
+    }
+
+    if (data.answer && !pc.currentRemoteDescription) {
+      await pc.setRemoteDescription(new RTCSessionDescription(data.answer));
+      if (data.roomCandidates) {
+        for (const c of data.roomCandidates) {
+          await pc.addIceCandidate(new RTCIceCandidate(c));
+        }
+      }
+    }
+  }, 2500);
+}
+</script>
+</body>
+</html>
