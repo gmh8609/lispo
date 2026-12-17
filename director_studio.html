@@ -118,11 +118,22 @@
     <button class="btn-go-live" id="directorGoLiveBtn" onclick="toggleDirectorLive()">🚀 Broadcast 6-Cam Live to YouTube / FB</button>
   </div>
 </div>
+
+ 
 <script>
 const DB_URL = "https://" + ["lispo-us-default-rtdb", "firebaseio", "com"].join(".");
-const STUN_URL = "stun:stun.l." + ["google", "com:19302"].join(".");
 const RENDER_WS = "wss://" + ["lispo-rtmp-relay", "onrender", "com"].join(".");
-const rtcConfig = { iceServers: new Array({ urls: STUN_URL }) };
+const rtcConfig = {
+  iceServers: [
+    { urls: "stun:stun.l." + ["google", "com:19302"].join(".") },
+    {
+      urls: "turn:openrelay." + ["metered", "ca:80"].join("."),
+      username: "openrelayproject",
+      credential: "openrelayproject"
+    }
+  ]
+};
+
 
 const camIds = new Array("cam1", "cam2", "cam3", "cam4", "cam5", "cam6");
 const peerConnections = {};
@@ -167,7 +178,7 @@ async function syncAllCameras() {
       const camData = allCams[camId];
       const stEl = document.getElementById('status-' + camId);
 
-      if (!camData || !camData.offer || (Date.now() - camData.updatedAt > 120000 && !camStreams[camId])) {
+      if (!camData || !camData.offer || (Date.now() - camData.updatedAt > 600000 && !camStreams[camId])) {
         stEl.innerText = "not found";
         stEl.className = "cam-status st-notfound";
         continue;
