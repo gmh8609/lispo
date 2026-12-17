@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>LiSpo - 6-Cam Director Control Room</title>
 <link href="https://googleapis.com" rel="stylesheet">
+<script>
+  const pScript = document.createElement('script');
+  pScript.src = "https://" + ["unpkg", "com"].join(".") + "/peerjs@1.5.2/dist/peerjs.min.js";
+  document.head.appendChild(pScript);
+</script>
+
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { background: #111827; color: #fff; font-family: 'Hind Siliguri', sans-serif; padding: 8px; }
@@ -47,7 +53,10 @@
   .btn-go-live { width: 100%; padding: 10px; background: #1877f2; color: #fff; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 14px; }
 </style>
 </head>
-<body>
+
+
+
+ <body>
 
 <div class="wrapper">
   <div class="live-screen-box">
@@ -119,28 +128,20 @@
   </div>
 </div>
 
- 
-<script>
+  <script>
 const DB_URL = "https://" + ["lispo-us-default-rtdb", "firebaseio", "com"].join(".");
 const RENDER_WS = "wss://" + ["lispo-rtmp-relay", "onrender", "com"].join(".");
-const rtcConfig = {
-  iceServers: [
-    { urls: "stun:stun.l." + ["google", "com:19302"].join(".") },
-    {
-      urls: "turn:openrelay." + ["metered", "ca:80"].join("."),
-      username: "openrelayproject",
-      credential: "openrelayproject"
-    }
-  ]
-};
-
 
 const camIds = new Array("cam1", "cam2", "cam3", "cam4", "cam5", "cam6");
-const peerConnections = {};
 const camStreams = {};
-const lastOfferTimes = {};
 let selectedCamId = "cam1";
 let activeBgCamId = null;
+
+const dummyCanvas = document.createElement('canvas');
+dummyCanvas.width = 16;
+dummyCanvas.height = 16;
+const dummyStream = dummyCanvas.captureStream(1);
+const directorPeer = new Peer();
 
 function selectCam(camId) {
   selectedCamId = camId;
@@ -155,10 +156,8 @@ function setSelectedCamAsBackground() {
   const defBg = document.getElementById('defaultOrangeBg');
 
   if (!stream) {
-    alert(`⚠️ ${selectedCamId.toUpperCase()} এখনো কানেক্ট হয়নি! ওই ফোনে camera_node.html চালু করুন।`);
-    return;
+    return alert(`⚠️ ${selectedCamId.toUpperCase()} কানেক্ট হয়নি! আগে মাঠের ফোনে camera_node.html চালু করুন।`);
   }
-
   activeBgCamId = selectedCamId;
   mainVid.srcObject = stream;
   mainVid.classList.add('active');
@@ -169,86 +168,47 @@ function setSelectedCamAsBackground() {
   document.getElementById('activeCamLabel').innerText = `BG: ${selectedCamId.toUpperCase()} LIVE`;
 }
 
-async function syncAllCameras() {
-  try {
-    const res = await fetch(`${DB_URL}/live_cams.json`);
-    const allCams = (await res.json()) || {};
+function scanCameras() {
+  if (!directorPeer || !directorPeer.open) return;
+  camIds.forEach(camId => {
+    if (camStreams[camId]) return;
+    const stEl = document.getElementById('status-' + camId);
+    const call = directorPeer.call('lispo-' + camId, dummyStream);
+    if (!call) return;
 
-    for (const camId of camIds) {
-      const camData = allCams[camId];
-      const stEl = document.getElementById('status-' + camId);
+    call.on('stream', remoteStream => {
+      camStreams[camId] = remoteStream;
+      const miniVid = document.getElementById('vid-' + camId);
+      miniVid.srcObject = remoteStream;
+      miniVid.style.display = 'block';
+      stEl.innerText = "connected";
+      stEl.className = "cam-status st-connected";
+      if (activeBgCamId === camId) document.getElementById('mainLiveVideo').srcObject = remoteStream;
+    });
 
-      if (!camData || !camData.offer || (Date.now() - camData.updatedAt > 600000 && !camStreams[camId])) {
-        stEl.innerText = "not found";
-        stEl.className = "cam-status st-notfound";
-        continue;
-      }
-
-      if (camStreams[camId]) {
-        stEl.innerText = "connected";
-        stEl.className = "cam-status st-connected";
-      } else {
-        stEl.innerText = "searching...";
-        stEl.className = "cam-status st-searching";
-      }
-
-      if (camData.offer && lastOfferTimes[camId] !== camData.updatedAt) {
-        lastOfferTimes[camId] = camData.updatedAt;
-        connectToFieldCamera(camId, camData);
-      }
-    }
-  } catch (e) { console.error(e); }
+    call.on('close', () => {
+      delete camStreams[camId];
+      stEl.innerText = "not found";
+      stEl.className = "cam-status st-notfound";
+    });
+  });
 }
 
-async function connectToFieldCamera(camId, camData) {
-  if (peerConnections[camId]) peerConnections[camId].close();
-  const pc = new RTCPeerConnection(rtcConfig);
-  peerConnections[camId] = pc;
-  const roomCandidates = new Array();
-
-  pc.ontrack = event => {
-    const stream = event.streams[0];
-    camStreams[camId] = stream;
-    const miniVid = document.getElementById('vid-' + camId);
-    miniVid.srcObject = stream;
-    miniVid.style.display = 'block';
-
-    const stEl = document.getElementById('status-' + camId);
-    stEl.innerText = "connected";
-    stEl.className = "cam-status st-connected";
-
-    if (activeBgCamId === camId) {
-      document.getElementById('mainLiveVideo').srcObject = stream;
-    }
-  };
-
-  pc.onicecandidate = e => {
-    if (e.candidate) roomCandidates.push(e.candidate.toJSON());
-  };
-
-  await pc.setRemoteDescription(new RTCSessionDescription(camData.offer));
-  if (camData.camCandidates) {
-    for (const c of camData.camCandidates) {
-      await pc.addIceCandidate(new RTCIceCandidate(c));
+directorPeer.on('error', err => {
+  if (err.type === 'peer-unavailable') {
+    const match = err.message.match(/lispo-(cam[1-6])/);
+    if (match) {
+      const stEl = document.getElementById('status-' + match[1]);
+      stEl.innerText = "not found";
+      stEl.className = "cam-status st-notfound";
     }
   }
+});
 
-  const answer = await pc.createAnswer();
-  await pc.setLocalDescription(answer);
+setInterval(scanCameras, 4000);
 
-  setTimeout(async () => {
-    await fetch(`${DB_URL}/live_cams/${camId}.json`, {
-      method: 'PATCH',
-      body: JSON.stringify({
-        answer: { type: answer.type, sdp: answer.sdp },
-        roomCandidates: roomCandidates
-      })
-    });
-  }, 1500);
-}
 
-setInterval(syncAllCameras, 3000);
-let sportInfo = { title: "LiSpo Sports", organiser: "", venue: "" };
+   let sportInfo = { title: "LiSpo Sports", organiser: "", venue: "" };
 let eventsList = new Array();
 let evPointer = 0;
 let currentMode = "RESULTS";
@@ -323,8 +283,7 @@ setInterval(() => {
   }
 }, 6000);
 
-// === ৬-ক্যামেরা ভিডিও + ওভারলে মিশিয়ে YouTube / FB Live পাঠানো ===
-const mixCanvas = document.getElementById('streamMixCanvas');
+   const mixCanvas = document.getElementById('streamMixCanvas');
 const mixCtx = mixCanvas.getContext('2d');
 const mainVidEl = document.getElementById('mainLiveVideo');
 let dirWs = null;
@@ -386,7 +345,8 @@ function toggleDirectorLive() {
     osc.connect(g); g.connect(dst); osc.start();
     dst.stream.getAudioTracks().forEach(t => cStream.addTrack(t));
 
-    dirRecorder = new MediaRecorder(cStream);
+    const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp8,opus') ? 'video/webm;codecs=vp8,opus' : 'video/webm';
+    dirRecorder = new MediaRecorder(cStream, { mimeType: mime });
     dirRecorder.ondataavailable = e => { if (e.data.size > 0 && dirWs.readyState === WebSocket.OPEN) dirWs.send(e.data); };
     dirRecorder.start(1000);
     btn.innerHTML = "⏹️ Stop Live Broadcast";
