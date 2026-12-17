@@ -73,7 +73,7 @@ table.web-table th{background:#ffe0b2;color:#bf360c;font-weight:bold;text-align:
       <p id="formSportMeta">Organised By: ... | Venue: ... | Date: ...</p>
     </div>
     <div class="team-input-row">
-      Circle / Team Name :- <input type="text" id="circleTeamInput" placeholder="ENTER CIRCLE OR TEAM NAME">
+      Circle Name :- <input type="text" id="circleTeamInput" placeholder="ENTER CIRCLE OR TEAM NAME">
     </div>
     <input type="file" id="rowPhotoInput" accept="image/*" style="display:none;">
     <div class="table-wrap">
@@ -82,14 +82,14 @@ table.web-table th{background:#ffe0b2;color:#bf360c;font-weight:bold;text-align:
           <tr>
             <th style="width:8%;">Group</th>
             <th style="width:11%;">Events</th>
-            <th style="width:14%;">Name</th>
+            <th style="width:14%;">Name of the Student</th>
             <th style="width:13%;">Father's Name</th>
-            <th style="width:15%;">School Name</th>
-            <th style="width:9%;">Contact</th>
-            <th style="width:9%;">Circle Name</th>
+            <th style="width:15%;">Name of the School</th>
+            <th style="width:9%;">Contact No</th>
+            <th style="width:9%;">Name of the Circle</th>
             <th style="width:9%;">Date of Birth</th>
-            <th style="width:6%;">Shoe</th>
-            <th style="width:7%;">BSP Id</th>
+            <th style="width:6%;">Shoe Size</th>
+            <th style="width:7%;">Student Id</th>
             <th style="width:5%;">Picture</th>
           </tr>
         </thead>
@@ -98,14 +98,14 @@ table.web-table th{background:#ffe0b2;color:#bf360c;font-weight:bold;text-align:
     </div>
     <div class="footer-grid">
       <div>
-        <div>Coordinator Name :- <input type="text" id="coordNameInput" placeholder="COORDINATOR FULL NAME"></div>
+        <div>Name of the Coordinator  :- <input type="text" id="coordNameInput" placeholder="COORDINATOR FULL NAME"></div>
         <div style="margin-top:6px;">Mobile Number :- <input type="number" id="coordPhoneInput" placeholder="10 DIGIT MOBILE NO"></div>
       </div>
     </div>
     <div class="action-bar">
       <button type="button" id="submitFormBtn" class="btn-submit">✅ Submit Online Form</button>
-      <button type="button" id="printFilledBtn" class="btn-filled-pdf">📥 Download Filled Form PDF (6 A4 Pages)</button>
-      <button type="button" id="printBlankBtn" class="btn-blank-pdf">📄 Download Blank Offline Form (6 A4 Pages)</button>
+      <button type="button" id="printFilledBtn" class="btn-filled-pdf">📥 Download Filled Form </button>
+      <button type="button" id="printBlankBtn" class="btn-blank-pdf">📄 Download Blank Offline Form </button>
     </div>
   </div>
 </div>
@@ -137,14 +137,14 @@ function buildFormTable() {
       if (idx === 0) tr.innerHTML += '<td rowspan="' + g.events.length + '" class="grp-cell">' + g.group + '</td>';
       tr.innerHTML +=
         '<td class="ev-cell">' + ev + '</td>' +
-        '<td><input type="text" class="cell-in in-name" placeholder="NAME"></td>' +
+        '<td><input type="text" class="cell-in in-name" placeholder="Type Name Here"></td>' +
         '<td><input type="text" class="cell-in in-father" placeholder="FATHER\'S NAME"></td>' +
-        '<td><input type="text" class="cell-in in-school" placeholder="SCHOOL NAME"></td>' +
+        '<td><input type="text" class="cell-in in-school" placeholder="SCHOOL"></td>' +
         '<td><input type="number" class="cell-in in-contact" placeholder="CONTACT"></td>' +
-        '<td><input type="text" class="cell-in in-circle" placeholder="CIRCLE NAME"></td>' +
+        '<td><input type="text" class="cell-in in-circle" placeholder="CIRCLE"></td>' +
         '<td><input type="date" class="cell-in in-dob"></td>' +
-       '<td><input type="text" class="cell-in in-shoe" style="text-align:center;" placeholder="SHOE"></td>' +
-        '<td><input type="number" class="cell-in in-bsp" placeholder="BSP ID"></td>' +
+       '<td><input type="text" class="cell-in in-shoe" style="text-align:center;" placeholder="SHOE SIZE"></td>' +
+        '<td><input type="number" class="cell-in in-bsp" placeholder="STUDENT ID"></td>' +
         '<td style="text-align:center;"><button type="button" class="pic-btn">📷 Photo</button><div class="pic-preview-box"></div></td>';
       tr.querySelector('.pic-btn').addEventListener('click', function() {
         activePhotoRow = tr;
@@ -222,20 +222,20 @@ function generateSixA4Pages(isBlankMode) {
       const picSlotHtml = photoData ? '<div class="passport-slot"><img src="' + photoData + '"></div>' : '<div class="passport-slot">Paste Passport<br>Size Photo</div>';
 
         rowsHtml +=
-        '<tr><td rowspan="5" class="ev-merged">' + ev + '</td><td colspan="2" class="sub-cell"><strong>Name:</strong> ' + stName + '</td><td rowspan="5" style="text-align:center;font-weight:bold;font-size:11px;">' + shoeVal + '</td><td rowspan="5" class="pic-merged">' + picSlotHtml + '</td></tr>' +
+        '<tr><td rowspan="5" class="ev-merged">' + ev + '</td><td colspan="2" class="sub-cell"><strong>NAME OF THE STUDENT:</strong> ' + stName + '</td><td rowspan="5" style="text-align:center;font-weight:bold;font-size:11px;">' + shoeVal + '</td><td rowspan="5" class="pic-merged">' + picSlotHtml + '</td></tr>' +
         '<tr><td colspan="2" class="sub-cell"><strong>Father\'s Name:</strong> ' + fName + '</td></tr>' +
-        '<tr><td colspan="2" class="sub-cell"><strong>School Name:</strong> ' + schName + '</td></tr>' +
-        '<tr><td class="sub-cell"><strong>Circle Name:</strong> ' + cirName + '</td><td class="sub-cell"><strong>Date of Birth:</strong> ' + dobFmt + '</td></tr>' +
-        '<tr><td class="sub-cell"><strong>Contact:</strong> ' + contact + '</td><td class="sub-cell"><strong>BSP Id:</strong> ' + bspId + '</td></tr>';
+        '<tr><td colspan="2" class="sub-cell"><strong>NAME OF THE SCHOOL:</strong> ' + schName + '</td></tr>' +
+        '<tr><td class="sub-cell"><strong>NAME OF THE CIRCLE:</strong> ' + cirName + '</td><td class="sub-cell"><strong>Date of Birth:</strong> ' + dobFmt + '</td></tr>' +
+        '<tr><td class="sub-cell"><strong>CONTACT NUMBER:</strong> ' + contact + '</td><td class="sub-cell"><strong>STUDENT ID:</strong> ' + bspId + '</td></tr>';
     });
 
     const pageDiv = document.createElement('div');
     pageDiv.className = 'a4-group-page';
     pageDiv.innerHTML =
       '<div><div class="p-header"><div class="p-motto">“শরীরমাদ্যং খলু ধর্মসাধনম্”</div><h2 class="p-title">' + sportHeaderData.title + '</h2><p class="p-meta">Organised By: ' + sportHeaderData.organiser + ' | Venue: ' + sportHeaderData.venue + ' | Date: ' + sportHeaderData.date + (sportsId ? ' | ID: ' + sportsId : '') + '</p></div>' +
-      '<div class="p-subbar"><span>Circle / Team Name: ' + teamVal + '</span><span>Group: ' + g.group + '</span></div>' +
+      '<div class="p-subbar"><span>Circle Name: ' + teamVal + '</span><span>Group: ' + g.group + '</span></div>' +
       '<table class="print-table"><thead><tr><th style="width:15%;">Events</th><th colspan="2" style="width:60%;">Competitor Details</th><th style="width:8%;">Shoe</th><th style="width:17%;">Passport Picture</th></tr></thead><tbody>' + rowsHtml + '</tbody></table></div>' +
-      '<div class="p-footer"><div><div>Coordinator Name: ' + coordName + '</div><div style="margin-top:4px;">Mobile Number: ' + coordPhone + '</div></div><div class="p-sig">Signature of Coordinator with Seal</div></div>';
+      '<div class="p-footer"><div><div>NAME OF THE COORDINATOR: ' + coordName + '</div><div style="margin-top:4px;">Mobile Number: ' + coordPhone + '</div></div><div class="p-sig">Signature of Coordinator with Seal</div></div>';
     container.appendChild(pageDiv);
   });
   window.print();
@@ -249,7 +249,7 @@ document.getElementById('submitFormBtn').addEventListener('click', async functio
   const teamVal = document.getElementById('circleTeamInput').value.trim().toUpperCase();
   const coordName = document.getElementById('coordNameInput').value.trim().toUpperCase();
   const coordPhone = document.getElementById('coordPhoneInput').value.trim();
-  if (!teamVal) return alert("অনুগ্রহ করে Circle / Team Name লিখুন!");
+  if (!teamVal) return alert("অনুগ্রহ করে Circle Name লিখুন!");
   if (!coordName || !coordPhone) return alert("অনুগ্রহ করে Coordinator Name এবং Mobile Number লিখুন!");
 
   const entriesToSave = [];
