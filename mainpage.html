@@ -87,20 +87,23 @@ tbody td{height:44px;max-height:44px}
 
     <div class="table-wrap">
       <table>
-        <thead>
+                <thead>
           <tr>
-            <th style="width:9%;">বিভাগ</th>
-            <th style="width:14%;">প্রতিযোগিতার নাম</th>
-            <th style="width:7%;">স্থান</th>
-            <th style="width:6%;">Photo</th>
-            <th style="width:17%;">প্রতিযোগীর নাম</th>
-            <th style="width:15%;">পিতার নাম</th>
-            <th style="width:17%;">School Name</th>
-            <th style="width:15%;">Team Name</th>
+            <th style="width:7.5%;">Group</th>
+            <th style="width:11.5%;">Events</th>
+            <th style="width:6.5%;">Position</th>
+            <th style="width:14.5%;">Name</th>
+            <th style="width:5.5%;">Picture</th>
+            <th style="width:13.5%;">Father's Name</th>
+            <th style="width:9%;">Contact</th>
+            <th style="width:14%;">School Name</th>
+            <th style="width:10%;">Prev. Level Team</th>
+            <th style="width:8%;">BSP/ PEN ID</th>
           </tr>
         </thead>
+
         <tbody id="finalResultBody">
-          <tr><td colspan="8" style="text-align:center;padding:20px;">ফলাফল লোড হচ্ছে...</td></tr>
+          <tr><td colspan="10" style="text-align:center;padding:20px;">ফলাফল লোড হচ্ছে...</td></tr>
         </tbody>
       </table>
     </div>
@@ -225,7 +228,7 @@ document.addEventListener("DOMContentLoaded", async function() {
     }
 
     if (filtered.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:20px;color:#666;">কোনো ফলাফল পাওয়া যায়নি।</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;padding:20px;color:#666;">কোনো ফলাফল পাওয়া যায়নি।</td></tr>';
       return;
     }
 
@@ -237,17 +240,20 @@ document.addEventListener("DOMContentLoaded", async function() {
       const teamName = (w.originalSchool && w.originalSchool.trim() !== (w.school || '').trim()) ? w.school : '';
       const picHtml = w.photo ? '<img src="' + w.photo + '" class="thumb-pic" alt="Photo">' : '<div class="no-pic">No Photo</div>';
 
-      const tr = document.createElement('tr');
+            const tr = document.createElement('tr');
       tr.innerHTML =
-        '<td style="text-align:center;font-weight:bold;">' + (w.section || '') + '</td>' +
-        '<td><strong>' + (w.eventName || '') + '</strong></td>' +
-        '<td class="' + rankClass + '">' + badge + '</td>' +
-        '<td>' + picHtml + '</td>' +
-        '<td><strong>' + (w.name || '') + '</strong></td>' +
-        '<td>' + (w.fatherName || '-') + '</td>' +
-        '<td>' + permSchool + '</td>' +
-        '<td><strong>' + teamName + '</strong></td>';
+        '<td><div class="cell-box-center"><strong>' + (w.section || '') + '</strong></div></td>' +
+        '<td><div class="cell-box"><strong>' + (w.eventName || '') + '</strong></div></td>' +
+        '<td class="' + rankClass + '"><div class="cell-box-center">' + badge + '</div></td>' +
+        '<td><div class="cell-box"><strong>' + (w.name || '') + '</strong></div></td>' +
+        '<td><div class="cell-box-center">' + picHtml + '</div></td>' +
+        '<td><div class="cell-box">' + (w.fatherName || '-') + '</div></td>' +
+        '<td><div class="cell-box-center">' + (w.contactPhone || '-') + '</div></td>' +
+        '<td><div class="cell-box">' + permSchool + '</div></td>' +
+        '<td><div class="cell-box"><strong>' + prevTeam + '</strong></div></td>' +
+        '<td><div class="cell-box-center"><strong>' + (w.studentId || '-') + '</strong></div></td>';
       tbody.appendChild(tr);
+
     });
   }
 
