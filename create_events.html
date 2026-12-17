@@ -34,29 +34,32 @@ table.web-table th{background:#ffe0b2;color:#bf360c;text-align:center;font-weigh
 .footer-grid{margin-top:14px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;font-weight:bold;font-size:14px;color:#bf360c}
 .footer-grid input{border:none;border-bottom:1.8px dotted #bf360c;width:220px;padding:3px;text-transform:uppercase;font-weight:bold;outline:none}
 
-/* ৬-পেজ A4 Portrait প্রিন্ট লেআউট */
+  /* ৬-পেজ A4 Portrait প্রিন্ট লেআউট */
 #sixPagePrintContainer{display:none}
 @media print{
-  body{background:#fff}
+  @page{size:A4 portrait;margin:6mm}
+  body{background:#fff;margin:0;padding:0}
   .screen-only{display:none!important}
   #sixPagePrintContainer{display:block!important}
-  .a4-group-page{page-break-after:always;break-after:page;border:2px solid #000;padding:12px 14px;box-sizing:border-box;min-height:275mm;display:flex;flex-direction:column;justify-content:space-between}
+  .a4-group-page{page-break-after:always;break-after:page;page-break-inside:avoid;break-inside:avoid;border:2px solid #000;padding:8px 10px;box-sizing:border-box;height:282mm;max-height:282mm;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
   .a4-group-page:last-child{page-break-after:auto;break-after:auto}
-  .p-header{text-align:center;border-bottom:1.8px solid #000;padding-bottom:6px;margin-bottom:8px}
-  .p-motto{font-size:14px;font-weight:bold;margin-bottom:2px}
-  .p-title{font-size:18px;font-weight:bold;margin:0;text-transform:uppercase}
-  .p-meta{font-size:12px;font-weight:bold;margin:3px 0 0}
-  .p-subbar{display:flex;justify-content:space-between;font-size:13px;font-weight:bold;margin-bottom:8px;padding:4px 6px;background:#f2f2f2;border:1px solid #000}
+  .p-header{text-align:center;border-bottom:1.5px solid #000;padding-bottom:4px;margin-bottom:5px}
+  .p-motto{font-size:13px;font-weight:bold;margin-bottom:1px}
+  .p-title{font-size:16px;font-weight:bold;margin:0;text-transform:uppercase}
+  .p-meta{font-size:11px;font-weight:bold;margin:2px 0 0}
+  .p-subbar{display:flex;justify-content:space-between;font-size:12px;font-weight:bold;margin-bottom:5px;padding:3px 6px;background:#f2f2f2!important;-webkit-print-color-adjust:exact;border:1px solid #000}
   table.print-table{width:100%;border-collapse:collapse;table-layout:fixed}
-  table.print-table th,table.print-table td{border:1.3px solid #000;padding:5px 6px;font-size:11.5px;vertical-align:middle;word-wrap:break-word}
-  table.print-table th{background:#eaeaea!important;-webkit-print-color-adjust:exact;text-align:center;font-weight:bold;height:28px}
-  table.print-table tbody tr{height:38mm}
-  .passport-slot{width:28mm;height:34mm;border:1px dashed #444;margin:auto;display:flex;align-items:center;justify-content:center;font-size:9px;color:#555;text-align:center}
-  .passport-slot img{width:100%;height:100%;object-fit:cover;border:none}
-  .p-details-line{line-height:1.55;font-size:11.5px}
-  .p-footer{margin-top:14px;display:flex;justify-content:space-between;align-items:flex-end;font-size:12.5px;font-weight:bold}
-  .p-sig{border-top:1.5px solid #000;width:210px;text-align:center;padding-top:4px;margin-top:34px}
+  table.print-table th,table.print-table td{border:1.2px solid #000;padding:2.5px 5px;font-size:10.5px;vertical-align:middle;word-wrap:break-word}
+  table.print-table th{background:#eaeaea!important;-webkit-print-color-adjust:exact;text-align:center;font-weight:bold;height:22px}
+  .sub-cell{height:6.8mm;max-height:6.8mm;overflow:hidden;line-height:1.15}
+  .ev-merged{font-weight:bold;text-align:center;background:#fafafa!important;-webkit-print-color-adjust:exact}
+  .pic-merged{text-align:center;padding:2px!important}
+  .passport-slot{width:25mm;height:31mm;border:1px dashed #444;margin:auto;display:flex;align-items:center;justify-content:center;font-size:8.5px;color:#555;text-align:center;line-height:1.2}
+  .passport-slot img{width:100%;height:100%;object-fit:cover}
+  .p-footer{margin-top:6px;display:flex;justify-content:space-between;align-items:flex-end;font-size:11.5px;font-weight:bold}
+  .p-sig{border-top:1.3px solid #000;width:200px;text-align:center;padding-top:3px;margin-top:22px}
 }
+
 </style>
 </head>
 <body>
@@ -308,82 +311,101 @@ function generateSixA4Pages(isBlankMode) {
   const container = document.getElementById('sixPagePrintContainer');
   container.innerHTML = '';
 
-  const teamVal = isBlankMode ? "_____________________________________" : (document.getElementById('fTeam').value.trim().toUpperCase() || "_____________________");
-  const coordName = isBlankMode ? "____________________________" : (document.getElementById('fCoordName').value.trim().toUpperCase() || "_____________________");
-  const coordPhone = isBlankMode ? "______________________" : (document.getElementById('fCoordPhone').value.trim() || "_____________________");
-  const webRows = Array.from(document.querySelectorAll('#formBody tr'));
+  const teamEl = document.getElementById('circleTeamInput') || document.getElementById('fTeam');
+  const cNameEl = document.getElementById('coordNameInput') || document.getElementById('fCoordName');
+  const cPhoneEl = document.getElementById('coordPhoneInput') || document.getElementById('fCoordPhone');
+
+  const teamVal = isBlankMode ? "_____________________________________" : ((teamEl && teamEl.value.trim().toUpperCase()) || "_____________________");
+  const coordName = isBlankMode ? "____________________________" : ((cNameEl && cNameEl.value.trim().toUpperCase()) || "_____________________");
+  const coordPhone = isBlankMode ? "______________________" : ((cPhoneEl && cPhoneEl.value.trim()) || "_____________________");
+
+  const titleTxt = (typeof sportHeaderData !== 'undefined') ? sportHeaderData.title : ((typeof adminData !== 'undefined' && adminData.title) ? adminData.title.toUpperCase() : "ANNUAL SPORTS MEET");
+  const orgTxt = (typeof sportHeaderData !== 'undefined') ? sportHeaderData.organiser : ((typeof adminData !== 'undefined' && adminData.organiser) ? adminData.organiser : "");
+  const venTxt = (typeof sportHeaderData !== 'undefined') ? sportHeaderData.venue : ((typeof adminData !== 'undefined' && adminData.venue) ? adminData.venue : "");
+  const dtTxt = (typeof sportHeaderData !== 'undefined') ? sportHeaderData.date : ((typeof adminData !== 'undefined' && adminData.date) ? adminData.date : "");
+  const idTxt = (typeof sportsId !== 'undefined' && sportsId) ? sportsId : ((typeof adminData !== 'undefined' && adminData.sportsId) ? adminData.sportsId : "");
+
+  const webRows = Array.from(document.querySelectorAll('#entryTableBody tr, #formBody tr'));
 
   groupsData.forEach(function(g) {
     let rowsHtml = '';
+
     g.events.forEach(function(ev) {
-      const trMatch = webRows.find(r => r.dataset.group === g.group && r.dataset.event === ev);
-      const stName = (!isBlankMode && trMatch) ? trMatch.querySelector('.n').value.trim().toUpperCase() : '';
-      const fName = (!isBlankMode && trMatch) ? trMatch.querySelector('.f').value.trim().toUpperCase() : '';
-      const schName = (!isBlankMode && trMatch) ? trMatch.querySelector('.s').value.trim().toUpperCase() : '';
-      const contact = (!isBlankMode && trMatch) ? trMatch.querySelector('.ct').value.trim() : '';
-      const cirName = (!isBlankMode && trMatch) ? trMatch.querySelector('.cr').value.trim().toUpperCase() : '';
-      const bspId = (!isBlankMode && trMatch) ? trMatch.querySelector('.id').value.trim() : '';
+      const trMatch = webRows.find(function(r) { return r.dataset.group === g.group && r.dataset.event === ev; });
+
+      const getVal = function(sel1, sel2) {
+        if (isBlankMode || !trMatch) return '';
+        const el = trMatch.querySelector(sel1) || trMatch.querySelector(sel2);
+        return el ? el.value.trim().toUpperCase() : '';
+      };
+
+      const stName = getVal('.in-name', '.n');
+      const fName = getVal('.in-father', '.f');
+      const schName = getVal('.in-school', '.s');
+      const cirName = getVal('.in-circle', '.cr');
+      const contact = getVal('.in-contact', '.ct');
+      const bspId = getVal('.in-bsp', '.id');
       const photoData = (!isBlankMode && trMatch) ? trMatch.dataset.photo : '';
 
       const picSlotHtml = photoData
-        ? `<div class="passport-slot"><img src="${photoData}"></div>`
-        : `<div class="passport-slot">Paste Passport<br>Size Photo</div>`;
+        ? '<div class="passport-slot"><img src="' + photoData + '"></div>'
+        : '<div class="passport-slot">Paste Passport<br>Size Photo</div>';
 
-      rowsHtml += `
-        <tr>
-          <td style="font-weight:bold;text-align:center;">${ev}</td>
-          <td class="p-details-line">
-            <strong>Name:</strong> ${stName}<br>
-            <strong>Father's Name:</strong> ${fName}<br>
-            <strong>School Name:</strong> ${schName}<br>
-            <strong>Circle Name:</strong> ${cirName}
-          </td>
-          <td class="p-details-line">
-            <strong>Contact:</strong><br>${contact}<br><br>
-            <strong>BSP Id:</strong><br>${bspId}
-          </td>
-          <td>${picSlotHtml}</td>
-        </tr>`;
+      // প্রতিটি ইভেন্টের জন্য ৫টি সমান সারির কাঠামো (Name, Father's Name, School Name, Circle Name এবং নিচে Contact | BSP Id)
+      rowsHtml +=
+        '<tr>' +
+          '<td rowspan="5" class="ev-merged">' + ev + '</td>' +
+          '<td colspan="2" class="sub-cell"><strong>Name:</strong> ' + stName + '</td>' +
+          '<td rowspan="5" class="pic-merged">' + picSlotHtml + '</td>' +
+        '</tr>' +
+        '<tr><td colspan="2" class="sub-cell"><strong>Father\'s Name:</strong> ' + fName + '</td></tr>' +
+        '<tr><td colspan="2" class="sub-cell"><strong>School Name:</strong> ' + schName + '</td></tr>' +
+        '<tr><td colspan="2" class="sub-cell"><strong>Circle Name:</strong> ' + cirName + '</td></tr>' +
+        '<tr>' +
+          '<td class="sub-cell"><strong>Contact:</strong> ' + contact + '</td>' +
+          '<td class="sub-cell"><strong>BSP Id:</strong> ' + bspId + '</td>' +
+        '</tr>';
     });
 
     const pageDiv = document.createElement('div');
     pageDiv.className = 'a4-group-page';
-    pageDiv.innerHTML = `
-      <div>
-        <div class="p-header">
-          <div class="p-motto">“শরীরমাদ্যং খলু ধর্মসাধনম্”</div>
-          <h2 class="p-title">${(adminData.title || 'ANNUAL SPORTS MEET').toUpperCase()}</h2>
-          <p class="p-meta">Organised By: ${adminData.organiser || ''} | Venue: ${adminData.venue || ''} | Date: ${adminData.date || ''} | ID: ${adminData.sportsId}</p>
-        </div>
-        <div class="p-subbar">
-          <span>Circle / Team Name: ${teamVal}</span>
-          <span>Group: ${g.group}</span>
-        </div>
-        <table class="print-table">
-          <thead>
-            <tr>
-              <th style="width:18%;">Events</th>
-              <th style="width:45%;">Competitor Details</th>
-              <th style="width:19%;">Contact &amp; BSP Id</th>
-              <th style="width:18%;">Passport Picture</th>
-            </tr>
-          </thead>
-          <tbody>${rowsHtml}</tbody>
-        </table>
-      </div>
-      <div class="p-footer">
-        <div>
-          <div>Coordinator Name: ${coordName}</div>
-          <div style="margin-top:6px;">Mobile Number: ${coordPhone}</div>
-        </div>
-        <div class="p-sig">Signature of Coordinator with Seal</div>
-      </div>`;
+    pageDiv.innerHTML =
+      '<div>' +
+        '<div class="p-header">' +
+          '<div class="p-motto">“শরীরমাদ্যং খলু ধর্মসাধনম্”</div>' +
+          '<h2 class="p-title">' + titleTxt + '</h2>' +
+          '<p class="p-meta">Organised By: ' + orgTxt + ' | Venue: ' + venTxt + ' | Date: ' + dtTxt + (idTxt ? ' | ID: ' + idTxt : '') + '</p>' +
+        '</div>' +
+        '<div class="p-subbar">' +
+          '<span>Circle / Team Name: ' + teamVal + '</span>' +
+          '<span>Group: ' + g.group + '</span>' +
+        '</div>' +
+        '<table class="print-table">' +
+          '<thead>' +
+            '<tr>' +
+              '<th style="width:16%;">Events</th>' +
+              '<th style="width:33%;">Competitor Details</th>' +
+              '<th style="width:33%;">ID &amp; Contact</th>' +
+              '<th style="width:18%;">Passport Picture</th>' +
+            '</tr>' +
+          '</thead>' +
+          '<tbody>' + rowsHtml + '</tbody>' +
+        '</table>' +
+      '</div>' +
+      '<div class="p-footer">' +
+        '<div>' +
+          '<div>Coordinator Name: ' + coordName + '</div>' +
+          '<div style="margin-top:4px;">Mobile Number: ' + coordPhone + '</div>' +
+        '</div>' +
+        '<div class="p-sig">Signature of Coordinator with Seal</div>' +
+      '</div>';
 
     container.appendChild(pageDiv);
   });
 
   window.print();
 }
+
 
 document.getElementById('printFilledBtn').onclick = () => generateSixA4Pages(false);
 document.getElementById('printBlankBtn').onclick = () => generateSixA4Pages(true);
