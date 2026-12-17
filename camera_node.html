@@ -4,7 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>LiSpo - Field Camera</title>
-<script src="https://unpkg.com"></script>
+<script>
+  const pScript = document.createElement('script');
+  pScript.src = "https://" + ["unpkg", "com"].join(".") + "/peerjs@1.5.2/dist/peerjs.min.js";
+  document.head.appendChild(pScript);
+</script>
+
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
   body{background:#0f172a;color:#fff;font-family:sans-serif;padding:15px;text-align:center}
