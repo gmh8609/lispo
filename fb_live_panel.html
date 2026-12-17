@@ -3,413 +3,72 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>LiSpo - Canvas Live Broadcast Studio</title>
-<link href="https://googleapis.com" rel="stylesheet">
+<title>LiSpo - Live Broadcast Hub</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { background: #0f172a; color: #fff; font-family: 'Hind Siliguri', sans-serif; display: flex; flex-direction: column; min-height: 100vh; }
-  .studio-header { background: #1e293b; padding: 10px 15px; display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #f59e0b; }
-  .studio-header h3 { font-size: 16px; color: #fbbf24; }
-  .rec-badge { background: #dc2626; padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: bold; display: none; animation: blink 1s infinite; }
-  @keyframes blink { 50% { opacity: 0.3; } }
-
-  .broadcast-stage {
-    position: relative;
-    width: 100%;
-    max-width: 960px;
-    aspect-ratio: 16 / 9;
-    margin: 10px auto;
-    background: #000;
-    border: 2.5px solid #ffd700;
-    border-radius: 10px;
-    overflow: hidden;
-    box-shadow: 0 8px 25px rgba(0,0,0,0.7);
+  body {
+    background: #0f172a;
+    color: #fff;
+    font-family: sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 15px;
   }
-  #broadcastCanvas { width: 100%; height: 100%; display: block; }
-  #cameraVideo { display: none; }
-
-  .controls-panel { max-width: 960px; width: 100%; margin: 0 auto; padding: 8px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
-  .btn { padding: 9px 14px; border: none; border-radius: 6px; font-weight: bold; font-size: 13px; cursor: pointer; color: #fff; font-family: 'Hind Siliguri', sans-serif; }
-  .btn-cam { background: #2563eb; }
-  .btn-flip { background: #475569; }
-  .btn-slide { background: #d97706; }
-  .btn-rec { background: #dc2626; }
-  .btn-stop { background: #16a34a; display: none; }
-
-  .stream-key-box { max-width: 960px; width: 96%; margin: 8px auto 20px; background: #1e293b; padding: 14px; border-radius: 8px; border: 1px solid #334155; }
-  .stream-key-box h4 { color: #38bdf8; margin-bottom: 10px; font-size: 14px; }
-  .input-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
-  .input-row input { flex: 1; min-width: 220px; padding: 9px; border-radius: 5px; border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 13px; }
-  .btn-stream { background: #1877f2; width: 100%; padding: 10px; font-size: 14px; }
-  .btn-stream.live-active { background: #dc2626; }
+  .hub-box {
+    width: 100%;
+    max-width: 400px;
+    background: #1e293b;
+    padding: 25px 20px;
+    border-radius: 12px;
+    border: 2px solid #f59e0b;
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+  }
+  .hub-box h2 {
+    color: #fbbf24;
+    margin-bottom: 20px;
+    font-size: 20px;
+  }
+  .nav-btn {
+    display: block;
+    width: 100%;
+    padding: 14px;
+    margin-bottom: 14px;
+    border-radius: 8px;
+    text-decoration: none;
+    color: #fff;
+    font-weight: bold;
+    font-size: 16px;
+    transition: 0.2s;
+  }
+  .btn-director { background: #16a34a; border: 1.5px solid #86efac; }
+  .btn-camera { background: #2563eb; border: 1.5px solid #93c5fd; }
+  .back-link {
+    display: inline-block;
+    margin-top: 8px;
+    color: #94a3b8;
+    text-decoration: none;
+    font-size: 13px;
+  }
 </style>
 </head>
 <body>
 
-<div class="studio-header">
-  <h3>🎥 LiSpo Canvas Broadcast Studio</h3>
-  <span id="recBadge" class="rec-badge">● ON AIR (LIVE)</span>
-  <a href="admin.html" style="color:#fff; text-decoration:none; font-size:13px;">⬅️ Admin</a>
+<div class="hub-box">
+  <h2>🎥 LiSpo Live Broadcast</h2>
+
+  <a href="director_studio.html" class="nav-btn btn-director">
+    🎬 6-Cam Director Studio
+  </a>
+
+  <a href="camera_node.html" class="nav-btn btn-camera">
+    📹 Field Camera Link
+  </a>
+
+  <a href="admin.html" class="back-link">⬅️ Admin Dashboard-এ ফিরে যান</a>
 </div>
 
-<div class="broadcast-stage">
-  <video id="cameraVideo" autoplay playsinline muted></video>
-  <canvas id="broadcastCanvas" width="1280" height="720"></canvas>
-</div>
-
-<div class="controls-panel">
-  <button class="btn btn-cam" onclick="startCamera()">📷 Camera ON</button>
-  <button class="btn btn-flip" onclick="switchCamera()">🔄 Flip Camera</button>
-  <button class="btn btn-slide" id="slideBtn" onclick="toggleScoreSlide()">➡️ Scoreboard Slide OUT</button>
-  <button class="btn btn-rec" id="startRecBtn" onclick="startRecording()">⏺️ Record Video</button>
-  <button class="btn btn-stop" id="stopRecBtn" onclick="stopRecording()">⏹️ Stop & Save</button>
-</div>
-
-<div class="stream-key-box">
-  <h4>📡 Direct RTMP Live Stream (Camera + Scoreboard Mixed)</h4>
-  <div class="input-row">
-    <input type="text" id="relayServerUrl" placeholder="Relay WebSocket URL">
-  </div>
-  <div class="input-row">
-    <input type="password" id="fbStreamKey" placeholder="📘 Facebook Live Stream Key">
-    <input type="password" id="ytStreamKey" placeholder="▶️ YouTube Live Stream Key">
-  </div>
-  <button class="btn btn-stream" id="goLiveBtn" onclick="toggleDirectStream()">🚀 Start Direct Live Stream (FB + YT)</button>
-</div>
-
-<script>
-const RENDER_HOST = ["lispo-rtmp-relay", "onrender", "com"].join(".");
-document.getElementById('relayServerUrl').value = "wss://" + RENDER_HOST;
-
-const DB_URL = "https://lispo-us-default-rtdb.firebaseio.com";
-let currentSport = { title: "LiSpo Live Sports", organiser: "LiSpo Organiser", venue: "Sports Ground" };
-let completedEvents = new Array();
-let teamRankList = new Array();
-
-let scoreSlideX = 0;
-let targetSlideX = 0;
-let isScoreVisible = true;
-let slideCycleIndex = 0;
-
-async function fetchLiveStudioData() {
-  try {
-    const reqRes = await fetch(`${DB_URL}/sports_requests.json`);
-    const sData = await reqRes.json();
-    if (!sData) return;
-
-    const today = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().split('T')[0];
-    const approved = Object.entries(sData)
-      .filter(p => p[1] && p[1].status === 'Approved')
-      .map(p => ({ id: p[1].sportsId || p[0], ...p[1] }));
-
-    const todaySports = approved.filter(s => s.date === today);
-    const activeSport = todaySports.length > 0 ? todaySports[0] : approved[approved.length - 1];
-    if (!activeSport) return;
-
-    currentSport = activeSport;
-
-    const entRes = await fetch(`${DB_URL}/entries/${activeSport.id}.json`);
-    const entries = await entRes.json();
-    if (!entries) return;
-
-    const grouped = {};
-    const stats = {};
-    Object.values(entries).forEach(item => {
-      const r = String(item.rank || "").trim();
-      const team = (item.school || "").trim();
-      if (team && !stats[team]) stats[team] = { name: team, m1: 0, m2: 0, m3: 0 };
-
-      if (r === "1" || r === "2" || r === "3") {
-        const key = `${item.section}__${item.eventName}`;
-        if (!grouped[key]) grouped[key] = { section: item.section, eventName: item.eventName };
-        if (r === "1") { grouped[key].first = item; if (team) stats[team].m1++; }
-        if (r === "2") { grouped[key].second = item; if (team) stats[team].m2++; }
-        if (r === "3") { grouped[key].third = item; if (team) stats[team].m3++; }
-      }
-    });
-
-    completedEvents = Object.values(grouped).filter(ev => ev.first || ev.second || ev.third);
-    teamRankList = Object.values(stats)
-      .filter(t => t.m1 + t.m2 + t.m3 > 0)
-      .sort((a, b) => (b.m1 - a.m1) || (b.m2 - a.m2) || (b.m3 - a.m3));
-  } catch (e) { console.error(e); }
-}
-
-fetchLiveStudioData();
-setInterval(fetchLiveStudioData, 5000);
-setInterval(() => { slideCycleIndex++; }, 6000);
-const canvas = document.getElementById('broadcastCanvas');
-const ctx = canvas.getContext('2d');
-const video = document.getElementById('cameraVideo');
-let marqueeX = 1280;
-
-function renderBroadcastFrame() {
-  if (video.readyState >= 2) {
-    ctx.drawImage(video, 0, 0, 1280, 720);
-  } else {
-    const grad = ctx.createRadialGradient(640, 360, 50, 640, 360, 750);
-    grad.addColorStop(0, '#ff8c00');
-    grad.addColorStop(0.6, '#d9480f');
-    grad.addColorStop(1, '#5c0000');
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, 1280, 720);
-  }
-
-  ctx.fillStyle = 'rgba(74, 0, 0, 0.9)';
-  ctx.fillRect(0, 0, 1280, 56);
-  ctx.strokeStyle = '#ffd700';
-  ctx.lineWidth = 3;
-  ctx.beginPath(); ctx.moveTo(0, 56); ctx.lineTo(1280, 56); ctx.stroke();
-
-  ctx.fillStyle = '#fff200';
-  ctx.font = 'bold 30px "Galada", sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText('শরীরমাদ্যং খলু ধর্মসাধনম্', 640, 39);
-
-  ctx.fillStyle = '#dc2626';
-  ctx.beginPath(); ctx.roundRect(1145, 12, 110, 32, 16); ctx.fill();
-  ctx.fillStyle = '#ffffff';
-  ctx.font = 'bold 18px sans-serif';
-  ctx.fillText('● LIVE', 1200, 34);
-
-  scoreSlideX += (targetSlideX - scoreSlideX) * 0.14;
-
-  if (scoreSlideX < 1270) {
-    ctx.save();
-    ctx.translate(scoreSlideX, 0);
-
-    ctx.fillStyle = (video.readyState >= 2) ? 'rgba(127, 29, 0, 0.86)' : 'rgba(90, 15, 0, 0.75)';
-    ctx.beginPath(); ctx.roundRect(110, 95, 1060, 520, 20); ctx.fill();
-    ctx.strokeStyle = '#ffd700'; ctx.lineWidth = 4; ctx.stroke();
-
-    if (completedEvents.length === 0 || slideCycleIndex % (completedEvents.length + 1) === 0) {
-      ctx.fillStyle = '#ffd700';
-      ctx.font = 'bold 24px "Hind Siliguri", sans-serif';
-      ctx.fillText('🏆 LIVE TOURNAMENT 🏆', 640, 165);
-
-      ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 52px "Galada", sans-serif';
-      ctx.fillText(currentSport.title || '', 640, 265);
-
-      ctx.fillStyle = '#fde68a';
-      ctx.font = 'bold 34px "Hind Siliguri", sans-serif';
-      ctx.fillText('আয়োজক: ' + (currentSport.organiser || ''), 640, 365);
-
-      ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 30px "Hind Siliguri", sans-serif';
-      ctx.fillText('স্থান: ' + (currentSport.venue || ''), 640, 445);
-    } else {
-      const ev = completedEvents[(slideCycleIndex - 1) % completedEvents.length];
-      ctx.fillStyle = '#ffd700';
-      ctx.fillRect(110, 95, 1060, 58);
-      ctx.fillStyle = '#4a0000';
-      ctx.font = 'bold 28px "Hind Siliguri", sans-serif';
-      ctx.fillText(`${ev.section} — ${ev.eventName}`, 640, 134);
-
-      const rows = new Array(
-        { label: '🥇 1st', data: ev.first, bg: '#ffd700', txt: '#3d1c00', y: 185 },
-        { label: '🥈 2nd', data: ev.second, bg: '#e2e8f0', txt: '#0f172a', y: 325 },
-        { label: '🥉 3rd', data: ev.third, bg: '#d97706', txt: '#ffffff', y: 465 }
-      );
-
-      rows.forEach(r => {
-        if (!r.data) return;
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.95)';
-        ctx.beginPath(); ctx.roundRect(145, r.y, 990, 115, 14); ctx.fill();
-
-        ctx.fillStyle = r.bg;
-        ctx.beginPath(); ctx.roundRect(965, r.y + 20, 145, 75, 12); ctx.fill();
-        ctx.fillStyle = r.txt;
-        ctx.font = 'bold 28px sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText(r.label, 1037, r.y + 67);
-
-        ctx.textAlign = 'left';
-        ctx.fillStyle = '#111827';
-        ctx.font = 'bold 32px "Hind Siliguri", sans-serif';
-        ctx.fillText(r.data.name || '', 175, r.y + 50);
-
-        ctx.fillStyle = '#b91c1c';
-        ctx.font = 'bold 24px "Hind Siliguri", sans-serif';
-        ctx.fillText(r.data.school || '', 175, r.y + 92);
-        ctx.textAlign = 'center';
-      });
-    }
-    ctx.restore();
-  }
-
-  ctx.fillStyle = 'rgba(26, 3, 0, 0.94)';
-  ctx.fillRect(0, 668, 1280, 52);
-  ctx.strokeStyle = '#ffd700'; ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.moveTo(0, 668); ctx.lineTo(1280, 668); ctx.stroke();
-
-  if (teamRankList.length > 0) {
-    const tickerText = teamRankList.map((t, i) => `#${i + 1} ${t.name} (🥇${t.m1} 🥈${t.m2} 🥉${t.m3})`).join('   ★   ');
-    ctx.fillStyle = '#fff8dc';
-    ctx.font = 'bold 24px "Hind Siliguri", sans-serif';
-    ctx.textAlign = 'left';
-    ctx.fillText(tickerText, marqueeX, 702);
-    const textW = ctx.measureText(tickerText).width;
-    marqueeX -= 2.2;
-    if (marqueeX < -textW) marqueeX = 1280;
-  }
-
-  ctx.fillStyle = '#84cc16';
-  ctx.fillRect(0, 668, 210, 52);
-  ctx.fillStyle = '#1a2e05';
-  ctx.font = 'bold 22px sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillText('🏆 TEAM RANK', 105, 702);
-}
-
-// Chrome মিনিমাইজ করলেও ব্যাকগ্রাউন্ডে ৩০ FPS ফ্রেম পাঠাতে থাকবে
-const workerBlob = new Blob([`setInterval(() => { postMessage('tick'); }, 1000 / 30);`], { type: 'application/javascript' });
-const bgWorker = new Worker(URL.createObjectURL(workerBlob));
-bgWorker.onmessage = () => renderBroadcastFrame();
-let mediaStream = null;
-let mediaRecorder = null;
-let recordedChunks = new Array();
-let facingMode = "environment";
-let ws = null;
-let liveRecorder = null;
-let wakeLock = null;
-
-async function requestWakeLock() {
-  try {
-    if ('wakeLock' in navigator) {
-      wakeLock = await navigator.wakeLock.request('screen');
-    }
-  } catch (e) {}
-}
-
-window.addEventListener('beforeunload', (e) => {
-  if (ws && ws.readyState === WebSocket.OPEN) {
-    e.preventDefault();
-    e.returnValue = 'লাইভ স্ট্রিম চলছে! আপনি কি পেজটি বন্ধ করতে চান?';
-  }
-});
-
-document.addEventListener('visibilitychange', () => {
-  if (!document.hidden && ws && ws.readyState === WebSocket.OPEN) {
-    requestWakeLock();
-    const badge = document.getElementById('recBadge');
-    badge.style.display = 'inline-block';
-    badge.innerText = '● ON AIR (LIVE)';
-  }
-});
-
-async function startCamera() {
-  try {
-    if (mediaStream) mediaStream.getTracks().forEach(t => t.stop());
-    mediaStream = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: facingMode, width: { ideal: 1280 }, height: { ideal: 720 } },
-      audio: true
-    });
-    video.srcObject = mediaStream;
-  } catch (err) {
-    alert("⚠️ ক্যামেরা চালু করা যায়নি: " + err.message);
-  }
-}
-
-function switchCamera() {
-  facingMode = (facingMode === "environment") ? "user" : "environment";
-  startCamera();
-}
-
-function toggleScoreSlide() {
-  isScoreVisible = !isScoreVisible;
-  targetSlideX = isScoreVisible ? 0 : 1280;
-  document.getElementById('slideBtn').innerHTML = isScoreVisible ? "➡️ Scoreboard Slide OUT" : "⬅️ Scoreboard Slide IN";
-}
-
-function getMixedCanvasStream() {
-  const canvasStream = canvas.captureStream(30);
-  if (mediaStream && mediaStream.getAudioTracks().length > 0) {
-    mediaStream.getAudioTracks().forEach(track => canvasStream.addTrack(track));
-  } else {
-    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    const dst = audioCtx.createMediaStreamDestination();
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    gain.gain.value = 0;
-    osc.connect(gain);
-    gain.connect(dst);
-    osc.start();
-    dst.stream.getAudioTracks().forEach(track => canvasStream.addTrack(track));
-  }
-  return canvasStream;
-}
-
-function startRecording() {
-  recordedChunks = new Array();
-  const mixedStream = getMixedCanvasStream();
-  mediaRecorder = new MediaRecorder(mixedStream);
-  mediaRecorder.ondataavailable = e => { if (e.data.size > 0) recordedChunks.push(e.data); };
-  mediaRecorder.onstop = () => {
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob(recordedChunks, { type: 'video/webm' }));
-    a.download = "LiSpo_Broadcast_" + Date.now() + ".webm";
-    a.click();
-  };
-  mediaRecorder.start();
-  document.getElementById('startRecBtn').style.display = 'none';
-  document.getElementById('stopRecBtn').style.display = 'inline-block';
-  document.getElementById('recBadge').style.display = 'inline-block';
-  document.getElementById('recBadge').innerText = '● RECORDING';
-}
-
-function stopRecording() {
-  if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop();
-  document.getElementById('recBadge').style.display = 'none';
-  document.getElementById('stopRecBtn').style.display = 'none';
-  document.getElementById('startRecBtn').style.display = 'inline-block';
-}
-
-function toggleDirectStream() {
-  const btn = document.getElementById('goLiveBtn');
-  if (ws && ws.readyState === WebSocket.OPEN) {
-    if (liveRecorder && liveRecorder.state !== 'inactive') liveRecorder.stop();
-    ws.close();
-    btn.innerHTML = "🚀 Start Direct Live Stream (FB + YT)";
-    btn.classList.remove('live-active');
-    document.getElementById('recBadge').style.display = 'none';
-    return;
-  }
-
-  const serverUrl = document.getElementById('relayServerUrl').value.trim();
-  const fbKey = document.getElementById('fbStreamKey').value.trim();
-  const ytKey = document.getElementById('ytStreamKey').value.trim();
-
-  if (!serverUrl || (!fbKey && !ytKey)) {
-    return alert("⚠️ Relay Server URL এবং Facebook বা YouTube Stream Key দিন!");
-  }
-
-  const fullWsUrl = `${serverUrl}?fb=${encodeURIComponent(fbKey)}&yt=${encodeURIComponent(ytKey)}`;
-  ws = new WebSocket(fullWsUrl);
-
-  ws.onopen = () => {
-    requestWakeLock();
-    const mixedStream = getMixedCanvasStream();
-    const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp8,opus') ? 'video/webm;codecs=vp8,opus' : 'video/webm';
-    liveRecorder = new MediaRecorder(mixedStream, { mimeType: mime });
-    liveRecorder.ondataavailable = e => {
-      if (e.data.size > 0 && ws.readyState === WebSocket.OPEN) ws.send(e.data);
-    };
-    liveRecorder.start(1000);
-    btn.innerHTML = "⏹️ Stop Direct Live Stream";
-    btn.classList.add('live-active');
-    document.getElementById('recBadge').style.display = 'inline-block';
-    document.getElementById('recBadge').innerText = '● ON AIR (LIVE)';
-    alert("✅ সরাসরি Facebook / YouTube Live শুরু হয়েছে!");
-  };
-
-  ws.onerror = () => alert("❌ Render রিলে সার্ভারে সংযোগ ব্যর্থ! আগে ব্রাউজারে Render লিংকটি ওপেন করে সার্ভার জাগিয়ে নিন।");
-  ws.onclose = () => {
-    btn.innerHTML = "🚀 Start Direct Live Stream (FB + YT)";
-    btn.classList.remove('live-active');
-    document.getElementById('recBadge').style.display = 'none';
-  };
-}
-</script>
 </body>
 </html>
