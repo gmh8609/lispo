@@ -147,16 +147,12 @@
   </div>
 
 
- <script>
+<script>
 const DB_URL = "https://" + ["lispo-us-default-rtdb", "firebaseio", "com"].join(".");
-const rtcConfig = {
-  iceServers: [
-    { urls: "stun:stun.l." + ["google", "com:19302"].join(".") },
-    { urls: "stun:stun1.l." + ["google", "com:19302"].join(".") }
-  ]
-};
 
-let localStream = null, pc = null, facing = "environment", isRunning = false, pollTimer = null, wakeLock = null;
+let localStream = null, facing = "environment", isRunning = false, streamLoop = null, wakeLock = null;
+const captureCanvas = document.createElement('canvas');
+const captureCtx = captureCanvas.getContext('2d');
 
 async function keepScreenAwake() {
   try { if ('wakeLock' in navigator) wakeLock = await navigator.wakeLock.request('screen'); } catch (e) {}
@@ -180,9 +176,10 @@ function toggleFieldCam() {
 
 function stopFieldCam() {
   isRunning = false;
-  if (pollTimer) clearInterval(pollTimer);
-  if (pc) { pc.close(); pc = null; }
+  if (streamLoop) { clearTimeout(streamLoop); streamLoop = null; }
   if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
+  const camId = document.getElementById('camSelect').value.replace('lispo-', '');
+  fetch(`${DB_URL}/live_cams/${camId}.json`, { method: 'DELETE' }).catch(() => {});
   const btn = document.getElementById('mainActionBtn');
   btn.innerText = "📡 Start Live";
   btn.classList.remove('active');
@@ -192,71 +189,49 @@ function stopFieldCam() {
 async function startFieldCam() {
   const camId = document.getElementById('camSelect').value.replace('lispo-', '');
   const btn = document.getElementById('mainActionBtn');
-  if (pollTimer) clearInterval(pollTimer);
-  if (pc) pc.close();
+  const vid = document.getElementById('localVideo');
+  if (streamLoop) clearTimeout(streamLoop);
 
   try {
     if (localStream) localStream.getTracks().forEach(t => t.stop());
     localStream = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: facing },
+      video: { facingMode: facing, width: { ideal: 1280 }, height: { ideal: 720 } },
       audio: false
     });
 
-    document.getElementById('localVideo').srcObject = localStream;
+    vid.srcObject = localStream;
+    await vid.play();
     isRunning = true;
     btn.innerText = "⏹️ Stop Cam";
     btn.classList.add('active');
     keepScreenAwake();
-    setStatus("⏳ সিগন্যাল পাঠানো হচ্ছে...", "");
+    setStatus(`🟢 ${camId.toUpperCase()} LIVE ON AIR`, "live");
 
-    pc = new RTCPeerConnection(rtcConfig);
-    const candidates = [];
-    localStream.getTracks().forEach(track => pc.addTrack(track, localStream));
+    // ১৬:৯ অনুপাতে পরিষ্কার ও দ্রুতগতির ফ্রেম পাঠানো
+    captureCanvas.width = 640;
+    captureCanvas.height = 360;
 
-    pc.onicecandidate = e => { if (e.candidate) candidates.push(e.candidate.toJSON()); };
-    pc.onconnectionstatechange = () => {
-      if (pc.connectionState === 'connected') {
-        setStatus(`🟢 ${camId.toUpperCase()} LIVE ON AIR`, "live");
-      } else if (pc.connectionState === 'failed' || pc.connectionState === 'disconnected') {
-        setStatus("🔄 পুনরায় সংযোগ হচ্ছে...", "err");
-        setTimeout(() => { if (isRunning) startFieldCam(); }, 2000);
-      }
-    };
-
-    const offer = await pc.createOffer();
-    await pc.setLocalDescription(offer);
-    await new Promise(r => setTimeout(r, 1500));
-
-    await fetch(`${DB_URL}/live_cams/${camId}.json`, {
-      method: 'PUT',
-      body: JSON.stringify({
-        offer: { type: offer.type, sdp: offer.sdp },
-        camCandidates: candidates,
-        updatedAt: Date.now()
-      })
-    });
-
-    setStatus(`✅ ${camId.toUpperCase()} Ready! Director Studio খুলুন`, "live");
-
-    pollTimer = setInterval(async () => {
-      if (!pc || pc.currentRemoteDescription) return;
-      const res = await fetch(`${DB_URL}/live_cams/${camId}.json`);
-      const data = await res.json();
-      if (data && data.answer) {
-        await pc.setRemoteDescription(new RTCSessionDescription(data.answer));
-        if (data.roomCandidates) {
-          for (const c of data.roomCandidates) {
-            try { await pc.addIceCandidate(new RTCIceCandidate(c)); } catch (e) {}
-          }
+    async function pushFrame() {
+      if (!isRunning) return;
+      try {
+        if (vid.readyState >= 2) {
+          captureCtx.drawImage(vid, 0, 0, 640, 360);
+          const frameData = captureCanvas.toDataURL('image/jpeg', 0.65);
+          await fetch(`${DB_URL}/live_cams/${camId}.json`, {
+            method: 'PUT',
+            body: JSON.stringify({ frame: frameData, updatedAt: Date.now() })
+          });
         }
-      }
-    }, 2000);
+      } catch (e) {}
+      if (isRunning) streamLoop = setTimeout(pushFrame, 350); // প্রতি সেকেন্ডে ~৩ ফ্রেম
+    }
+    pushFrame();
+
   } catch (e) {
     setStatus("❌ ত্রুটি: " + e.message, "err");
   }
 }
 </script>
-
 </body>
 </html>
 
