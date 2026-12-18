@@ -20,8 +20,8 @@ body{font-family:sans-serif;margin:0;background:#fff8f1;color:#222}
 table{width:100%;border-collapse:collapse;min-width:1120px;table-layout:fixed}
 th,td{border:1.2px solid #000;padding:3px 5px;font-size:11px;text-align:center;vertical-align:middle;word-wrap:break-word;overflow:hidden}
 th{background:#ffe0b2;color:#bf360c;font-weight:bold;line-height:1.2}
-tbody td{height:46px;max-height:46px}
-.cell-fit{height:40px;max-height:40px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.18;overflow:hidden}
+tbody td{height:54px;max-height:54px}
+.cell-fit{height:48px;max-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.18;overflow:hidden}
 .sm-btn{border:none;padding:4px 8px;border-radius:3px;cursor:pointer;font-size:10.5px;font-weight:bold;color:#fff;transition:0.15s}
 .sm-btn:hover{opacity:0.9}
 .btn-check{background:#1565c0}
@@ -32,9 +32,6 @@ tbody td{height:46px;max-height:46px}
 .st-warn{color:#d84315;font-weight:bold;font-size:10.5px}
 .st-na{color:#666;font-weight:bold;font-size:11px}
 .st-locked{background:#ffebee;color:#b71c1c;font-weight:bold;padding:3px 6px;border-radius:3px;border:1px solid #ef9a9a;font-size:10.5px}
-.split-cell{display:flex;width:100%;height:100%}
-.split-half{flex:1;display:flex;align-items:center;justify-content:center;padding:2px;font-size:10px}
-.split-half:first-child{border-right:1px solid #999}
 </style>
 </head>
 <body>
@@ -54,8 +51,7 @@ tbody td{height:46px;max-height:46px}
   <a href="competitor_profile.html" class="nav-btn">Competitor Profile</a>
   <a href="event_management.html" class="nav-btn active">Event Management</a>
 </div>
-
-  <div class="container">
+<div class="container">
   <div class="card">
     <div class="title-banner">
       <h3>📋 EVENT MANAGEMENT &amp; LIVE TRACKING SHEET</h3>
@@ -70,14 +66,14 @@ tbody td{height:46px;max-height:46px}
             <th rowspan="2" style="width:10.5%;">Event</th>
             <th rowspan="2" style="width:13%;">Data Upload Status</th>
             <th rowspan="2" style="width:15%;">Event Status</th>
-            <th rowspan="2" style="width:8%;">Result</th>
-            <th colspan="2" style="width:19%;">Result Entry</th>
+            <th rowspan="2" style="width:10%;">Result</th>
+            <th colspan="2" style="width:17%;">Result Entry</th>
             <th rowspan="2" style="width:14%;">Prize Distribution Certificate</th>
             <th rowspan="2" style="width:10%;">Status (Locked)</th>
           </tr>
           <tr>
-            <th style="width:9.5%;font-size:10px;background:#fff3e0;">Online</th>
-            <th style="width:9.5%;font-size:10px;background:#fff3e0;">Offline</th>
+            <th style="width:8.5%;font-size:10px;background:#fff3e0;">Online</th>
+            <th style="width:8.5%;font-size:10px;background:#fff3e0;">Offline</th>
           </tr>
         </thead>
         <tbody id="evManageBody">
@@ -105,17 +101,20 @@ const groupsList = [
   { group: "Girls 'C'", oldGroup: "বালিকা 'গ'", events: ["100m Run", "200m Run", "High Jump", "Long Jump", "Yoga", "Gymnastics"], oldEvents: ['১০০ মিটার দৌড়', '২০০ মিটার দৌড়', 'উচ্চ লম্ফন', 'দীর্ঘ লম্ফন', 'যোগা', 'জিমন্যাস্টিক'] }
 ];
 
+const LOCAL_KEY = "lispo_ev_mg_" + adminData.sportsId;
+let manageState = JSON.parse(localStorage.getItem(LOCAL_KEY) || '{}');
 let allEntries = [];
-let manageState = {};
 
 async function saveEventState(evKey, patchObj) {
   manageState[evKey] = { ...(manageState[evKey] || {}), ...patchObj };
-  await fetch(DB_URL + "/event_management/" + adminData.sportsId + "/" + evKey + ".json", {
-    method: 'PATCH',
-    body: JSON.stringify(patchObj)
-  });
+  localStorage.setItem(LOCAL_KEY, JSON.stringify(manageState));
+  try {
+    await fetch(DB_URL + "/event_management/" + adminData.sportsId + "/" + evKey + ".json", {
+      method: 'PATCH',
+      body: JSON.stringify(patchObj)
+    });
+  } catch (e) {}
 }
-
 async function initEventManagement() {
   const tbody = document.getElementById('evManageBody');
   try {
@@ -125,12 +124,17 @@ async function initEventManagement() {
     ]);
     const entData = (await entRes.json()) || {};
     allEntries = Object.values(entData).filter(Boolean);
-    manageState = (await mgRes.json()) || {};
+
+    const dbState = await mgRes.json();
+    if (dbState) {
+      manageState = { ...manageState, ...dbState };
+      localStorage.setItem(LOCAL_KEY, JSON.stringify(manageState));
+    }
 
     tbody.innerHTML = '';
     let sl = 0;
 
-        groupsList.forEach(function(g) {
+    groupsList.forEach(function(g) {
       g.events.forEach(function(ev, i) {
         sl++;
         const oldEv = g.oldEvents[i];
@@ -141,10 +145,11 @@ async function initEventManagement() {
           return (c.section === g.group || c.section === g.oldGroup) && (c.eventName === ev || c.eventName === oldEv);
         });
         const uniqueTeams = new Set(matchingComps.map(c => (c.school || '').trim()).filter(Boolean));
-        const rankedWinners = matchingComps.filter(c => c.rank == "1" || c.rank == "2" || c.rank == "3").sort((a, b) => Number(a.rank) - Number(b.rank));
+        const rankedWinners = matchingComps
+          .filter(c => c.rank == "1" || c.rank == "2" || c.rank == "3")
+          .sort((a, b) => Number(a.rank) - Number(b.rank));
         const hasRanked = rankedWinners.length > 0;
 
-        // ছোট ফন্টে 1st, 2nd, 3rd বিজয়ীদের নাম তৈরি
         const winnersTextHtml = hasRanked
           ? `<div style="font-size:8.5px;line-height:1.15;text-align:left;color:#1b5e20;font-weight:bold;">` +
             rankedWinners.map(w => `${w.rank == 1 ? '1st' : w.rank == 2 ? '2nd' : '3rd'}: ${w.name}`).join('<br>') +
@@ -152,14 +157,11 @@ async function initEventManagement() {
           : `<span class="st-na">N/A</span>`;
 
         const tr = document.createElement('tr');
-        tr.style.height = "54px";
 
-        // ১. Data Upload Status
         const uploadHtml = st.uploadChecked
           ? `<span class="st-ok">${matchingComps.length} Competitors (${uniqueTeams.size} Teams) Uploaded</span>`
           : `<button type="button" class="sm-btn btn-check up-chk-btn">Check</button>`;
 
-        // ২. Event Status ও Result (1st, 2nd, 3rd নাম)
         let evStatusHtml = `<button type="button" class="sm-btn btn-check ev-chk-btn">Check</button>`;
         let resHtml = `<span class="st-na">N/A</span>`;
         if (st.eventChecked) {
@@ -172,7 +174,6 @@ async function initEventManagement() {
           }
         }
 
-        // ৩. Result Entry (Online কলামে Published ও Offline কলামে Done)
         let onlineEntryHtml = hasRanked
           ? `<button type="button" class="sm-btn btn-check on-ent-btn">Check</button>`
           : `<span class="st-na" style="font-size:9.5px;">Wait for Result</span>`;
@@ -186,12 +187,10 @@ async function initEventManagement() {
           offlineEntryHtml = `<div style="font-size:8.5px;line-height:1.1;">Check Offline &amp; Mark<br><button type="button" class="sm-btn btn-done off-done-btn">Done</button></div>`;
         }
 
-        // ৪. Prize Distribution Certificate
         const prizeHtml = st.prizeDistributed
           ? `<span class="st-ok">Prize and Certificate Distributed</span>`
           : `<div style="display:flex;align-items:center;justify-content:center;"><input type="checkbox" class="pz-chk" style="width:15px;height:15px;cursor:pointer;"><button type="button" class="sm-btn btn-sub pz-sub-btn">Submit</button></div>`;
 
-        // ৫. Status (Lock Event)
         const lockHtml = st.isEventLocked
           ? `<span class="st-locked">🔒 Event Locked</span>`
           : `<button type="button" class="sm-btn btn-lock lk-ev-btn">🔒 Lock Event</button>`;
@@ -273,10 +272,12 @@ async function initEventManagement() {
         tbody.appendChild(tr);
       });
     });
+  } catch (e) {
+    tbody.innerHTML = `<tr><td colspan="10" style="color:red;">Error: ${e.message}</td></tr>`;
+  }
+}
 
 initEventManagement();
 </script>
 </body>
 </html>
-
-  
