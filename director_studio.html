@@ -641,46 +641,74 @@ function selectCamera(camId) {
   }
 }
 
-setTimeout(() => {
-  if (typeof Peer === 'undefined') return;
-    const peerConfig = {
-    config: {
-      iceServers: [
-        { urls: "stun:stun.l." + ["google", "com:19302"].join(".") },
-        {
-          urls: "turn:openrelay." + ["metered", "ca:80"].join("."),
-          username: "openrelayproject",
-          credential: "openrelayproject"
-        },
-        {
-          urls: "turn:openrelay." + ["metered", "ca:443"].join("."),
-          username: "openrelayproject",
-          credential: "openrelayproject"
+const rtcConfig = {
+  iceServers: [
+    { urls: "stun:stun.l." + ["google", "com:19302"].join(".") },
+    { urls: "stun:stun1.l." + ["google", "com:19302"].join(".") },
+    { urls: "stun:https://cloudflare.com" }
+  ]
+};
+const activePCs = {};
+const processedOffers = {};
+
+async function pollFieldCameras() {
+  if (!navigator.onLine) return;
+  try {
+    const res = await fetch(`${DB_URL}/live_cams.json`);
+    const cams = (await res.json()) || {};
+
+    for (const cId of ['cam1', 'cam2', 'cam3', 'cam4']) {
+      const data = cams[cId];
+      const stEl = document.getElementById('camSt-' + cId);
+
+      if (!data || !data.offer || (Date.now() - data.updatedAt > 300000 && !camStreams[cId])) {
+        stEl.innerText = "Status: Offline";
+        stEl.classList.remove('ok');
+        continue;
+      }
+
+      if (processedOffers[cId] === data.updatedAt) continue;
+      processedOffers[cId] = data.updatedAt;
+
+      if (activePCs[cId]) activePCs[cId].close();
+      const pc = new RTCPeerConnection(rtcConfig);
+      activePCs[cId] = pc;
+      const roomCands = [];
+
+      pc.ontrack = ev => {
+        const stream = ev.streams[0];
+        camStreams[cId] = stream;
+        document.getElementById('prev-' + cId).srcObject = stream;
+        stEl.innerText = "Status: Online";
+        stEl.classList.add('ok');
+        if (selectedCam === cId) document.getElementById('bgVideoEl').srcObject = stream;
+      };
+
+      pc.onicecandidate = e => { if (e.candidate) roomCands.push(e.candidate.toJSON()); };
+
+      await pc.setRemoteDescription(new RTCSessionDescription(data.offer));
+      if (data.camCandidates) {
+        for (const c of data.camCandidates) {
+          try { await pc.addIceCandidate(new RTCIceCandidate(c)); } catch (e) {}
         }
-      ]
-    }
-  };
-  const dirPeer = new Peer(peerConfig);
+      }
 
-  const dCanvas = document.createElement('canvas'); dCanvas.width = 16; dCanvas.height = 16;
-  const dStream = dCanvas.captureStream(1);
+      const answer = await pc.createAnswer();
+      await pc.setLocalDescription(answer);
+      await new Promise(r => setTimeout(r, 1500));
 
-  setInterval(() => {
-    if (!dirPeer.open || !navigator.onLine) return;
-    ['cam1', 'cam2', 'cam3', 'cam4'].forEach(cId => {
-      if (camStreams[cId]) return;
-      const call = directorPeer.call('lispo-' + cId, dStream);
-      if (!call) return;
-      call.on('stream', rStream => {
-        camStreams[cId] = rStream;
-        document.getElementById('prev-' + cId).srcObject = rStream;
-        document.getElementById('camSt-' + cId).innerText = "Status: Online";
-        document.getElementById('camSt-' + cId).classList.add('ok');
-        if (selectedCam === cId) document.getElementById('bgVideoEl').srcObject = rStream;
+      await fetch(`${DB_URL}/live_cams/${cId}.json`, {
+        method: 'PATCH',
+        body: JSON.stringify({
+          answer: { type: answer.type, sdp: answer.sdp },
+          roomCandidates: roomCands
+        })
       });
-    });
-  }, 4000);
-}, 1500);
+    }
+  } catch (e) {}
+}
+
+setInterval(pollFieldCameras, 3000);
 
 // শুরুতে ক্যাশে থেকে ডাটা প্রসেস ও 2. Results Loop চালু করা
 processEntriesData();
