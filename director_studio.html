@@ -648,6 +648,8 @@ const rtcConfig = {
   ]
 };
 
+
+
 const activePCs = {};
 const processedOffers = {};
 
@@ -675,13 +677,26 @@ async function pollFieldCameras() {
       activePCs[cId] = pc;
       const roomCands = [];
 
-      pc.ontrack = ev => {
+           pc.ontrack = ev => {
         const stream = ev.streams[0];
         camStreams[cId] = stream;
-        document.getElementById('prev-' + cId).srcObject = stream;
+
+        const prevVid = document.getElementById('prev-' + cId);
+        if (prevVid) {
+          prevVid.srcObject = stream;
+          prevVid.play().catch(() => {});
+        }
+
         stEl.innerText = "Status: Online";
         stEl.classList.add('ok');
-        if (selectedCam === cId) document.getElementById('bgVideoEl').srcObject = stream;
+
+        if (selectedCam === cId) {
+          const mainBgVid = document.getElementById('bgVideoEl');
+          if (mainBgVid) {
+            mainBgVid.srcObject = stream;
+            mainBgVid.play().catch(() => {});
+          }
+        }
       };
 
       pc.onicecandidate = e => { if (e.candidate) roomCands.push(e.candidate.toJSON()); };
