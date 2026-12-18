@@ -147,13 +147,12 @@
   </div>
 
 
-  <script>
+ <script>
 const DB_URL = "https://" + ["lispo-us-default-rtdb", "firebaseio", "com"].join(".");
 const rtcConfig = {
   iceServers: [
     { urls: "stun:stun.l." + ["google", "com:19302"].join(".") },
-    { urls: "stun:stun1.l." + ["google", "com:19302"].join(".") },
-    { urls: "stun:https://cloudflare.com" }
+    { urls: "stun:stun1.l." + ["google", "com:19302"].join(".") }
   ]
 };
 
@@ -199,17 +198,9 @@ async function startFieldCam() {
   try {
     if (localStream) localStream.getTracks().forEach(t => t.stop());
     localStream = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: facing, width: { ideal: 1280 }, height: { ideal: 720 } },
+      video: { facingMode: facing },
       audio: false
     });
-
-    // সাইলেন্ট অডিও ট্র্যাক যোগ (মোবাইল Chrome WebRTC কল রিসিভের জন্য জরুরি)
-    const aCtx = new (window.AudioContext || window.webkitAudioContext)();
-    const dst = aCtx.createMediaStreamDestination();
-    const osc = aCtx.createOscillator();
-    const g = aCtx.createGain(); g.gain.value = 0;
-    osc.connect(g); g.connect(dst); osc.start();
-    dst.stream.getAudioTracks().forEach(t => localStream.addTrack(t));
 
     document.getElementById('localVideo').srcObject = localStream;
     isRunning = true;
@@ -234,7 +225,7 @@ async function startFieldCam() {
 
     const offer = await pc.createOffer();
     await pc.setLocalDescription(offer);
-    await new Promise(r => setTimeout(r, 2000));
+    await new Promise(r => setTimeout(r, 1500));
 
     await fetch(`${DB_URL}/live_cams/${camId}.json`, {
       method: 'PUT',
@@ -261,10 +252,11 @@ async function startFieldCam() {
       }
     }, 2000);
   } catch (e) {
-    setStatus("❌ ক্যামেরা পারমিশন দিন", "err");
+    setStatus("❌ ত্রুটি: " + e.message, "err");
   }
 }
 </script>
+
 </body>
 </html>
 
