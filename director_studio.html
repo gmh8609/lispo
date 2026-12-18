@@ -688,6 +688,15 @@ refreshStatusPill();
 startResultsLoop();
 syncFirebaseData();
 setInterval(syncFirebaseData, 5000);
+
+      // index.html থেকে ?view=screen2 দিয়ে খুললে কন্ট্রোল বাটন লুকিয়ে শুধু Live Screen দেখাবে
+if (new URLSearchParams(window.location.search).get('view') === 'screen2') {
+  document.querySelectorAll('.broadcast-bar, .selector-bar, .num-grid, .mode-grid, .cam-grid, .bottom-controls').forEach(el => el.style.display = 'none');
+  document.body.style.padding = '0';
+  document.querySelector('.studio-wrapper').style.border = 'none';
+  document.querySelector('.live-screen').style.borderBottom = 'none';
+}
+
 </script>
 </body>
 </html>
