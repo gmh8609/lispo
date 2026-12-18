@@ -130,7 +130,7 @@ async function initEventManagement() {
     tbody.innerHTML = '';
     let sl = 0;
 
-    groupsList.forEach(function(g) {
+        groupsList.forEach(function(g) {
       g.events.forEach(function(ev, i) {
         sl++;
         const oldEv = g.oldEvents[i];
@@ -141,45 +141,57 @@ async function initEventManagement() {
           return (c.section === g.group || c.section === g.oldGroup) && (c.eventName === ev || c.eventName === oldEv);
         });
         const uniqueTeams = new Set(matchingComps.map(c => (c.school || '').trim()).filter(Boolean));
-        const hasRanked = matchingComps.some(c => c.rank == "1" || c.rank == "2" || c.rank == "3");
+        const rankedWinners = matchingComps.filter(c => c.rank == "1" || c.rank == "2" || c.rank == "3").sort((a, b) => Number(a.rank) - Number(b.rank));
+        const hasRanked = rankedWinners.length > 0;
+
+        // ছোট ফন্টে 1st, 2nd, 3rd বিজয়ীদের নাম তৈরি
+        const winnersTextHtml = hasRanked
+          ? `<div style="font-size:8.5px;line-height:1.15;text-align:left;color:#1b5e20;font-weight:bold;">` +
+            rankedWinners.map(w => `${w.rank == 1 ? '1st' : w.rank == 2 ? '2nd' : '3rd'}: ${w.name}`).join('<br>') +
+            `</div>`
+          : `<span class="st-na">N/A</span>`;
 
         const tr = document.createElement('tr');
+        tr.style.height = "54px";
 
-        // ১. Data Upload Status কলাম
+        // ১. Data Upload Status
         const uploadHtml = st.uploadChecked
           ? `<span class="st-ok">${matchingComps.length} Competitors (${uniqueTeams.size} Teams) Uploaded</span>`
           : `<button type="button" class="sm-btn btn-check up-chk-btn">Check</button>`;
 
-        // ২. Event Status ও Result কলাম
+        // ২. Event Status ও Result (1st, 2nd, 3rd নাম)
         let evStatusHtml = `<button type="button" class="sm-btn btn-check ev-chk-btn">Check</button>`;
         let resHtml = `<span class="st-na">N/A</span>`;
         if (st.eventChecked) {
           if (hasRanked) {
             evStatusHtml = `<span class="st-ok">Position Marked Ready to publish result</span>`;
-            resHtml = `<span class="st-ok">Published</span>`;
+            resHtml = winnersTextHtml;
           } else {
             evStatusHtml = `<span class="st-warn">Event Not Started Yet</span>`;
             resHtml = `<span class="st-na">N/A</span>`;
           }
         }
 
-        // ৩. Result Entry (Online & Offline) কলাম
-        let onlineEntryHtml = `<button type="button" class="sm-btn btn-check on-ent-btn">Check</button>`;
+        // ৩. Result Entry (Online কলামে Published ও Offline কলামে Done)
+        let onlineEntryHtml = hasRanked
+          ? `<button type="button" class="sm-btn btn-check on-ent-btn">Check</button>`
+          : `<span class="st-na" style="font-size:9.5px;">Wait for Result</span>`;
         let offlineEntryHtml = `<span class="st-na">N/A</span>`;
-        if (st.bothRecorded) {
-          onlineEntryHtml = `<span class="st-ok">Online &amp; Offline</span>`;
-          offlineEntryHtml = `<span class="st-ok">Both are Recorded</span>`;
-        } else if (st.onlineChecked) {
-          onlineEntryHtml = `<span class="st-ok">Online Entered Successfully</span>`;
-          offlineEntryHtml = `<div style="font-size:9px;line-height:1.1;">Check Offline &amp; Mark<br><button type="button" class="sm-btn btn-done off-done-btn">Done</button></div>`;
+
+        if (hasRanked && st.bothRecorded) {
+          onlineEntryHtml = `<span class="st-ok">Published</span>`;
+          offlineEntryHtml = `<span class="st-ok">Online &amp; Offline Both Recorded</span>`;
+        } else if (hasRanked && st.onlineChecked) {
+          onlineEntryHtml = `<span class="st-ok">Published</span>`;
+          offlineEntryHtml = `<div style="font-size:8.5px;line-height:1.1;">Check Offline &amp; Mark<br><button type="button" class="sm-btn btn-done off-done-btn">Done</button></div>`;
         }
 
-        // ৪. Prize Distribution Certificate কলাম
+        // ৪. Prize Distribution Certificate
         const prizeHtml = st.prizeDistributed
           ? `<span class="st-ok">Prize and Certificate Distributed</span>`
           : `<div style="display:flex;align-items:center;justify-content:center;"><input type="checkbox" class="pz-chk" style="width:15px;height:15px;cursor:pointer;"><button type="button" class="sm-btn btn-sub pz-sub-btn">Submit</button></div>`;
 
-        // ৫. Status (Lock Event) কলাম
+        // ৫. Status (Lock Event)
         const lockHtml = st.isEventLocked
           ? `<span class="st-locked">🔒 Event Locked</span>`
           : `<button type="button" class="sm-btn btn-lock lk-ev-btn">🔒 Lock Event</button>`;
@@ -196,7 +208,6 @@ async function initEventManagement() {
           <td class="td-pz"><div class="cell-fit">${prizeHtml}</div></td>
           <td class="td-lk"><div class="cell-fit">${lockHtml}</div></td>`;
 
-        // ইভেন্ট লিসেনারসমূহ
         const upBtn = tr.querySelector('.up-chk-btn');
         if (upBtn) {
           upBtn.onclick = async () => {
@@ -211,7 +222,7 @@ async function initEventManagement() {
             await saveEventState(evKey, { eventChecked: true });
             if (hasRanked) {
               tr.querySelector('.td-ev .cell-fit').innerHTML = `<span class="st-ok">Position Marked Ready to publish result</span>`;
-              tr.querySelector('.td-res .cell-fit').innerHTML = `<span class="st-ok">Published</span>`;
+              tr.querySelector('.td-res .cell-fit').innerHTML = winnersTextHtml;
             } else {
               tr.querySelector('.td-ev .cell-fit').innerHTML = `<span class="st-warn">Event Not Started Yet</span>`;
               tr.querySelector('.td-res .cell-fit').innerHTML = `<span class="st-na">N/A</span>`;
@@ -224,8 +235,8 @@ async function initEventManagement() {
           if (dBtn) {
             dBtn.onclick = async () => {
               await saveEventState(evKey, { onlineChecked: true, bothRecorded: true });
-              tr.querySelector('.td-on .cell-fit').innerHTML = `<span class="st-ok">Online &amp; Offline</span>`;
-              tr.querySelector('.td-off .cell-fit').innerHTML = `<span class="st-ok">Both are Recorded</span>`;
+              tr.querySelector('.td-on .cell-fit').innerHTML = `<span class="st-ok">Published</span>`;
+              tr.querySelector('.td-off .cell-fit').innerHTML = `<span class="st-ok">Online &amp; Offline Both Recorded</span>`;
             };
           }
         };
@@ -235,8 +246,8 @@ async function initEventManagement() {
         if (onBtn) {
           onBtn.onclick = async () => {
             await saveEventState(evKey, { onlineChecked: true });
-            tr.querySelector('.td-on .cell-fit').innerHTML = `<span class="st-ok">Online Entered Successfully</span>`;
-            tr.querySelector('.td-off .cell-fit').innerHTML = `<div style="font-size:9px;line-height:1.1;">Check Offline &amp; Mark<br><button type="button" class="sm-btn btn-done off-done-btn">Done</button></div>`;
+            tr.querySelector('.td-on .cell-fit').innerHTML = `<span class="st-ok">Published</span>`;
+            tr.querySelector('.td-off .cell-fit').innerHTML = `<div style="font-size:8.5px;line-height:1.1;">Check Offline &amp; Mark<br><button type="button" class="sm-btn btn-done off-done-btn">Done</button></div>`;
             bindDoneBtn();
           };
         }
@@ -253,7 +264,7 @@ async function initEventManagement() {
         const lkBtn = tr.querySelector('.lk-ev-btn');
         if (lkBtn) {
           lkBtn.onclick = async () => {
-            if (!confirm(`⚠️ আপনি কি '${g.group} - ${ev}' ইভেন্টের রেজাল্ট LOCK করতে চান? লক করলে এই ইভেন্টের র‍্যাংক আর বদলানো যাবে না।`)) return;
+            if (!confirm(`⚠️ আপনি কি '${g.group} - ${ev}' ইভেন্টের রেজাল্ট LOCK করতে চান? লক করলে এই ইভেন্টের র‍্যাংক আর বদলানো যাবে না!`)) return;
             await saveEventState(evKey, { isEventLocked: true });
             tr.querySelector('.td-lk .cell-fit').innerHTML = `<span class="st-locked">🔒 Event Locked</span>`;
           };
@@ -262,10 +273,6 @@ async function initEventManagement() {
         tbody.appendChild(tr);
       });
     });
-  } catch (e) {
-    tbody.innerHTML = `<tr><td colspan="10" style="color:red;">Error: ${e.message}</td></tr>`;
-  }
-}
 
 initEventManagement();
 </script>
