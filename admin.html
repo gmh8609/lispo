@@ -336,7 +336,13 @@ document.addEventListener("DOMContentLoaded", function() {
       certBtn.onclick = () => { window.location.href = 'certificate.html?sportsId=' + adminData.sportsId + '&key=' + c.key; };
 
       tr.querySelector('.rank-dropdown').onchange = async function() {
-        if (isThisEventLocked) return alert("🔒 এই ইভেন্টের রেজাল্ট LOCK করা আছে!");
+             const liveChk = await fetch(DB_URL + "/event_management/" + adminData.sportsId + "/" + evKey + "/isEventLocked.json?t=" + Date.now());
+     if ((await liveChk.json()) === true || isSportLocked) {
+       alert("🔒 এই ইভেন্টের রেজাল্ট LOCK করা আছে! র‍্যাংক পরিবর্তন করা যাবে না।");
+       this.value = c.rank || "";
+       return;
+     }
+
         const rankVal = this.value;
         c.rank = rankVal;
         const patchRes = await fetch(DB_URL + "/entries/" + adminData.sportsId + "/" + c.key + ".json", { method: 'PATCH', body: JSON.stringify({ rank: rankVal }) });
