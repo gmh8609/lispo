@@ -653,77 +653,89 @@ const rtcConfig = {
 const activePCs = {};
 const processedOffers = {};
 
+// === Direct Firebase Live Camera Receiver (Cam 1 - Cam 4) ===
+let activeCamFrames = {};
+
+function selectCamera(camId) {
+  selectedCam = camId;
+  ['cam1', 'cam2', 'cam3', 'cam4'].forEach(c => document.getElementById('camBox-' + c).classList.remove('selected'));
+  document.getElementById('camBox-' + camId).classList.add('selected');
+  updateMainBgCamera();
+}
+
+function updateMainBgCamera() {
+  const bgImg = getOrCreateBgCamImg();
+  if (activeCamFrames[selectedCam]) {
+    bgImg.src = activeCamFrames[selectedCam];
+  }
+}
+
+function getOrCreateBgCamImg() {
+  let img = document.getElementById('bgCamImgEl');
+  if (!img) {
+    img = document.createElement('img');
+    img.id = 'bgCamImgEl';
+    img.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none;z-index:2;';
+    document.querySelector('.live-screen').appendChild(img);
+  }
+  return img;
+}
+
+// setVisualLayer আপডেট যাতে ক্যামেরা ইমেজ ব্যাকগ্রাউন্ড হিসেবে কাজ করে
+const origSetVisualLayer = setVisualLayer;
+setVisualLayer = function(type) {
+  origSetVisualLayer(type);
+  const bgImg = getOrCreateBgCamImg();
+  const bgVid = document.getElementById('bgVideoEl');
+  bgVid.style.display = 'none';
+  if (type === 'VIDEO' || type === 'BG') {
+    bgImg.style.display = 'block';
+  } else {
+    bgImg.style.display = 'none';
+  }
+};
+
 async function pollFieldCameras() {
   if (!navigator.onLine) return;
   try {
-    const res = await fetch(`${DB_URL}/live_cams.json`);
+    const res = await fetch(`${DB_URL}/live_cams.json?t=${Date.now()}`);
     const cams = (await res.json()) || {};
 
     for (const cId of ['cam1', 'cam2', 'cam3', 'cam4']) {
       const data = cams[cId];
       const stEl = document.getElementById('camSt-' + cId);
+      const wrap = document.querySelector(`#camBox-${cId} .cam-vid-wrap`);
+      if (!stEl || !wrap) continue;
 
-      if (!data || !data.offer || (Date.now() - data.updatedAt > 300000 && !camStreams[cId])) {
+      // ১০ সেকেন্ডের বেশি ডাটা আপডেট না হলে Offline দেখাবে
+      if (!data || !data.frame || (Date.now() - data.updatedAt > 10000)) {
+        delete activeCamFrames[cId];
         stEl.innerText = "Status: Offline";
         stEl.classList.remove('ok');
         continue;
       }
 
-      if (processedOffers[cId] === data.updatedAt) continue;
-      processedOffers[cId] = data.updatedAt;
+      activeCamFrames[cId] = data.frame;
+      stEl.innerText = "Status: Online";
+      stEl.classList.add('ok');
 
-      if (activePCs[cId]) activePCs[cId].close();
-      const pc = new RTCPeerConnection(rtcConfig);
-      activePCs[cId] = pc;
-      const roomCands = [];
-
-           pc.ontrack = ev => {
-        const stream = ev.streams[0];
-        camStreams[cId] = stream;
-
-        const prevVid = document.getElementById('prev-' + cId);
-        if (prevVid) {
-          prevVid.srcObject = stream;
-          prevVid.play().catch(() => {});
-        }
-
-        stEl.innerText = "Status: Online";
-        stEl.classList.add('ok');
-
-        if (selectedCam === cId) {
-          const mainBgVid = document.getElementById('bgVideoEl');
-          if (mainBgVid) {
-            mainBgVid.srcObject = stream;
-            mainBgVid.play().catch(() => {});
-          }
-        }
-      };
-
-      pc.onicecandidate = e => { if (e.candidate) roomCands.push(e.candidate.toJSON()); };
-
-      await pc.setRemoteDescription(new RTCSessionDescription(data.offer));
-      if (data.camCandidates) {
-        for (const c of data.camCandidates) {
-          try { await pc.addIceCandidate(new RTCIceCandidate(c)); } catch (e) {}
-        }
+      let miniImg = document.getElementById('miniImg-' + cId);
+      if (!miniImg) {
+        wrap.innerHTML = `<img id="miniImg-${cId}" style="width:100%;height:100%;object-fit:cover;">`;
+        miniImg = document.getElementById('miniImg-' + cId);
       }
+      miniImg.src = data.frame;
 
-      const answer = await pc.createAnswer();
-      await pc.setLocalDescription(answer);
-      await new Promise(r => setTimeout(r, 1500));
-
-      await fetch(`${DB_URL}/live_cams/${cId}.json`, {
-        method: 'PATCH',
-        body: JSON.stringify({
-          answer: { type: answer.type, sdp: answer.sdp },
-          roomCandidates: roomCands
-        })
-      });
+      if (selectedCam === cId) {
+        getOrCreateBgCamImg().src = data.frame;
+      }
     }
   } catch (e) {}
+  setTimeout(pollFieldCameras, 400);
 }
 
-setInterval(pollFieldCameras, 3000);
+pollFieldCameras();
+
 
 // শুরুতে ক্যাশে থেকে ডাটা প্রসেস ও 2. Results Loop চালু করা
 processEntriesData();
