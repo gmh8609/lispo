@@ -67,6 +67,8 @@ body.print-sheet-mode .screen-only-title{display:none!important}
   <a href="create_events.html" class="nav-btn">Create Events</a>
   <a href="view_teams.html" class="nav-btn">View Teams</a>
   <a href="competitor_profile.html" class="nav-btn">Competitor Profile</a>
+    <a href="event_management.html" class="nav-btn">Event Management</a>
+
   <a href="director_studio.html" target="_blank" style="display:inline-block; background:#1877f2; color:#fff; padding:9px 14px; border-radius:5px; text-decoration:none; font-weight:bold; font-size:13px; margin:2px;">
   🎥 Live Studio
      <a href="fb_live_panel.html" target="_blank" style="display:inline-block; background:#1877f2; color:#fff; padding:9px 14px; border-radius:5px; text-decoration:none; font-weight:bold; font-size:13px; margin:2px;">
@@ -313,6 +315,10 @@ document.addEventListener("DOMContentLoaded", function() {
     await fetchAllEntries();
     const sec = document.getElementById('startSectionSelect').value, evName = this.value;
     const tb = document.getElementById('rankingTableBody');
+        const evKey = (sec + "_" + evName).replace(/[^a-zA-Z0-9_]/g, '');
+    const evLockRes = await fetch(DB_URL + "/event_management/" + adminData.sportsId + "/" + evKey + "/isEventLocked.json?t=" + Date.now());
+    const isThisEventLocked = (await evLockRes.json()) === true || isSportLocked;
+
     tb.innerHTML = '';
     const list = allEntries.filter(e => e.section === sec && e.eventName === evName);
     if (list.length === 0) {
@@ -324,7 +330,7 @@ document.addEventListener("DOMContentLoaded", function() {
       const hasRank = (c.rank == 1 || c.rank == 2 || c.rank == 3);
       tr.innerHTML = `<td><strong>${c.name}</strong></td><td>${c.fatherName || '-'}</td><td>${c.originalSchool || c.school || ''}</td><td><strong style="color:#1565c0;">${c.school || ''}</strong></td>
         <td>
-          <select class="rank-dropdown" ${isSportLocked ? 'disabled' : ''}>
+          <select class="rank-dropdown" ${isThisEventLocked ? 'disabled' : ''}>
             <option value="">-- Select Rank --</option>
             <option value="1" ${c.rank == 1 ? 'selected' : ''}>1st</option>
             <option value="2" ${c.rank == 2 ? 'selected' : ''}>2nd</option>
