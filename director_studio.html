@@ -555,205 +555,181 @@ function showOthersThankYou() {
   activeLoopId++;
   setActiveBtn('btnOthers');
   hideDefaultIframe();
-  document.getElementById('dispGroupEvent').innerText = "SPECIAL THANKS";
+  document.getElementById('dispGroupEvent').innerText = "THANK YOU";
   document.getElementById('stageArea').innerHTML = `
-    <div style="background:rgba(255,255,255,0.97);padding:14px 20px;border-radius:12px;border:3px solid #ffd700;text-align:center;max-width:92%;">
-      <div style="font-family:'Galada',cursive;font-size:28px;color:#dc2626;">Thank You</div>
-      <div style="font-size:18px;font-weight:700;color:#1e3a8a;">LiSpo — Live Sports & Results Management</div>
-      <div style="font-size:15px;font-weight:700;color:#111;margin-top:4px;">Presented By Bamanhat Circle</div>
-      <div style="font-size:14px;font-weight:700;color:#b91c1c;margin-top:4px;">Contact - 8609184459, 9832587212</div>
+    <div style="background:rgba(255,255,255,0.96);padding:18px 28px;border-radius:12px;border:3px solid #ffd700;text-align:center;">
+      <div style="font-family:'Galada',cursive;font-size:32px;color:#b91c1c;">ধন্যবাদ!</div>
+      <div style="font-size:17px;font-weight:bold;color:#111;margin-top:4px;">আমাদের সাথে থাকার জন্য সকলকে আন্তরিক ধন্যবাদ</div>
     </div>`;
 }
 
-// Only Text Animation | Only Video | Video As Background
-function setVisualLayer(type) {
+// ভিজ্যুয়াল লেয়ার কন্ট্রোল (Only Text / Only Video / Video As Background)
+let currentVisMode = 'TEXT';
+function setVisualLayer(mode) {
+  currentVisMode = mode;
   document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
-  hideDefaultIframe();
-  const gLayer = document.getElementById('graphicsLayer');
-  const bgVid = document.getElementById('bgVideoEl');
-  const oBg = document.getElementById('orangeBgLayer');
+  if (mode === 'TEXT') document.getElementById('btnVisText').classList.add('active');
+  if (mode === 'VIDEO') document.getElementById('btnVisVid').classList.add('active');
+  if (mode === 'BG') document.getElementById('btnVisBg').classList.add('active');
 
-  if (type === 'TEXT') {
-    document.getElementById('btnVisText').classList.add('active');
-    gLayer.style.display = 'flex';
+  const bgVid = document.getElementById('bgVideoEl');
+  const gfx = document.getElementById('graphicsLayer');
+  const orangeBg = document.getElementById('orangeBgLayer');
+
+  if (mode === 'TEXT') {
     bgVid.style.display = 'none';
-    oBg.style.display = 'block';
-    if (isMediaShowing) toggleUploadedMedia(); // মিডিয়া বন্ধ করে ডিফল্ট ব্যাকগ্রাউন্ড রাখবে
-  } else if (type === 'VIDEO') {
-    document.getElementById('btnVisVid').classList.add('active');
-    gLayer.style.display = 'none';
-    if (!isMediaShowing) { bgVid.style.display = 'block'; oBg.style.display = 'none'; }
-  } else if (type === 'BG') {
-    document.getElementById('btnVisBg').classList.add('active');
-    gLayer.style.display = 'flex';
+    orangeBg.style.display = 'block';
+    gfx.style.display = 'flex';
+  } else if (mode === 'VIDEO') {
     bgVid.style.display = 'block';
-    oBg.style.display = 'none';
+    orangeBg.style.display = 'none';
+    gfx.style.display = 'none';
+  } else if (mode === 'BG') {
+    bgVid.style.display = 'block';
+    orangeBg.style.display = 'none';
+    gfx.style.display = 'flex';
   }
 }
 
-// Media Photo/Video Browse & Show / Stop টগল
+// ক্যামেরা সিলেক্ট করা (Cam 1 - Cam 4)
+function selectCamera(camId) {
+  selectedCam = camId;
+  document.querySelectorAll('.cam-box').forEach(box => box.classList.remove('selected'));
+  const targetBox = document.getElementById('camBox-' + camId);
+  if (targetBox) targetBox.classList.add('selected');
+
+  const bgVid = document.getElementById('bgVideoEl');
+  if (camStreams[camId]) {
+    bgVid.srcObject = camStreams[camId];
+    bgVid.play().catch(() => {});
+  } else {
+    bgVid.srcObject = null;
+  }
+}
+
+// লোকাল মিডিয়া (Photo/Video) ব্রাউজ ও শো
 function handleMediaSelect(input) {
   const file = input.files[0];
   if (!file) return;
+  if (uploadedMediaUrl) URL.revokeObjectURL(uploadedMediaUrl);
   uploadedMediaUrl = URL.createObjectURL(file);
-  uploadedMediaType = file.type.startsWith('video') ? 'VIDEO' : 'IMAGE';
-  alert("✅ মিডিয়া লোড হয়েছে! এখন 'Show' বাটনে চাপুন।");
+  uploadedMediaType = file.type.startsWith('video') ? 'video' : 'image';
+  alert("✅ মিডিয়া লোড হয়েছে। স্ক্রিনে দেখাতে Show চাপুন।");
 }
 
 function toggleUploadedMedia() {
   const btn = document.getElementById('btnMediaToggle');
-  const imgEl = document.getElementById('mediaImgEl');
-  const vidEl = document.getElementById('mediaVideoEl');
+  const mVid = document.getElementById('mediaVideoEl');
+  const mImg = document.getElementById('mediaImgEl');
 
-  if (isMediaShowing) {
-    imgEl.style.display = 'none';
-    vidEl.style.display = 'none';
-    vidEl.pause();
+  if (!isMediaShowing) {
+    if (!uploadedMediaUrl) return alert("⚠️ আগে একটি ছবি বা ভিডিও ফাইল Browse করুন!");
+    isMediaShowing = true;
+    btn.innerText = "Stop";
+    btn.classList.add('playing');
+    if (uploadedMediaType === 'video') {
+      mImg.style.display = 'none';
+      mVid.src = uploadedMediaUrl;
+      mVid.style.display = 'block';
+      mVid.play();
+    } else {
+      mVid.style.display = 'none';
+      mImg.src = uploadedMediaUrl;
+      mImg.style.display = 'block';
+    }
+  } else {
     isMediaShowing = false;
     btn.innerText = "Show";
     btn.classList.remove('playing');
+    mVid.pause();
+    mVid.style.display = 'none';
+    mImg.style.display = 'none';
+  }
+}
+
+// ==========================================
+// PeerJS দিয়ে মোবাইল থেকে 1080p HD ভিডিও রিসিভ করা
+// ==========================================
+let studioPeer = null;
+
+function initStudioPeerReceiver() {
+  if (typeof Peer === 'undefined') {
+    setTimeout(initStudioPeerReceiver, 500);
     return;
   }
 
-  if (!uploadedMediaUrl) return alert("⚠️ আগে Media Browse থেকে ছবি বা ভিডিও বেছে নিন!");
-  hideDefaultIframe();
-
-  if (uploadedMediaType === 'IMAGE') {
-    imgEl.src = uploadedMediaUrl;
-    imgEl.style.display = 'block';
-  } else {
-    vidEl.src = uploadedMediaUrl;
-    vidEl.style.display = 'block';
-    vidEl.play();
-  }
-  isMediaShowing = true;
-  btn.innerText = "Stop";
-  btn.classList.add('playing');
-}
-
-// Cam 1 - Cam 4 সিলেক্ট ও PeerJS কানেকশন
-function selectCamera(camId) {
-  selectedCam = camId;
-  ['cam1', 'cam2', 'cam3', 'cam4'].forEach(c => document.getElementById('camBox-' + c).classList.remove('selected'));
-  document.getElementById('camBox-' + camId).classList.add('selected');
-  if (camStreams[camId]) {
-    document.getElementById('bgVideoEl').srcObject = camStreams[camId];
-  }
-}
-
-const rtcConfig = {
-  iceServers: [
-    { urls: "stun:stun.l." + ["google", "com:19302"].join(".") },
-    { urls: "stun:stun1.l." + ["google", "com:19302"].join(".") }
-  ]
-};
-
-
-
-const activePCs = {};
-const processedOffers = {};
-
-// === Direct Firebase Live Camera Receiver (Cam 1 - Cam 4) ===
-let activeCamFrames = {};
-
-function selectCamera(camId) {
-  selectedCam = camId;
-  ['cam1', 'cam2', 'cam3', 'cam4'].forEach(c => document.getElementById('camBox-' + c).classList.remove('selected'));
-  document.getElementById('camBox-' + camId).classList.add('selected');
-  updateMainBgCamera();
-}
-
-function updateMainBgCamera() {
-  const bgImg = getOrCreateBgCamImg();
-  if (activeCamFrames[selectedCam]) {
-    bgImg.src = activeCamFrames[selectedCam];
-  }
-}
-
-function getOrCreateBgCamImg() {
-  let img = document.getElementById('bgCamImgEl');
-  if (!img) {
-    img = document.createElement('img');
-    img.id = 'bgCamImgEl';
-    img.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none;z-index:2;';
-    document.querySelector('.live-screen').appendChild(img);
-  }
-  return img;
-}
-
-// setVisualLayer আপডেট যাতে ক্যামেরা ইমেজ ব্যাকগ্রাউন্ড হিসেবে কাজ করে
-const origSetVisualLayer = setVisualLayer;
-setVisualLayer = function(type) {
-  origSetVisualLayer(type);
-  const bgImg = getOrCreateBgCamImg();
-  const bgVid = document.getElementById('bgVideoEl');
-  bgVid.style.display = 'none';
-  if (type === 'VIDEO' || type === 'BG') {
-    bgImg.style.display = 'block';
-  } else {
-    bgImg.style.display = 'none';
-  }
-};
-
-async function pollFieldCameras() {
-  if (!navigator.onLine) return;
-  try {
-    const res = await fetch(`${DB_URL}/live_cams.json?t=${Date.now()}`);
-    const cams = (await res.json()) || {};
-
-    for (const cId of ['cam1', 'cam2', 'cam3', 'cam4']) {
-      const data = cams[cId];
-      const stEl = document.getElementById('camSt-' + cId);
-      const wrap = document.querySelector(`#camBox-${cId} .cam-vid-wrap`);
-      if (!stEl || !wrap) continue;
-
-      // ১০ সেকেন্ডের বেশি ডাটা আপডেট না হলে Offline দেখাবে
-      if (!data || !data.frame || (Date.now() - data.updatedAt > 10000)) {
-        delete activeCamFrames[cId];
-        stEl.innerText = "Status: Offline";
-        stEl.classList.remove('ok');
-        continue;
-      }
-
-      activeCamFrames[cId] = data.frame;
-      stEl.innerText = "Status: Online";
-      stEl.classList.add('ok');
-
-      let miniImg = document.getElementById('miniImg-' + cId);
-      if (!miniImg) {
-        wrap.innerHTML = `<img id="miniImg-${cId}" style="width:100%;height:100%;object-fit:cover;">`;
-        miniImg = document.getElementById('miniImg-' + cId);
-      }
-      miniImg.src = data.frame;
-
-      if (selectedCam === cId) {
-        getOrCreateBgCamImg().src = data.frame;
-      }
+  studioPeer = new Peer("lispo-director-studio", {
+    config: {
+      iceServers: [
+        { urls: 'stun:google.com' },
+        { urls: 'stun:google.com' }
+      ]
     }
-  } catch (e) {}
-  setTimeout(pollFieldCameras, 400);
+  });
+
+  studioPeer.on('call', (call) => {
+    // মোবাইল ক্যামেরা থেকে কল রিসিভ করা
+    call.answer();
+    
+    // কোন ক্যামেরা (cam1, cam2, cam3, cam4) কল করেছে তা বের করা
+    let camId = (call.metadata && call.metadata.cam) 
+      ? call.metadata.cam 
+      : call.peer.replace('lispo-', '');
+
+    call.on('stream', (remoteStream) => {
+      camStreams[camId] = remoteStream;
+
+      // ছোট প্রিভিউ বক্সে ভিডিও চালু করা
+      const prevVid = document.getElementById('prev-' + camId);
+      const stEl = document.getElementById('camSt-' + camId);
+      if (prevVid) {
+        prevVid.srcObject = remoteStream;
+        prevVid.play().catch(() => {});
+      }
+      if (stEl) {
+        stEl.innerText = "Status: HD Live";
+        stEl.classList.add('ok');
+      }
+
+      // যদি এই ক্যামেরাটি বর্তমানে সিলেক্ট করা থাকে, তবে মেইন স্ক্রিনেও চালু হবে
+      if (selectedCam === camId) {
+        const bgVid = document.getElementById('bgVideoEl');
+        bgVid.srcObject = remoteStream;
+        bgVid.play().catch(() => {});
+      }
+    });
+
+    call.on('close', () => markCamOffline(camId));
+    call.on('error', () => markCamOffline(camId));
+  });
+
+  studioPeer.on('disconnected', () => {
+    studioPeer.reconnect();
+  });
 }
 
-pollFieldCameras();
-
-
-// শুরুতে ক্যাশে থেকে ডাটা প্রসেস ও 2. Results Loop চালু করা
-processEntriesData();
-refreshStatusPill();
-startResultsLoop();
-syncFirebaseData();
-setInterval(syncFirebaseData, 5000);
-
-      // index.html থেকে ?view=screen2 দিয়ে খুললে কন্ট্রোল বাটন লুকিয়ে শুধু Live Screen দেখাবে
-if (new URLSearchParams(window.location.search).get('view') === 'screen2') {
-  document.querySelectorAll('.broadcast-bar, .selector-bar, .num-grid, .mode-grid, .cam-grid, .bottom-controls').forEach(el => el.style.display = 'none');
-  document.body.style.padding = '0';
-  document.querySelector('.studio-wrapper').style.border = 'none';
-  document.querySelector('.live-screen').style.borderBottom = 'none';
+function markCamOffline(camId) {
+  delete camStreams[camId];
+  const prevVid = document.getElementById('prev-' + camId);
+  const stEl = document.getElementById('camSt-' + camId);
+  if (prevVid) prevVid.srcObject = null;
+  if (stEl) {
+    stEl.innerText = "Status: Offline";
+    stEl.classList.remove('ok');
+  }
+  if (selectedCam === camId) {
+    document.getElementById('bgVideoEl').srcObject = null;
+  }
 }
 
+// পেজ লোড হলে সব সিস্টেম চালু করা
+window.addEventListener('DOMContentLoaded', () => {
+  processEntriesData();
+  syncFirebaseData();
+  setInterval(syncFirebaseData, 5000);
+  startResultsLoop();
+  initStudioPeerReceiver();
+});
 </script>
 </body>
 </html>
-
-  
