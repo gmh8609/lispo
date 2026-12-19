@@ -5,11 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>LiSpo - Broadcast Director Studio</title>
 <link href="https://googleapis.com" rel="stylesheet">
+<script src="https://jsdelivr.net"></script>
 <script>
-  const pScript = document.createElement('script');
-  pScript.src = "https://" + ["unpkg", "com"].join(".") + "/peerjs@1.5.2/dist/peerjs.min.js";
-  document.head.appendChild(pScript);
+  // যদি প্রথম সার্ভার ব্লক থাকে বা লোড না হয়, তবে সাথে সাথে ব্যাকআপ সার্ভার থেকে লোড করবে
+  if (typeof Peer === 'undefined') {
+    document.write('<script src="https://cloudflare.com"><\/script>');
+  }
 </script>
+
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { background: #111827; color: #fff; font-family: 'Hind Siliguri', sans-serif; padding: 6px; }
