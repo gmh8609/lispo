@@ -112,7 +112,6 @@
 
 <script>
 const DB_URL = "https://firebaseio.com";
-// স্টুডিওর মূল Peer ID (আপনার Director Studio পেজে যে আইডি দেওয়া আছে সেটি এখানে বসবে)
 const STUDIO_PEER_ID = "lispo-director-studio"; 
 
 let localStream = null, peer = null, currentCall = null;
@@ -135,7 +134,6 @@ async function flipCam() {
   if (isRunning) await startFieldCam();
 }
 
-// ক্যামেরা হার্ডওয়্যার জুম (1x -> 2x -> 3x)
 async function toggleZoom() {
   if (!localStream) return;
   const track = localStream.getVideoTracks()[0];
@@ -172,7 +170,12 @@ function stopFieldCam() {
 }
 
 async function startFieldCam() {
-  const fullCamId = document.getElementById('camSelect').value; // e.g., lispo-cam1
+  if (typeof Peer === 'undefined') {
+    setStatus("❌ ইন্টারনেট স্লো, পেজ রিফ্রেশ করুন", "err");
+    return;
+  }
+
+  const fullCamId = document.getElementById('camSelect').value;
   const camId = fullCamId.replace('lispo-', '');
   const btn = document.getElementById('mainActionBtn');
   const vid = document.getElementById('localVideo');
@@ -183,7 +186,6 @@ async function startFieldCam() {
 
     setStatus("⏳ 1080p HD ক্যামেরা চালু হচ্ছে...", "");
 
-    // ১. 1080p Full HD ক্যামেরা রেজোলিউশন
     localStream = await navigator.mediaDevices.getUserMedia({
       video: {
         facingMode: { ideal: facing },
@@ -201,7 +203,6 @@ async function startFieldCam() {
     btn.classList.add('active');
     keepScreenAwake();
 
-    // ২. PeerJS দিয়ে সরাসরি HD ভিডিও স্ট্রিম পাঠানো
     peer = new Peer(fullCamId, {
       config: {
         iceServers: [
@@ -212,11 +213,10 @@ async function startFieldCam() {
     });
 
     peer.on('open', () => {
-      setStatus(`📡 স্টুডিওর সাথে যুক্ত হচ্ছে...`, "");
+      setStatus("📡 স্টুডিওর সাথে যুক্ত হচ্ছে...", "");
       connectToStudio(fullCamId, camId);
     });
 
-    // স্টুডিও থেকে কল রিসিভ করার ব্যাকআপ অপশন
     peer.on('call', (incomingCall) => {
       incomingCall.answer(localStream);
       boostBitrate(incomingCall);
@@ -239,7 +239,6 @@ function connectToStudio(fullCamId, camId) {
     boostBitrate(currentCall);
     setStatus(`🟢 ${camId.toUpperCase()} HD LIVE ON AIR`, "live");
     
-    // স্টুডিওকে শুধু অনলাইন স্ট্যাটাস জানানো (কোনো ভারী ছবি নয়)
     fetch(`${DB_URL}/live_cams/${camId}.json`, {
       method: 'PUT',
       body: JSON.stringify({ status: "online", peerId: fullCamId, updatedAt: Date.now() })
@@ -247,7 +246,6 @@ function connectToStudio(fullCamId, camId) {
   }
 }
 
-// ৩. ভিডিও কোয়ালিটি ঝকঝকে রাখতে 3.5 Mbps বিটরেট ফিক্স করা
 function boostBitrate(call) {
   if (!call || !call.peerConnection) return;
   call.peerConnection.oniceconnectionstatechange = () => {
@@ -258,7 +256,7 @@ function boostBitrate(call) {
       if (videoSender) {
         const params = videoSender.getParameters();
         if (!params.encodings) params.encodings = [{}];
-        params.encodings[0].maxBitrate = 3500000; // 3.5 Mbps Full HD
+        params.encodings[0].maxBitrate = 3500000;
         videoSender.setParameters(params).catch(() => {});
       }
     }
