@@ -3,12 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>LiSpo - Mobile Field Camera</title>
-<script>
-  const pScript = document.createElement('script');
-  pScript.src = "https://" + ["unpkg", "com"].join(".") + "/peerjs@1.5.2/dist/peerjs.min.js";
-  document.head.appendChild(pScript);
-</script>
+<title>LiSpo - Mobile Field Camera (HD)</title>
+<script src="https://unpkg.com"></script>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   body {
@@ -20,8 +16,6 @@
     overflow: hidden;
     position: relative;
   }
-
-  /* পূর্ণ-স্ক্রিন ক্যামেরা প্রিভিউ */
   #localVideo {
     position: absolute;
     inset: 0;
@@ -30,13 +24,9 @@
     object-fit: cover;
     z-index: 1;
   }
-
-  /* উপরের স্ট্যাটাস ও ক্যামেরা সিলেক্ট বার */
   .top-hud {
     position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
+    top: 0; left: 0; right: 0;
     z-index: 10;
     background: linear-gradient(180deg, rgba(0,0,0,0.85) 0%, transparent 100%);
     padding: 12px 14px;
@@ -68,23 +58,11 @@
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  .status-pill.live {
-    background: rgba(22, 163, 74, 0.92);
-    border-color: #86efac;
-    color: #fff;
-  }
-  .status-pill.err {
-    background: rgba(220, 38, 38, 0.92);
-    border-color: #fca5a5;
-    color: #fff;
-  }
-
-  /* নিচের মোবাইল কন্ট্রোল প্যানেল */
+  .status-pill.live { background: rgba(22, 163, 74, 0.92); border-color: #86efac; color: #fff; }
+  .status-pill.err { background: rgba(220, 38, 38, 0.92); border-color: #fca5a5; color: #fff; }
   .bottom-hud {
     position: absolute;
-    bottom: 0;
-    left: 0;
-    right: 0;
+    bottom: 0; left: 0; right: 0;
     z-index: 10;
     background: linear-gradient(0deg, rgba(0,0,0,0.9) 0%, transparent 100%);
     padding: 16px 14px 22px;
@@ -107,28 +85,15 @@
     justify-content: center;
     gap: 6px;
   }
-  .btn-connect {
-    flex: 2;
-    background: #16a34a;
-    border: 2px solid #bbf7d0;
-    font-size: 15px;
-  }
-  .btn-connect.active {
-    background: #dc2626;
-    border-color: #fecaca;
-  }
-  .btn-side {
-    flex: 1;
-    background: rgba(51, 65, 85, 0.9);
-    border: 1.5px solid #94a3b8;
-  }
+  .btn-connect { flex: 2; background: #16a34a; border: 2px solid #bbf7d0; font-size: 15px; }
+  .btn-connect.active { background: #dc2626; border-color: #fecaca; }
+  .btn-side { flex: 1; background: rgba(51, 65, 85, 0.9); border: 1.5px solid #94a3b8; }
 </style>
 </head>
 <body>
 
   <video id="localVideo" autoplay playsinline muted></video>
 
-  <!-- টপ বার -->
   <div class="top-hud">
     <select id="camSelect" class="cam-dropdown" onchange="if(isRunning) startFieldCam()">
       <option value="lispo-cam1">CAM 1</option>
@@ -139,20 +104,19 @@
     <div class="status-pill" id="statusText">ক্যামেরা বেছে Start চাপুন</div>
   </div>
 
-  <!-- বটম কন্ট্রোল -->
   <div class="bottom-hud">
     <button type="button" class="hud-btn btn-side" onclick="flipCam()">🔄 Flip</button>
     <button type="button" class="hud-btn btn-connect" id="mainActionBtn" onclick="toggleFieldCam()">📡 Start Live</button>
     <button type="button" class="hud-btn btn-side" id="zoomBtn" onclick="toggleZoom()">🔍 1x</button>
   </div>
 
-
 <script>
-const DB_URL = "https://" + ["lispo-us-default-rtdb", "firebaseio", "com"].join(".");
+const DB_URL = "https://firebaseio.com";
+// স্টুডিওর মূল Peer ID (আপনার Director Studio পেজে যে আইডি দেওয়া আছে সেটি এখানে বসবে)
+const STUDIO_PEER_ID = "lispo-director-studio"; 
 
-let localStream = null, facing = "environment", isRunning = false, streamLoop = null, wakeLock = null;
-const captureCanvas = document.createElement('canvas');
-const captureCtx = captureCanvas.getContext('2d');
+let localStream = null, peer = null, currentCall = null;
+let facing = "environment", isRunning = false, wakeLock = null, zoomLevel = 1;
 
 async function keepScreenAwake() {
   try { if ('wakeLock' in navigator) wakeLock = await navigator.wakeLock.request('screen'); } catch (e) {}
@@ -166,7 +130,25 @@ function setStatus(msg, type = "") {
 
 async function flipCam() {
   facing = (facing === "environment") ? "user" : "environment";
+  zoomLevel = 1;
+  document.getElementById('zoomBtn').innerText = "🔍 1x";
   if (isRunning) await startFieldCam();
+}
+
+// ক্যামেরা হার্ডওয়্যার জুম (1x -> 2x -> 3x)
+async function toggleZoom() {
+  if (!localStream) return;
+  const track = localStream.getVideoTracks()[0];
+  const capabilities = track.getCapabilities ? track.getCapabilities() : {};
+  
+  if (capabilities.zoom) {
+    zoomLevel = zoomLevel >= 3 ? 1 : zoomLevel + 1;
+    const targetZoom = Math.min(Math.max(zoomLevel, capabilities.zoom.min), capabilities.zoom.max);
+    await track.applyConstraints({ advanced: [{ zoom: targetZoom }] });
+    document.getElementById('zoomBtn').innerText = `🔍 ${zoomLevel}x`;
+  } else {
+    setStatus("⚠️ এই ক্যামেরায় জুম সাপোর্ট নেই", "");
+  }
 }
 
 function toggleFieldCam() {
@@ -176,10 +158,13 @@ function toggleFieldCam() {
 
 function stopFieldCam() {
   isRunning = false;
-  if (streamLoop) { clearTimeout(streamLoop); streamLoop = null; }
+  if (currentCall) { currentCall.close(); currentCall = null; }
+  if (peer) { peer.destroy(); peer = null; }
   if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
+  
   const camId = document.getElementById('camSelect').value.replace('lispo-', '');
   fetch(`${DB_URL}/live_cams/${camId}.json`, { method: 'DELETE' }).catch(() => {});
+  
   const btn = document.getElementById('mainActionBtn');
   btn.innerText = "📡 Start Live";
   btn.classList.remove('active');
@@ -187,16 +172,26 @@ function stopFieldCam() {
 }
 
 async function startFieldCam() {
-  const camId = document.getElementById('camSelect').value.replace('lispo-', '');
+  const fullCamId = document.getElementById('camSelect').value; // e.g., lispo-cam1
+  const camId = fullCamId.replace('lispo-', '');
   const btn = document.getElementById('mainActionBtn');
   const vid = document.getElementById('localVideo');
-  if (streamLoop) clearTimeout(streamLoop);
 
   try {
     if (localStream) localStream.getTracks().forEach(t => t.stop());
+    if (peer) peer.destroy();
+
+    setStatus("⏳ 1080p HD ক্যামেরা চালু হচ্ছে...", "");
+
+    // ১. 1080p Full HD ক্যামেরা রেজোলিউশন
     localStream = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: facing, width: { ideal: 1280 }, height: { ideal: 720 } },
-      audio: false
+      video: {
+        facingMode: { ideal: facing },
+        width: { ideal: 1920, min: 1280 },
+        height: { ideal: 1080, min: 720 },
+        frameRate: { ideal: 30, max: 60 }
+      },
+      audio: true
     });
 
     vid.srcObject = localStream;
@@ -205,33 +200,70 @@ async function startFieldCam() {
     btn.innerText = "⏹️ Stop Cam";
     btn.classList.add('active');
     keepScreenAwake();
-    setStatus(`🟢 ${camId.toUpperCase()} LIVE ON AIR`, "live");
 
-    // ১৬:৯ অনুপাতে পরিষ্কার ও দ্রুতগতির ফ্রেম পাঠানো
-    captureCanvas.width = 640;
-    captureCanvas.height = 360;
+    // ২. PeerJS দিয়ে সরাসরি HD ভিডিও স্ট্রিম পাঠানো
+    peer = new Peer(fullCamId, {
+      config: {
+        iceServers: [
+          { urls: 'stun:google.com' },
+          { urls: 'stun:google.com' }
+        ]
+      }
+    });
 
-    async function pushFrame() {
-      if (!isRunning) return;
-      try {
-        if (vid.readyState >= 2) {
-          captureCtx.drawImage(vid, 0, 0, 640, 360);
-          const frameData = captureCanvas.toDataURL('image/jpeg', 0.65);
-          await fetch(`${DB_URL}/live_cams/${camId}.json`, {
-            method: 'PUT',
-            body: JSON.stringify({ frame: frameData, updatedAt: Date.now() })
-          });
-        }
-      } catch (e) {}
-      if (isRunning) streamLoop = setTimeout(pushFrame, 350); // প্রতি সেকেন্ডে ~৩ ফ্রেম
-    }
-    pushFrame();
+    peer.on('open', () => {
+      setStatus(`📡 স্টুডিওর সাথে যুক্ত হচ্ছে...`, "");
+      connectToStudio(fullCamId, camId);
+    });
+
+    // স্টুডিও থেকে কল রিসিভ করার ব্যাকআপ অপশন
+    peer.on('call', (incomingCall) => {
+      incomingCall.answer(localStream);
+      boostBitrate(incomingCall);
+      setStatus(`🟢 ${camId.toUpperCase()} HD LIVE ON AIR`, "live");
+    });
+
+    peer.on('error', (err) => {
+      setStatus("⚠️ নেটওয়ার্ক: " + err.type, "err");
+    });
 
   } catch (e) {
     setStatus("❌ ত্রুটি: " + e.message, "err");
   }
 }
+
+function connectToStudio(fullCamId, camId) {
+  currentCall = peer.call(STUDIO_PEER_ID, localStream, { metadata: { cam: camId } });
+  
+  if (currentCall) {
+    boostBitrate(currentCall);
+    setStatus(`🟢 ${camId.toUpperCase()} HD LIVE ON AIR`, "live");
+    
+    // স্টুডিওকে শুধু অনলাইন স্ট্যাটাস জানানো (কোনো ভারী ছবি নয়)
+    fetch(`${DB_URL}/live_cams/${camId}.json`, {
+      method: 'PUT',
+      body: JSON.stringify({ status: "online", peerId: fullCamId, updatedAt: Date.now() })
+    }).catch(() => {});
+  }
+}
+
+// ৩. ভিডিও কোয়ালিটি ঝকঝকে রাখতে 3.5 Mbps বিটরেট ফিক্স করা
+function boostBitrate(call) {
+  if (!call || !call.peerConnection) return;
+  call.peerConnection.oniceconnectionstatechange = () => {
+    const state = call.peerConnection.iceConnectionState;
+    if (state === 'connected' || state === 'completed') {
+      const senders = call.peerConnection.getSenders();
+      const videoSender = senders.find(s => s.track && s.track.kind === 'video');
+      if (videoSender) {
+        const params = videoSender.getParameters();
+        if (!params.encodings) params.encodings = [{}];
+        params.encodings[0].maxBitrate = 3500000; // 3.5 Mbps Full HD
+        videoSender.setParameters(params).catch(() => {});
+      }
+    }
+  };
+}
 </script>
 </body>
 </html>
-
