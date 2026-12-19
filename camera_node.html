@@ -4,7 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>LiSpo - Mobile Field Camera (HD)</title>
-<script src="https://unpkg.com"></script>
+<script src="https://jsdelivr.net"></script>
+<script>
+  // যদি প্রথম সার্ভার ব্লক থাকে বা লোড না হয়, তবে সাথে সাথে ব্যাকআপ সার্ভার থেকে লোড করবে
+  if (typeof Peer === 'undefined') {
+    document.write('<script src="https://cloudflare.com"><\/script>');
+  }
+</script>
+
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   body {
