@@ -8,10 +8,21 @@
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { width: 100%; height: 100dvh; background: #000; color: #111; font-family: 'Hind Siliguri', sans-serif; overflow: hidden; }
-  .studio-wrapper { width: 100%; height: 100dvh; display: flex; flex-direction: column; background: #fff; }
 
-  /* ১. উপরের লাইভ স্ক্রিন (নমনীয় উচ্চতা যাতে মোবাইল ও ডেস্কটপ পুরো স্ক্রিন ভরে থাকে) */
-  .live-screen { position: relative; flex: 1; min-height: 38%; width: 100%; background: #000; border-bottom: 2.5px solid #000; overflow: hidden; }
+   html, body { width: 100%; min-height: 100dvh; background: #111827; color: #111; font-family: 'Hind Siliguri', sans-serif; }
+  .studio-wrapper { width: 100%; max-width: 900px; margin: 0 auto; display: flex; flex-direction: column; background: #fff; border: 2px solid #000; }
+
+  /* ১. সবসময় YouTube / TV-র মতো ফিক্সড 16:9 ওয়াইডস্ক্রিন */
+  .live-screen {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    flex-shrink: 0;
+    background: #000;
+    border-bottom: 2.5px solid #000;
+    overflow: hidden;
+  }
+
   .orange-bg { position: absolute; inset: 0; background: radial-gradient(circle at center, #ff8c00 0%, #d9480f 55%, #5c0000 100%); z-index: 1; }
   #bgCamImgEl, #mediaVideoEl { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: none; z-index: 2; }
   #mediaImgEl { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; display: none; z-index: 2; }
