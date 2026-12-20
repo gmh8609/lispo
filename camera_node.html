@@ -177,13 +177,37 @@ async function startFieldCam() {
     ws = new WebSocket(`${RENDER_WS}?role=cam&id=${camId}`);
     ws.onopen = () => {
       setStatus(`🟢 ${camId.toUpperCase()} LIVE CONNECTED`, "live");
-      capCanvas.width = 640; capCanvas.height = 360;
+            capCanvas.width = 640;
+      capCanvas.height = 360;
+
       sendTimer = setInterval(() => {
         if (ws && ws.readyState === WebSocket.OPEN && vid.readyState >= 2) {
-          capCtx.drawImage(vid, 0, 0, 640, 360);
-          ws.send(capCanvas.toDataURL('image/jpeg', 0.65));
+          const vw = vid.videoWidth;
+          const vh = vid.videoHeight;
+          const targetRatio = 16 / 9;
+          const vidRatio = vw / vh;
+
+          let sx = 0, sy = 0, sw = vw, sh = vh;
+          if (vidRatio < targetRatio) {
+            sh = vw / targetRatio;
+            sy = (vh - sh) / 2;
+          } else {
+            sw = vh * targetRatio;
+            sx = (vw - sw) / 2;
+          }
+
+          capCtx.save();
+          if (facing === "user") {
+            capCtx.translate(640, 0);
+            capCtx.scale(-1, 1);
+          }
+          capCtx.drawImage(vid, sx, sy, sw, sh, 0, 0, 640, 360);
+          capCtx.restore();
+
+          ws.send(capCanvas.toDataURL('image/jpeg', 0.68));
         }
-      }, 200); // প্রতি সেকেন্ডে ৫ ফ্রেম স্মুথ ভিডিও
+      }, 200);
+
     };
     ws.onerror = () => setStatus("⚠️ সার্ভার সংযোগ ব্যর্থ! আবার চাপুন", "err");
     ws.onclose = () => { if (isRunning) setStatus("🔄 সংযোগ বিচ্ছিন্ন! পুনরায় চেষ্টা করুন", "err"); };
