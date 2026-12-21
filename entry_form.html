@@ -350,6 +350,33 @@ document.getElementById('submitFormBtn').addEventListener('click', async functio
 
   if (!teamVal) return alert("অনুগ্রহ করে Circle / Team Name লিখুন!");
   if (!coordName || !coordPhone) return alert("অনুগ্রহ করে Coordinator Name এবং Mobile Number লিখুন!");
+  // একই Circle Name বা Coordinator Mobile Number দিয়ে ডুপ্লিকেট সাবমিশন বন্ধ করা
+  if (!activeRefId) {
+    this.innerText = "Checking duplicate...";
+    this.disabled = true;
+    try {
+      const chkRes = await fetch(DB_URL + "/entries/" + sportsId + ".json?t=" + Date.now());
+      const existingData = (await chkRes.json()) || {};
+      const existingList = Object.values(existingData).filter(Boolean);
+
+      const dupEntry = existingList.find(function(item) {
+        const sameCircle = (item.school || '').trim().toUpperCase() === teamVal;
+        const samePhone = String(item.hmPhone || '').trim() === coordPhone;
+        return sameCircle || samePhone;
+      });
+
+      if (dupEntry) {
+        this.innerText = "✅ Submit Online Form";
+        this.disabled = false;
+        alert(
+          "⚠️ ডুপ্লিকেট এন্ট্রি বন্ধ করা হয়েছে!\n\n" +
+          "এই Circle Name (" + teamVal + ") অথবা Mobile Number (" + coordPhone + ") দিয়ে আগেই ফর্ম জমা দেওয়া হয়েছে।\n\n" +
+          "নতুন করে ফর্ম না ভরে উপরে থাকা 4-Digit Reference Number বক্সে আপনার কোডটি লিখে 'Load Data' বাটনে ক্লিক করে এডিট করুন।"
+        );
+        return;
+      }
+    } catch (e) {}
+  }
 
   const finalRefId = activeRefId || String(Math.floor(1000 + Math.random() * 9000));
   const rows = document.querySelectorAll('#entryTableBody tr');
