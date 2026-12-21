@@ -37,8 +37,7 @@ table.score-table th{background:#ffe0b2;color:#000;font-weight:bold}
 .tot-rel{background:#fff3e0;font-weight:bold;color:#e65100}
 .tot-grand{background:#e8f5e9;font-weight:900;color:#1b5e20;font-size:11.5px!important}
 .rk-badge{font-weight:900;color:#b71c1c}
-.rules-note{margin-top:10px;font-size:11.5px;color:#444;background:#fff8e1;padding:7px 12px;border-radius:5px;border:1px solid #ffe082}
-.sig-row{display:none;justify-content:space-between;margin-top:36px;padding:0 20px;font-weight:bold;font-size:12.5px}
+.sig-row{display:none;justify-content:space-between;margin-top:32px;padding:0 20px;font-weight:bold;font-size:12.5px}
 
 @media print{
   .no-print{display:none!important}
@@ -47,8 +46,9 @@ table.score-table th{background:#ffe0b2;color:#000;font-weight:bold}
   .card{box-shadow:none;border:none;padding:0}
   table.score-table{min-width:100%;table-layout:fixed}
   table.score-table th,table.score-table td{font-size:7.5px;padding:1px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  .ev-vert{height:62px;font-size:7px}
-  .team-col{min-width:85px;font-size:8px}
+  .ev-vert{height:60px;font-size:7px}
+  .team-col{width:28px!important;min-width:28px!important;max-width:28px!important;padding:2px 1px!important;text-align:center!important}
+  .team-rot{writing-mode:vertical-rl;transform:rotate(180deg);height:110px;max-height:110px;white-space:nowrap;overflow:hidden;font-size:8.5px;font-weight:bold;margin:auto;display:flex;align-items:center;justify-content:center}
   .sig-row{display:flex!important}
 }
 </style>
@@ -93,13 +93,6 @@ table.score-table th{background:#ffe0b2;color:#000;font-weight:bold}
           <tr><td colspan="39" style="padding:20px;">স্কোর শিট লোড হচ্ছে...</td></tr>
         </tbody>
       </table>
-    </div>
-
-    <div class="rules-note">
-      <strong>📌 Point System:</strong>
-      <strong>Athletics</strong> (75m, 100m, 200m Run, High Jump, Long Jump, Shuttle Race): 1st = 5, 2nd = 3, 3rd = 2 &nbsp;|&nbsp;
-      <strong>Yoga &amp; Gymnastics</strong> (Separate Sum): 1st = 5, 2nd = 3, 3rd = 2 &nbsp;|&nbsp;
-      <strong>Relay Race</strong> (Boys &amp; Girls): 1st = 8, 2nd = 5, 3rd = 3.
     </div>
 
     <div class="sig-row">
@@ -171,7 +164,7 @@ function buildTableHeader() {
   thead.innerHTML = `
     <tr>
       <th rowspan="3" style="width:28px;">SL</th>
-      <th rowspan="3" class="team-col">NAME OF THE TEAM / CIRCLE</th>
+      <th rowspan="3" class="team-col"><div class="team-rot">TEAM / CIRCLE</div></th>
       <th colspan="8" class="grp-hd">GROUP - A</th>
       <th colspan="12" class="grp-hd">GROUP - B</th>
       <th colspan="12" class="grp-hd">GROUP - C</th>
@@ -284,7 +277,7 @@ async function loadScoreSheet() {
       tbody.innerHTML += `
         <tr style="${rowBg}">
           <td><strong>${idx + 1}</strong></td>
-          <td class="team-col">${row.team}</td>
+          <td class="team-col"><div class="team-rot">${row.team}</div></td>
           ${cellsHtml}
           <td class="tot-ath">${row.athTotal}</td>
           <td class="tot-yg">${row.ygTotal}</td>
