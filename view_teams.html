@@ -47,8 +47,10 @@ table.score-table th{background:#ffe0b2;color:#000;font-weight:bold}
   table.score-table{min-width:100%;table-layout:fixed}
   table.score-table th,table.score-table td{font-size:7.5px;padding:1px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .ev-vert{height:60px;font-size:7px}
-  .team-col{width:28px!important;min-width:28px!important;max-width:28px!important;padding:2px 1px!important;text-align:center!important}
+  
+    .team-col{width:28px!important;min-width:28px!important;max-width:28px!important;padding:3px 1px!important;text-align:center!important;vertical-align:bottom!important}
   .team-rot{writing-mode:vertical-rl;transform:rotate(180deg);height:110px;max-height:110px;white-space:nowrap;overflow:hidden;font-size:8.5px;font-weight:bold;margin:auto;display:flex;align-items:center;justify-content:center}
+
   .sig-row{display:flex!important}
 }
 </style>
@@ -277,7 +279,8 @@ async function loadScoreSheet() {
       tbody.innerHTML += `
         <tr style="${rowBg}">
           <td><strong>${idx + 1}</strong></td>
-          <td class="team-col"><div class="team-rot">${row.team}</div></td>
+                    <td class="team-col"><div class="team-rot">${row.team}</div></td>
+
           ${cellsHtml}
           <td class="tot-ath">${row.athTotal}</td>
           <td class="tot-yg">${row.ygTotal}</td>
