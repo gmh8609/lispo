@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sub-Division Coordinator Portal - LiSpo</title>
+<style>
+@page{size:A4 portrait;margin:6mm}
+*{box-sizing:border-box}
+body{font-family:sans-serif;margin:0;background:#fff8f1;color:#222}
+.top-bar{background:linear-gradient(135deg,#d84315,#ef6c00);color:#fff;padding:12px 18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+.top-bar h2{margin:0;font-size:19px}
+.top-bar p{margin:3px 0 0;font-size:12px;opacity:0.95}
+.login-wrap{min-height:85vh;display:flex;justify-content:center;align-items:center;padding:15px}
+.login-card{background:#fff;border:2px solid #e65100;border-radius:10px;padding:24px 20px;width:100%;max-width:390px;box-shadow:0 6px 24px rgba(216,67,21,0.15);text-align:center}
+.login-card h3{margin-top:0;color:#bf360c;font-size:20px}
+.login-card input{width:100%;padding:10px;border:1.5px solid #e65100;border-radius:5px;margin-bottom:10px;font-size:14px;font-weight:bold}
+.btn-login{width:100%;background:linear-gradient(135deg,#d84315,#ef6c00);color:#fff;border:none;padding:11px;border-radius:5px;font-size:15px;font-weight:bold;cursor:pointer}
+.tab-bar{background:#bf360c;padding:8px 15px;display:flex;gap:8px;flex-wrap:wrap}
+.tab-btn{background:rgba(255,255,255,0.15);color:#fff;border:none;padding:8px 15px;border-radius:4px;font-weight:bold;cursor:pointer;font-size:13px}
+.tab-btn.active{background:#fff;color:#bf360c}
+.container{max-width:1340px;margin:16px auto;padding:0 10px}
+.section{display:none;background:#fff;border:2px solid #bf360c;padding:16px;border-radius:8px;box-shadow:0 3px 12px rgba(216,67,21,0.1)}
+.section.active{display:block}
+.official-header{text-align:center;border-bottom:2px solid #bf360c;padding-bottom:8px;margin-bottom:10px}
+.motto{font-size:14px;font-weight:bold;color:#bf360c;margin-bottom:2px}
+.official-header h1{margin:0;color:#d84315;font-size:20px;text-transform:uppercase}
+.official-header p{margin:3px 0 0;font-size:12.5px;font-weight:bold;color:#333}
+.info-banner{background:#fff3e0;border:1.5px solid #ef6c00;padding:8px 12px;border-radius:6px;margin-bottom:12px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-weight:bold;color:#bf360c;font-size:13.5px}
+.table-wrap{overflow-x:auto}
+table.web-table{width:100%;border-collapse:collapse;min-width:1240px}
+table.web-table th,table.web-table td{border:1.2px solid #000;padding:4px 4px;font-size:11.5px;vertical-align:middle}
+table.web-table th{background:#ffe0b2;color:#bf360c;font-weight:bold;text-align:center}
+.grp-cell{text-align:center;font-weight:bold;background:#fff3e0;color:#bf360c;width:75px}
+.ev-cell{font-weight:bold;width:105px;background:#fafafa}
+.cell-in{width:100%;border:none;padding:4px 3px;font-size:11.5px;text-transform:uppercase;outline:none;background:transparent}
+.cell-in:focus{background:#fff8e1}
+.pic-btn{background:#e65100;color:#fff;border:none;padding:4px 6px;border-radius:3px;cursor:pointer;font-size:10.5px;font-weight:bold}
+.thumb-preview{width:32px;height:38px;object-fit:cover;border:1px solid #bf360c;border-radius:2px;display:block;margin:2px auto 0}
+.action-bar{margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.btn-submit{background:#2e7d32;color:#fff;border:none;padding:11px 22px;border-radius:5px;font-size:15px;font-weight:bold;cursor:pointer}
+.btn-filled-pdf{background:#ef6c00;color:#fff;border:none;padding:11px 18px;border-radius:5px;font-size:14px;font-weight:bold;cursor:pointer}
+.btn-blank-pdf{background:#424242;color:#fff;border:none;padding:11px 18px;border-radius:5px;font-size:14px;font-weight:bold;cursor:pointer}
+.btn-saffron{background:#e65100;color:#fff;border:none;padding:7px 13px;border-radius:4px;cursor:pointer;font-weight:bold;font-size:12px}
+.btn-dark{background:#424242;color:#fff;border:none;padding:7px 13px;border-radius:4px;cursor:pointer;font-weight:bold;font-size:12px}
+table.res-table{width:100%;border-collapse:collapse;margin-top:10px}
+table.res-table th,table.res-table td{border:1px solid #ccc;padding:8px;font-size:13px;text-align:center}
+table.res-table th{background:#ffe0b2;color:#bf360c}
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <div>
+    <h2 id="portalTitle">🏆 Sub-Division Coordinator Portal</h2>
+    <p id="portalSub">LiSpo District Level Sports Management</p>
+  </div>
+  <div>
+    <button type="button" id="sdLogoutBtn" style="display:none;background:#212121;color:#fff;border:none;padding:7px 14px;border-radius:4px;font-weight:bold;cursor:pointer;">Logout</button>
+    <a href="index.html" id="homeLinkBtn" style="background:#fff;color:#bf360c;text-decoration:none;padding:7px 14px;border-radius:4px;font-weight:bold;font-size:13px;">🏠 Home</a>
+  </div>
+</div>
+
+<!-- Login Screen -->
+<div id="sdLoginScreen" class="login-wrap">
+  <div class="login-card">
+    <h3>🔐 Sub-Division Login</h3>
+    <p style="font-size:12.5px;color:#555;margin-bottom:14px;">অ্যাডমিনের দেওয়া Sports ID, Coordinator ID ও Password দিন</p>
+    <input type="text" id="inSportsId" placeholder="Sports ID (যেমন: LISPO8609)" style="text-transform:uppercase;">
+    <input type="text" id="inCoordId" placeholder="Coordinator ID (যেমন: SAN063)" style="text-transform:uppercase;">
+    <input type="password" id="inCoordPass" placeholder="Password (যেমন: DINH@27)">
+    <button type="button" id="sdLoginBtn" class="btn-login">🔓 Login to Sub-Division Portal</button>
+  </div>
+</div>
+<!-- Logged-in Portal -->
+<div id="sdPortalMain" style="display:none;">
+  <div class="tab-bar">
+    <button type="button" class="tab-btn active" data-target="tabEntryForm">📝 Entry &amp; Edit Form</button>
+    <button type="button" class="tab-btn" data-target="tabMyResults">🏆 My Sub-Division Results</button>
+  </div>
+
+  <div class="container">
+    <!-- Tab 1: Entry Form -->
+    <div id="tabEntryForm" class="section active">
+      <div class="official-header">
+        <div class="motto">“শরীরমাদ্যং খলু ধর্মসাধনম্”</div>
+        <h1 id="formSportTitle">ANNUAL SPORTS MEET</h1>
+        <p id="formSportMeta">Organised By: ... | Venue: ... | Date: ...</p>
+      </div>
+
+      <div id="lockAlertBanner" style="display:none;background:#ffebee;border:1.5px solid #b71c1c;color:#b71c1c;padding:10px;border-radius:6px;font-weight:bold;text-align:center;margin-bottom:12px;">
+        🔒 অ্যাডমিন কর্তৃক ফর্ম এডিট বর্তমানে LOCK করা হয়েছে! আপনি শুধুমাত্র তথ্য দেখতে ও PDF ডাউনলোড করতে পারবেন।
+      </div>
+
+      <div class="info-banner">
+        <span>🏛️ Sub-Division: <strong id="dispSubDiv"></strong></span>
+        <span>👤 Coordinator: <strong id="dispCoordName"></strong></span>
+        <span>📞 Mobile: <strong id="dispCoordPhone"></strong></span>
+      </div>
+
+      <div id="bulkActionBox" style="background:#fff3e0;border:1.5px dashed #e65100;padding:8px 12px;border-radius:6px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <div style="font-size:13px;font-weight:bold;color:#bf360c;">⚡ BULK Upload (CSV দিয়ে আগে ফর্মের ঘরে ডেটা বসান):</div>
+        <div style="display:flex;gap:8px;">
+          <button type="button" id="dlBulkCsvBtn" class="btn-dark">📥 Sample CSV</button>
+          <input type="file" id="bulkCsvInput" accept=".csv" style="display:none;">
+          <button type="button" id="upBulkCsvBtn" class="btn-saffron">📤 Upload Bulk CSV</button>
+        </div>
+      </div>
+
+      <input type="file" id="rowPhotoInput" accept="image/*" style="display:none;">
+      <div class="table-wrap">
+        <table class="web-table">
+          <thead>
+            <tr>
+              <th style="width:6%;">Group</th>
+              <th style="width:8.5%;">Events</th>
+              <th style="width:13%;">Name of the Student</th>
+              <th style="width:12%;">Father's Name</th>
+              <th style="width:19%;">Name of the School</th>
+              <th style="width:4.5%;">Class</th>
+              <th style="width:9.5%;">Name of the Circle</th>
+              <th style="width:8%;">Contact No</th>
+              <th style="width:8%;">Date of Birth</th>
+              <th style="width:4%;">Shoe Size</th>
+              <th style="width:5%;">Student Id</th>
+              <th style="width:4.5%;">Picture</th>
+            </tr>
+          </thead>
+          <tbody id="entryTableBody"></tbody>
+        </table>
+      </div>
+
+      <div class="action-bar">
+        <button type="button" id="submitFormBtn" class="btn-submit">💾 Save &amp; Update Sub-Division Data</button>
+        <button type="button" id="printFilledBtn" class="btn-filled-pdf">📥 Download Filled Form PDF (6 A4 Pages)</button>
+        <button type="button" id="printBlankBtn" class="btn-blank-pdf">📄 Download Blank Offline Form (6 A4 Pages)</button>
+      </div>
+    </div>
+
+    <!-- Tab 2: My Sub-Division Results -->
+    <div id="tabMyResults" class="section">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+        <h3 style="margin:0;color:#bf360c;">🏆 আমাদের Sub-Division-এর প্রতিযোগীদের ফলাফল</h3>
+        <button type="button" id="refreshResBtn" class="btn-saffron">🔄 Refresh Results</button>
+      </div>
+      <div class="table-wrap">
+        <table class="res-table">
+          <thead>
+            <tr>
+              <th>SL</th>
+              <th>Group</th>
+              <th>Event</th>
+              <th>Competitor Name</th>
+              <th>School Name</th>
+              <th>Circle</th>
+              <th>Position / Rank</th>
+            </tr>
+          </thead>
+          <tbody id="myResultsBody">
+            <tr><td colspan="7">লোড হচ্ছে...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+const DB_URL = "lispo-us-default-rtdb.firebaseio.com";
+const urlSpId = new URLSearchParams(window.location.search).get('sportsId');
+if (urlSpId) document.getElementById('inSportsId').value = urlSpId.toUpperCase();
+
+const groupsData = [
+  { group: "Boys 'A'", events: ["75m Run", "Long Jump", "Shuttle Race", "Yoga"] },
+  { group: "Boys 'B'", events: ["100m Run", "200m Run", "High Jump", "Long Jump", "Yoga", "Gymnastics"] },
+  { group: "Boys 'C'", events: ["100m Run", "200m Run", "High Jump", "Long Jump", "Yoga", "Gymnastics"] },
+  { group: "Girls 'A'", events: ["75m Run", "Long Jump", "Shuttle Race", "Yoga"] },
+  { group: "Girls 'B'", events: ["100m Run", "200m Run", "High Jump", "Long Jump", "Yoga", "Gymnastics"] },
+  { group: "Girls 'C'", events: ["100m Run", "200m Run", "High Jump", "Long Jump", "Yoga", "Gymnastics"] }
+];
+
+let sdSession = JSON.parse(localStorage.getItem('lispoSdSession') || 'null');
+let sportHeaderData = { title: "ANNUAL SPORTS MEET", organiser: "", venue: "", date: "" };
+let isFormLocked = false;
+let activePhotoRow = null;
+
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.onclick = function() {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    this.classList.add('active');
+    document.getElementById(this.dataset.target).classList.add('active');
+    if (this.dataset.target === 'tabMyResults') loadMySubDivisionResults();
+  };
+});
+
+document.getElementById('sdLogoutBtn').onclick = () => {
+  localStorage.removeItem('lispoSdSession');
+  window.location.reload();
+};
+
+document.getElementById('sdLoginBtn').onclick = async function() {
+  const sId = document.getElementById('inSportsId').value.trim().toUpperCase();
+  const cId = document.getElementById('inCoordId').value.trim().toUpperCase();
+  const cPass = document.getElementById('inCoordPass').value.trim();
+
+  if (!sId || !cId || !cPass) return alert("সবগুলো ঘর পূরণ করুন!");
+  this.innerText = "Checking...";
+  this.disabled = true;
+
+  try {
+    const res = await fetch(DB_URL + "/subdivisions/" + sId + "/" + cId + ".json?t=" + Date.now());
+    const sdData = await res.json();
+    if (!sdData || sdData.password !== cPass) {
+      alert("❌ ভুল Sports ID, Coordinator ID অথবা Password!");
+      return;
+    }
+    sdSession = { sportsId: sId, coordId: cId, subDivName: sdData.subDivName, coordName: sdData.coordName, coordPhone: sdData.coordPhone };
+    localStorage.setItem('lispoSdSession', JSON.stringify(sdSession));
+    initPortal();
+  } catch (e) {
+    alert("Error: " + e.message);
+  } finally {
+    this.innerText = "🔓 Login to Sub-Division Portal";
+    this.disabled = false;
+  }
+};
+
+function buildTable() {
+  const tbody = document.getElementById('entryTableBody');
+  tbody.innerHTML = '';
+  groupsData.forEach(g => {
+    g.events.forEach((ev, idx) => {
+      const tr = document.createElement('tr');
+      tr.dataset.group = g.group;
+      tr.dataset.event = ev;
+      tr.dataset.key = '';
+      tr.dataset.photo = '';
+      if (idx === 0) tr.innerHTML += `<td rowspan="${g.events.length}" class="grp-cell">${g.group}</td>`;
+      tr.innerHTML +=
+        `<td class="ev-cell">${ev}</td>` +
+        `<td><input type="text" class="cell-in in-name"></td>` +
+        `<td><input type="text" class="cell-in in-father"></td>` +
+        `<td><input type="text" class="cell-in in-school"></td>` +
+        `<td><input type="text" class="cell-in in-class" style="text-align:center;"></td>` +
+        `<td><input type="text" class="cell-in in-circle"></td>` +
+        `<td><input type="number" class="cell-in in-contact"></td>` +
+        `<td><input type="date" class="cell-in in-dob"></td>` +
+        `<td><input type="text" class="cell-in in-shoe" style="text-align:center;"></td>` +
+        `<td><input type="number" class="cell-in in-bsp"></td>` +
+        `<td style="text-align:center;"><button type="button" class="pic-btn">📷 Photo</button><div class="pic-preview-box" style="cursor:pointer;"></div></td>`;
+
+      const openPic = () => {
+        if (isFormLocked) return alert("🔒 অ্যাডমিন ফর্ম LOCK করে রেখেছেন!");
+        activePhotoRow = tr;
+        document.getElementById('rowPhotoInput').value = '';
+        document.getElementById('rowPhotoInput').click();
+      };
+      tr.querySelector('.pic-btn').onclick = openPic;
+      tr.querySelector('.pic-preview-box').onclick = openPic;
+      tbody.appendChild(tr);
+    });
+  });
+
+  document.querySelectorAll('input[type="text"]').forEach(inp => {
+    inp.addEventListener('input', function() {
+      const pos = this.selectionStart;
+      this.value = this.value.toUpperCase();
+      this.setSelectionRange(pos, pos);
+    });
+  });
+}
+
+document.getElementById('rowPhotoInput').onchange = function() {
+  const file = this.files[0];
+  if (!file || !activePhotoRow) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement('canvas');
+      const w = 180;
+      c.width = w;
+      c.height = img.height * (w / img.width);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      const b64 = c.toDataURL('image/jpeg', 0.65);
+      activePhotoRow.dataset.photo = b64;
+      activePhotoRow.querySelector('.pic-preview-box').innerHTML = `<img src="${b64}" class="thumb-preview">`;
+      activePhotoRow.querySelector('.pic-btn').style.display = 'none';
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+};
+
+async function initPortal() {
+  if (!sdSession) return;
+  document.getElementById('sdLoginScreen').style.display = 'none';
+  document.getElementById('sdPortalMain').style.display = 'block';
+  document.getElementById('sdLogoutBtn').style.display = 'inline-block';
+  document.getElementById('homeLinkBtn').style.display = 'none';
+
+  document.getElementById('portalTitle').innerText = sdSession.subDivName + " — Coordinator Portal";
+  document.getElementById('portalSub').innerText = "Coordinator: " + sdSession.coordName + " (" + sdSession.coordId + ") | Sports ID: " + sdSession.sportsId;
+  document.getElementById('dispSubDiv').innerText = sdSession.subDivName;
+  document.getElementById('dispCoordName').innerText = sdSession.coordName;
+  document.getElementById('dispCoordPhone').innerText = sdSession.coordPhone;
+
+  buildTable();
+  const [spRes, entRes] = await Promise.all([
+    fetch(DB_URL + "/sports_requests/" + sdSession.sportsId + ".json?t=" + Date.now()),
+    fetch(DB_URL + "/entries/" + sdSession.sportsId + ".json?t=" + Date.now())
+  ]);
+
+  const sp = await spRes.json();
+  if (sp) {
+    sportHeaderData = { title: (sp.title || "SPORTS MEET").toUpperCase(), organiser: sp.organiser || '', venue: sp.venue || '', date: sp.date || '' };
+    document.getElementById('formSportTitle').innerText = sportHeaderData.title;
+    document.getElementById('formSportMeta').innerText = `Organised By: ${sportHeaderData.organiser} | Venue: ${sportHeaderData.venue} | Date: ${sportHeaderData.date}`;
+    isFormLocked = sp.isFormLocked === true || sp.isLocked === true;
+    if (isFormLocked) {
+      document.getElementById('lockAlertBanner').style.display = 'block';
+      document.getElementById('submitFormBtn').style.display = 'none';
+      document.getElementById('bulkActionBox').style.display = 'none';
+      document.querySelectorAll('#entryTableBody input').forEach(i => i.disabled = true);
+    }
+  }
+
+  const entObj = (await entRes.json()) || {};
+  const myEntries = Object.keys(entObj).map(k => ({ key: k, ...entObj[k] })).filter(e => (e.school || '').trim().toUpperCase() === sdSession.subDivName);
+
+  document.querySelectorAll('#entryTableBody tr').forEach(tr => {
+    const m = myEntries.find(e => e.section === tr.dataset.group && e.eventName === tr.dataset.event);
+    if (m) {
+      tr.dataset.key = m.key;
+      tr.dataset.photo = m.photo || '';
+      tr.querySelector('.in-name').value = m.name || '';
+      tr.querySelector('.in-father').value = m.fatherName || '';
+      tr.querySelector('.in-school').value = m.originalSchool || '';
+      tr.querySelector('.in-class').value = m.studentClass || '';
+      tr.querySelector('.in-circle').value = m.circleName || '';
+      tr.querySelector('.in-contact').value = m.contactPhone || '';
+      tr.querySelector('.in-dob').value = m.dob || '';
+      tr.querySelector('.in-shoe').value = m.shoeSize || '';
+      tr.querySelector('.in-bsp').value = m.studentId || '';
+      if (m.photo) {
+        tr.querySelector('.pic-preview-box').innerHTML = `<img src="${m.photo}" class="thumb-preview">`;
+        tr.querySelector('.pic-btn').style.display = 'none';
+      }
+    }
+  });
+}
+
+document.getElementById('submitFormBtn').onclick = async function() {
+  if (isFormLocked) return alert("🔒 অ্যাডমিন ফর্ম LOCK করে রেখেছেন!");
+  this.innerText = "Saving...";
+  this.disabled = true;
+  let saved = 0;
+  try {
+    for (const tr of document.querySelectorAll('#entryTableBody tr')) {
+      const k = tr.dataset.key;
+      const nm = tr.querySelector('.in-name').value.trim().toUpperCase();
+      if (nm) {
+        const payload = {
+          refId: sdSession.coordId, school: sdSession.subDivName, hmName: sdSession.coordName, hmPhone: sdSession.coordPhone,
+          section: tr.dataset.group, eventName: tr.dataset.event, name: nm,
+          fatherName: tr.querySelector('.in-father').value.trim().toUpperCase(),
+          originalSchool: tr.querySelector('.in-school').value.trim().toUpperCase(),
+          studentClass: tr.querySelector('.in-class').value.trim().toUpperCase(),
+          circleName: tr.querySelector('.in-circle').value.trim().toUpperCase(),
+          contactPhone: tr.querySelector('.in-contact').value.trim(),
+          dob: tr.querySelector('.in-dob').value,
+          shoeSize: tr.querySelector('.in-shoe').value.trim().toUpperCase(),
+          studentId: tr.querySelector('.in-bsp').value.trim(),
+          photo: tr.dataset.photo || ''
+        };
+        const r = await fetch(DB_URL + "/entries/" + sdSession.sportsId + (k ? "/" + k : "") + ".json", { method: k ? 'PATCH' : 'POST', body: JSON.stringify(payload) });
+        if (!r.ok) throw new Error("ফর্ম LOCK করা থাকতে পারে!");
+        if (!k) { const d = await r.json(); if (d && d.name) tr.dataset.key = d.name; }
+        saved++;
+      } else if (k) {
+        await fetch(DB_URL + "/entries/" + sdSession.sportsId + "/" + k + ".json", { method: 'DELETE' });
+        tr.dataset.key = '';
+      }
+    }
+    alert("✅ অভিনন্দন! " + sdSession.subDivName + "-এর মোট " + saved + " জন প্রতিযোগীর তথ্য সেভ হয়েছে!");
+  } catch (e) {
+    alert("❌ Error: " + e.message);
+  } finally {
+    this.innerText = "💾 Save & Update Sub-Division Data";
+    this.disabled = false;
+  }
+};
+
+document.getElementById('dlBulkCsvBtn').onclick = () => {
+  let csv = "\uFEFFGroup,Events,Name_of_the_Student,Fathers_Name,Name_of_the_School,Class,Name_of_the_Circle,Contact_No,Date_of_Birth(YYYY-MM-DD),Shoe_Size,Student_Id\n";
+  groupsData.forEach(g => g.events.forEach(ev => { csv += `"${g.group}","${ev}","","","","","","","2016-05-15","",""\n`; }));
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+  a.download = sdSession.subDivName + "_Bulk_Template.csv";
+  a.click();
+};
+
+document.getElementById('upBulkCsvBtn').onclick = () => { document.getElementById('bulkCsvInput').value = ''; document.getElementById('bulkCsvInput').click(); };
+document.getElementById('bulkCsvInput').onchange = function() {
+  const file = this.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const lines = e.target.result.split(/\r?\n/).filter(l => l.trim() !== '');
+    if (lines.length < 2) return alert("❌ CSV ফাইলটি খালি!");
+    const headers = lines[0].split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/).map(h => h.replace(/^\uFEFF|^"|"$/g, '').trim().toLowerCase().replace(/[^a-z0-9]/g, ''));
+    const findCol = (exact, fb) => {
+      let idx = headers.findIndex(h => exact.includes(h));
+      if (idx === -1 && fb) idx = headers.findIndex(h => fb.some(k => h.includes(k)));
+      return idx;
+    };
+    const idxGrp = findCol(['group', 'section']), idxEv = findCol(['events', 'event']), idxName = findCol(['nameofthestudent', 'studentname']), idxFather = findCol(['fathersname', 'fathername'], ['father']), idxSchool = findCol(['nameoftheschool', 'schoolname', 'school']), idxClass = findCol(['class']), idxCircle = findCol(['nameofthecircle', 'circlename', 'circle']), idxContact = findCol(['contactno', 'contact']), idxDob = findCol(['dateofbirthyyyymmdd', 'dateofbirth', 'dob'], ['birth']), idxShoe = findCol(['shoesize', 'shoe']), idxId = findCol(['studentid', 'id']);
+
+    const normDate = raw => {
+      if (!raw) return '';
+      const c = raw.trim().split(' ')[0];
+      if (/^\d{4}-\d{2}-\d{2}$/.test(c)) return c;
+      const p = c.split(/[\/\-\.]/);
+      return p.length === 3 && p[2].length === 4 ? `${p[2]}-${p[1].padStart(2,'0')}-${p[0].padStart(2,'0')}` : '';
+    };
+
+    const webRows = Array.from(document.querySelectorAll('#entryTableBody tr'));
+    let cnt = 0;
+    for (let i = 1; i < lines.length; i++) {
+      const cols = lines[i].split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/).map(v => v.replace(/^"|"$/g, '').trim());
+      const gV = idxGrp !== -1 ? (cols[idxGrp] || '').toLowerCase().replace(/[^a-z0-9]/g, '') : '';
+      const eV = idxEv !== -1 ? (cols[idxEv] || '').toLowerCase().replace(/[^a-z0-9]/g, '') : '';
+      const sV = idxName !== -1 ? (cols[idxName] || '').toUpperCase() : '';
+      if (!gV || !eV || !sV) continue;
+      const tr = webRows.find(r => r.dataset.group.toLowerCase().replace(/[^a-z0-9]/g, '') === gV && r.dataset.event.toLowerCase().replace(/[^a-z0-9]/g, '') === eV);
+      if (tr) {
+        tr.querySelector('.in-name').value = sV;
+        if (idxFather !== -1) tr.querySelector('.in-father').value = (cols[idxFather] || '').toUpperCase();
+        if (idxSchool !== -1) tr.querySelector('.in-school').value = (cols[idxSchool] || '').toUpperCase();
+        if (idxClass !== -1) tr.querySelector('.in-class').value = (cols[idxClass] || '').toUpperCase();
+        if (idxCircle !== -1) tr.querySelector('.in-circle').value = (cols[idxCircle] || '').toUpperCase();
+        if (idxContact !== -1) tr.querySelector('.in-contact').value = cols[idxContact] || '';
+        if (idxDob !== -1) tr.querySelector('.in-dob').value = normDate(cols[idxDob]);
+        if (idxShoe !== -1) tr.querySelector('.in-shoe').value = (cols[idxShoe] || '').toUpperCase();
+        if (idxId !== -1) tr.querySelector('.in-bsp').value = cols[idxId] || '';
+        cnt++;
+      }
+    }
+    alert(`✅ CSV থেকে ${cnt} জনের তথ্য ফর্মে বসানো হয়েছে! এবার নিচের Save বাটনে ক্লিক করে সেভ করুন।`);
+  };
+  reader.readAsText(file);
+};
+
+async function loadMySubDivisionResults() {
+  const tbody = document.getElementById('myResultsBody');
+  tbody.innerHTML = '<tr><td colspan="7">ফলাফল লোড হচ্ছে...</td></tr>';
+  const res = await fetch(DB_URL + "/entries/" + sdSession.sportsId + ".json?t=" + Date.now());
+  const data = (await res.json()) || {};
+  const list = Object.values(data).filter(e => e && (e.school || '').trim().toUpperCase() === sdSession.subDivName);
+  tbody.innerHTML = '';
+  if (list.length === 0) { tbody.innerHTML = '<tr><td colspan="7">কোনো প্রতিযোগী নেই।</td></tr>'; return; }
+  list.forEach((c, i) => {
+    const rk = c.rank == "1" ? "🥇 1st Position" : (c.rank == "2" ? "🥈 2nd Position" : (c.rank == "3" ? "🥉 3rd Position" : "⏳ Pending / Participated"));
+    const bg = (c.rank == "1" || c.rank == "2" || c.rank == "3") ? "background:#e8f5e9;font-weight:bold;color:#1b5e20;" : "";
+    tbody.innerHTML += `<tr style="${bg}"><td>${i + 1}</td><td>${c.section || ''}</td><td>${c.eventName || ''}</td><td><strong>${c.name || ''}</strong></td><td>${c.originalSchool || ''}</td><td>${c.circleName || ''}</td><td>${rk}</td></tr>`;
+  });
+}
+document.getElementById('refreshResBtn').onclick = loadMySubDivisionResults;
+
+function generateSixA4Pages(isBlank) {
+  const subDivVal = isBlank ? "_____________________________________" : sdSession.subDivName;
+  const cName = isBlank ? "____________________________" : sdSession.coordName;
+  const cPhone = isBlank ? "______________________" : sdSession.coordPhone;
+  const webRows = Array.from(document.querySelectorAll('#entryTableBody tr'));
+  let pages = '';
+  groupsData.forEach(g => {
+    let rowsHtml = '';
+    g.events.forEach(ev => {
+      const tr = webRows.find(r => r.dataset.group === g.group && r.dataset.event === ev);
+      const gv = cls => (!isBlank && tr && tr.querySelector(cls)) ? tr.querySelector(cls).value.trim().toUpperCase() : '';
+      const dRaw = (!isBlank && tr) ? tr.querySelector('.in-dob').value : '';
+      const dFmt = dRaw && dRaw.split('-').length === 3 ? dRaw.split('-').reverse().join('/') : dRaw;
+      const pic = (!isBlank && tr && tr.dataset.photo) ? `<div class="passport-slot"><img src="${tr.dataset.photo}"></div>` : `<div class="passport-slot">Paste Passport<br>Size Photo</div>`;
+      rowsHtml += `<tr><td rowspan="5" class="ev-merged">${ev}</td><td colspan="2" class="sub-cell"><strong>Name of the Student:</strong> ${gv('.in-name')}</td><td rowspan="2" style="text-align:center;font-size:9px;line-height:1.15;"><strong>Class</strong><br>${gv('.in-class')}</td><td rowspan="5" class="pic-merged">${pic}</td></tr><tr><td colspan="2" class="sub-cell"><strong>Father's Name:</strong> ${gv('.in-father')}</td></tr><tr><td colspan="2" class="sub-cell"><strong>Name of the School:</strong> ${gv('.in-school')}</td><td rowspan="3" style="text-align:center;font-size:9px;line-height:1.15;"><strong>Shoe</strong><br>${gv('.in-shoe')}</td></tr><tr><td class="sub-cell"><strong>Name of the Circle:</strong> ${gv('.in-circle')}</td><td class="sub-cell"><strong>Date of Birth:</strong> ${dFmt}</td></tr><tr><td class="sub-cell"><strong>Contact No:</strong> ${gv('.in-contact')}</td><td class="sub-cell"><strong>Student Id:</strong> ${gv('.in-bsp')}</td></tr>`;
+    });
+    pages += `<div class="a4-group-page"><div><div class="p-header"><div class="p-motto">“শরীরমাদ্যং খলু ধর্মসাধনম্”</div><h2 class="p-title">${sportHeaderData.title}</h2><p class="p-meta">Organised By: ${sportHeaderData.organiser} | Venue: ${sportHeaderData.venue} | Date: ${sportHeaderData.date} | ID: ${sdSession.sportsId}</p></div><div class="p-subbar"><span>Name of the Sub-Division: ${subDivVal}</span><span>Group: ${g.group}</span></div><table class="print-table"><thead><tr><th style="width:14%;">Events</th><th colspan="2" style="width:62.5%;">Competitor Details</th><th style="width:6.5%;">Class / Shoe</th><th style="width:17%;">Passport Picture</th></tr></thead><tbody>${rowsHtml}</tbody></table></div><div class="p-footer"><div><div>Coordinator Name: ${cName}</div><div style="margin-top:4px;">Mobile Number: ${cPhone}</div></div><div class="p-sig">Signature of Coordinator with Seal</div></div></div>`;
+  });
+  const w = window.open('', '_blank', 'width=900,height=850');
+  w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Entry_Form_PDF</title><style>@page{size:A4 portrait;margin:6mm}body{font-family:sans-serif;margin:0;padding:0;background:#fff;color:#000}.a4-group-page{page-break-after:always;break-after:page;border:2px solid #000;padding:7px 9px;box-sizing:border-box;height:281mm;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}.a4-group-page:last-child{page-break-after:auto}.p-header{text-align:center;border-bottom:1.5px solid #000;padding-bottom:3px;margin-bottom:4px}.p-motto{font-size:12.5px;font-weight:bold}.p-title{font-size:15.5px;font-weight:bold;margin:0}.p-meta{font-size:10.5px;font-weight:bold;margin:2px 0 0}.p-subbar{display:flex;justify-content:space-between;font-size:11.5px;font-weight:bold;margin-bottom:4px;padding:3px 6px;background:#f2f2f2;border:1px solid #000}table.print-table{width:100%;border-collapse:collapse;table-layout:fixed}table.print-table th,table.print-table td{border:1.1px solid #000;padding:1.5px 4px;font-size:9.5px;vertical-align:middle;word-wrap:break-word}table.print-table th{background:#eaeaea;text-align:center;font-weight:bold;height:20px}.sub-cell{height:6.3mm;max-height:6.3mm;overflow:hidden;line-height:1.2}.ev-merged{font-weight:bold;text-align:center;background:#fafafa;font-size:10.5px}.pic-merged{text-align:center;padding:1.5px}.passport-slot{width:26mm;height:31mm;border:1px dashed #444;margin:auto;display:flex;align-items:center;justify-content:center;font-size:8.5px;color:#555;text-align:center}.passport-slot img{width:100%;height:100%;object-fit:cover}.p-footer{margin-top:4px;display:flex;justify-content:space-between;align-items:flex-end;font-size:11px;font-weight:bold}.p-sig{border-top:1.3px solid #000;width:200px;text-align:center;padding-top:2px;margin-top:16px}</style></head><body>${pages}</body></html>`);
+  w.document.close();
+  setTimeout(() => { w.focus(); w.print(); }, 400);
+}
+document.getElementById('printFilledBtn').onclick = () => generateSixA4Pages(false);
+document.getElementById('printBlankBtn').onclick = () => generateSixA4Pages(true);
+
+if (sdSession) initPortal();
+</script>
+</body>
+</html>
