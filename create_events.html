@@ -72,6 +72,42 @@ table.web-table th{background:#ffe0b2;color:#bf360c;text-align:center;font-weigh
 </div>
 <div class="container screen-only">
   <div class="card">
+        <div style="background:#e8f5e9;border:2px solid #2e7d32;padding:14px;border-radius:8px;margin-bottom:16px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+        <h3 style="margin:0;color:#1b5e20;">🏛️ Create Sub-Division / Team &amp; Coordinator Login</h3>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <a href="sd_login.html" target="_blank" class="btn-blue" style="text-decoration:none;font-size:12.5px;">🔗 Open Sub-Division Login Portal</a>
+          <button type="button" id="openUniqueBtn" class="btn-primary" style="background:#00695c;font-size:12.5px;">📊 School Wise Total</button>
+          <button type="button" id="toggleFormLockBtn" class="btn-saffron" style="font-size:12.5px;">🔓 Form Edit: UNLOCKED</button>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-bottom:10px;">
+        <input type="text" id="newSdName" class="std-input" placeholder="Sub-Division Name (যেমন: DINHATA)" style="text-transform:uppercase;font-weight:bold;">
+        <input type="text" id="newCoordName" class="std-input" placeholder="Coordinator Name (যেমন: SANJAY SAHA)" style="text-transform:uppercase;font-weight:bold;">
+        <input type="number" id="newCoordPhone" class="std-input" placeholder="Coordinator Contact No (10 Digit)" style="font-weight:bold;">
+        <button type="button" id="createSdCredBtn" class="btn-primary">➕ Generate ID &amp; Password</button>
+      </div>
+
+      <div class="table-wrap">
+        <table style="width:100%;border-collapse:collapse;background:#fff;font-size:12.5px;">
+          <thead>
+            <tr style="background:#c8e6c9;color:#1b5e20;">
+              <th style="border:1px solid #999;padding:6px;">SL</th>
+              <th style="border:1px solid #999;padding:6px;">Sub-Division Name</th>
+              <th style="border:1px solid #999;padding:6px;">Coordinator Name &amp; Mobile</th>
+              <th style="border:1px solid #999;padding:6px;">Coordinator ID</th>
+              <th style="border:1px solid #999;padding:6px;">Password</th>
+              <th style="border:1px solid #999;padding:6px;">Action</th>
+            </tr>
+          </thead>
+          <tbody id="sdCredListBody">
+            <tr><td colspan="6" style="border:1px solid #999;padding:8px;text-align:center;">লোড হচ্ছে...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
     <h3 style="margin-top:0;color:#bf360c;">অংশগ্রহণকারী সার্কেলের জন্য অনলাইন ফর্ম লিংক</h3>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
       <input type="text" id="shareFormUrl" readonly class="std-input" style="flex:1;min-width:220px;background:#f9f9f9;">
@@ -474,6 +510,84 @@ lockToggleBtn.onclick = async function() {
   alert(nextState ? "🔒 ফর্ম এডিট LOCK করা হয়েছে!" : "🔓 ফর্ম এডিট UNLOCK করা হয়েছে!");
 };
 
+async function loadSubDivCredentials() {
+  const tbody = document.getElementById('sdCredListBody');
+  try {
+    const res = await fetch(DB_URL + "/subdivisions/" + adminData.sportsId + ".json?t=" + Date.now());
+    const data = (await res.json()) || {};
+    const keys = Object.keys(data);
+    tbody.innerHTML = '';
+    if (keys.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="6" style="border:1px solid #999;padding:8px;text-align:center;">এখনো কোনো Sub-Division তৈরি করা হয়নি।</td></tr>';
+      return;
+    }
+    keys.forEach((cid, i) => {
+      const item = data[cid];
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td style="border:1px solid #999;padding:6px;text-align:center;">${i + 1}</td>
+        <td style="border:1px solid #999;padding:6px;"><strong>${item.subDivName}</strong></td>
+        <td style="border:1px solid #999;padding:6px;">${item.coordName} (${item.coordPhone})</td>
+        <td style="border:1px solid #999;padding:6px;text-align:center;"><strong style="color:#0d47a1;font-size:14px;">${item.coordId}</strong></td>
+        <td style="border:1px solid #999;padding:6px;text-align:center;"><code style="background:#fff3e0;padding:2px 6px;font-weight:bold;color:#bf360c;">${item.password}</code></td>
+        <td style="border:1px solid #999;padding:6px;text-align:center;">
+          <button type="button" class="cp-sd-btn" style="background:#1565c0;color:#fff;border:none;padding:4px 8px;border-radius:3px;cursor:pointer;font-weight:bold;">📋 Copy</button>
+          <button type="button" class="del-sd-btn" style="background:#c62828;color:#fff;border:none;padding:4px 8px;border-radius:3px;cursor:pointer;font-weight:bold;margin-left:4px;">🗑️</button>
+        </td>`;
+      tr.querySelector('.cp-sd-btn').onclick = () => {
+        const loginUrl = baseUrl + "/sd_login.html?sportsId=" + adminData.sportsId;
+        navigator.clipboard.writeText(
+          `🏆 ${adminData.title}\n🏛️ Sub-Division: ${item.subDivName}\n🔗 Portal: ${loginUrl}\n🆔 Coordinator ID: ${item.coordId}\n🔑 Password: ${item.password}`
+        );
+        alert("✅ লগইন লিংক, ID ও Password কপি হয়েছে! এখন WhatsApp-এ পেস্ট করে পাঠিয়ে দিন।");
+      };
+      tr.querySelector('.del-sd-btn').onclick = async () => {
+        if (!confirm(`⚠️ আপনি কি '${item.subDivName}'-এর লগইন মুছে ফেলতে চান?`)) return;
+        await fetch(DB_URL + "/subdivisions/" + adminData.sportsId + "/" + cid + ".json", { method: 'DELETE' });
+        loadSubDivCredentials();
+      };
+      tbody.appendChild(tr);
+    });
+  } catch (e) {}
+}
+
+document.getElementById('createSdCredBtn').onclick = async function() {
+  const sdName = document.getElementById('newSdName').value.trim().toUpperCase();
+  const cName = document.getElementById('newCoordName').value.trim().toUpperCase();
+  const cPhone = document.getElementById('newCoordPhone').value.trim();
+
+  if (!sdName || !cName || cPhone.length < 3) return alert("অনুগ্রহ করে Sub-Division Name, Coordinator Name এবং সঠিক Contact No দিন!");
+
+  // ID = Coordinator নামের প্রথম ৩ অক্ষর + মোবাইলের শেষ ৩ সংখ্যা
+  const cleanCoord = cName.replace(/[^A-Z]/g, '').padEnd(3, 'X').substring(0, 3);
+  const last3Digits = cPhone.slice(-3);
+  const genId = cleanCoord + last3Digits;
+
+  // Password = Sub-Division নামের প্রথম ৪ অক্ষর + @27
+  const cleanSd = sdName.replace(/[^A-Z]/g, '').padEnd(4, 'X').substring(0, 4);
+  const genPass = cleanSd + "@27";
+
+  this.innerText = "Creating...";
+  this.disabled = true;
+  try {
+    await fetch(DB_URL + "/subdivisions/" + adminData.sportsId + "/" + genId + ".json", {
+      method: 'PUT',
+      body: JSON.stringify({ subDivName: sdName, coordName: cName, coordPhone: cPhone, coordId: genId, password: genPass })
+    });
+    document.getElementById('newSdName').value = '';
+    document.getElementById('newCoordName').value = '';
+    document.getElementById('newCoordPhone').value = '';
+    alert(`✅ সফলভাবে Sub-Division Login তৈরি হয়েছে!\n\n🏛️ Sub-Division: ${sdName}\n🆔 Coordinator ID: ${genId}\n🔑 Password: ${genPass}`);
+    loadSubDivCredentials();
+  } catch (e) {
+    alert("Error: " + e.message);
+  } finally {
+    this.innerText = "➕ Generate ID & Password";
+    this.disabled = false;
+  }
+};
+
+loadSubDivCredentials();
   
 loadAll();
 </script>
